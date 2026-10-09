@@ -156,24 +156,24 @@ BEGIN
             WHEN sat.LabelNo IS NULL THEN 1
             -- EXCEPT change detection replaced with explicit IFNULL comparisons (all 18 columns)
             WHEN
-                COALESCE(CAST(stg.CountryCode AS STRING), CAST(sat.CountryCode AS STRING), '') <> COALESCE(CAST(sat.CountryCode AS STRING), CAST(stg.CountryCode AS STRING), '') OR
-                COALESCE(stg.PickupRF, sat.PickupRF, '')              <> COALESCE(sat.PickupRF, stg.PickupRF, '') OR
-                COALESCE(stg.PickupCF, sat.PickupCF, '')              <> COALESCE(sat.PickupCF, stg.PickupCF, '') OR
-                COALESCE(stg.DeliveryRF, sat.DeliveryRF, '')          <> COALESCE(sat.DeliveryRF, stg.DeliveryRF, '') OR
-                COALESCE(stg.DeliveryCF, sat.DeliveryCF, '')          <> COALESCE(sat.DeliveryCF, stg.DeliveryCF, '') OR
-                COALESCE(stg.LabelColour, sat.LabelColour, '')        <> COALESCE(sat.LabelColour, stg.LabelColour, '') OR
-                COALESCE(CAST(stg.CreateDateUTC AS STRING), CAST(sat.CreateDateUTC AS STRING), '') <> COALESCE(CAST(sat.CreateDateUTC AS STRING), CAST(stg.CreateDateUTC AS STRING), '') OR
-                COALESCE(CAST(stg.CreateDateLocal AS STRING), CAST(sat.CreateDateLocal AS STRING), '') <> COALESCE(CAST(sat.CreateDateLocal AS STRING), CAST(stg.CreateDateLocal AS STRING), '') OR
-                COALESCE(CAST(stg.OESCustomerID AS STRING), CAST(sat.OESCustomerID AS STRING), '') <> COALESCE(CAST(sat.OESCustomerID AS STRING), CAST(stg.OESCustomerID AS STRING), '') OR
-                COALESCE(CAST(stg.FMSCustomerID AS STRING), CAST(sat.FMSCustomerID AS STRING), '') <> COALESCE(CAST(sat.FMSCustomerID AS STRING), CAST(stg.FMSCustomerID AS STRING), '') OR
-                COALESCE(stg.IFSCustomerCode, sat.IFSCustomerCode, '') <> COALESCE(sat.IFSCustomerCode, stg.IFSCustomerCode, '') OR
-                COALESCE(CAST(stg.FMSInvoiceID AS STRING), CAST(sat.FMSInvoiceID AS STRING), '') <> COALESCE(CAST(sat.FMSInvoiceID AS STRING), CAST(stg.FMSInvoiceID AS STRING), '') OR
-                COALESCE(CAST(stg.FMSProductID AS STRING), CAST(sat.FMSProductID AS STRING), '') <> COALESCE(CAST(sat.FMSProductID AS STRING), CAST(stg.FMSProductID AS STRING), '') OR
-                COALESCE(stg.FKSource, sat.FKSource, '')             <> COALESCE(sat.FKSource, stg.FKSource, '') OR
-                COALESCE(CAST(stg.FKID AS STRING), CAST(sat.FKID AS STRING), '') <> COALESCE(CAST(sat.FKID AS STRING), CAST(stg.FKID AS STRING), '') OR
-                COALESCE(stg.Reference, sat.Reference, '')           <> COALESCE(sat.Reference, stg.Reference, '') OR
-                COALESCE(CAST(stg.NumberOfParcels AS STRING), CAST(sat.NumberOfParcels AS STRING), '') <> COALESCE(CAST(sat.NumberOfParcels AS STRING), CAST(stg.NumberOfParcels AS STRING), '') OR
-                COALESCE(CAST(stg.Price AS STRING), CAST(sat.Price AS STRING), '') <> COALESCE(CAST(sat.Price AS STRING), CAST(stg.Price AS STRING), '')
+                COALESCE(CAST(stg.CountryCode AS STRING), CAST(sat.CountryCode AS STRING), '') <> COALESCE(CAST(sat.CountryCode AS STRING), '') OR
+                COALESCE(stg.PickupRF, sat.PickupRF, '')              <> COALESCE(sat.PickupRF, '') OR
+                COALESCE(stg.PickupCF, sat.PickupCF, '')              <> COALESCE(sat.PickupCF, '') OR
+                COALESCE(stg.DeliveryRF, sat.DeliveryRF, '')          <> COALESCE(sat.DeliveryRF, '') OR
+                COALESCE(stg.DeliveryCF, sat.DeliveryCF, '')          <> COALESCE(sat.DeliveryCF, '') OR
+                COALESCE(stg.LabelColour, sat.LabelColour, '')        <> COALESCE(sat.LabelColour, '') OR
+                COALESCE(CAST(stg.CreateDateUTC AS STRING), CAST(sat.CreateDateUTC AS STRING), '') <> COALESCE(CAST(sat.CreateDateUTC AS STRING), '') OR
+                COALESCE(CAST(stg.CreateDateLocal AS STRING), CAST(sat.CreateDateLocal AS STRING), '') <> COALESCE(CAST(sat.CreateDateLocal AS STRING), '') OR
+                COALESCE(CAST(stg.OESCustomerID AS STRING), CAST(sat.OESCustomerID AS STRING), '') <> COALESCE(CAST(sat.OESCustomerID AS STRING), '') OR
+                COALESCE(CAST(stg.FMSCustomerID AS STRING), CAST(sat.FMSCustomerID AS STRING), '') <> COALESCE(CAST(sat.FMSCustomerID AS STRING), '') OR
+                COALESCE(stg.IFSCustomerCode, sat.IFSCustomerCode, '') <> COALESCE(sat.IFSCustomerCode, '') OR
+                COALESCE(CAST(stg.FMSInvoiceID AS STRING), CAST(sat.FMSInvoiceID AS STRING), '') <> COALESCE(CAST(sat.FMSInvoiceID AS STRING), '') OR
+                COALESCE(CAST(stg.FMSProductID AS STRING), CAST(sat.FMSProductID AS STRING), '') <> COALESCE(CAST(sat.FMSProductID AS STRING), '') OR
+                COALESCE(stg.FKSource, sat.FKSource, '')             <> COALESCE(sat.FKSource, '') OR
+                COALESCE(CAST(stg.FKID AS STRING), CAST(sat.FKID AS STRING), '') <> COALESCE(CAST(sat.FKID AS STRING), '') OR
+                COALESCE(stg.Reference, sat.Reference, '')           <> COALESCE(sat.Reference, '') OR
+                COALESCE(CAST(stg.NumberOfParcels AS STRING), CAST(sat.NumberOfParcels AS STRING), '') <> COALESCE(CAST(sat.NumberOfParcels AS STRING), '') OR
+                COALESCE(CAST(stg.Price AS STRING), CAST(sat.Price AS STRING), '') <> COALESCE(CAST(sat.Price AS STRING), '')
            
            
             THEN 1
