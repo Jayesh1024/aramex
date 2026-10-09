@@ -21,8 +21,7 @@ _TASK_ID_GET_LAST_SCAN = "tg_package_staging.package_staging_get_last_containerc
 
 default_args = {
     'owner': 'airflow',
-    'depends_on_past': True,
-    'retries': 3,
+    'retries': 3
 }
 
 with DAG(
@@ -31,6 +30,7 @@ with DAG(
     schedule="25 6 * * *",
     catchup=False,
     default_args=default_args,
+    max_active_runs=1,
     tags=["ssis", "skeleton", "hub_blkcontainermanifest", "RecordSource_BLK_ManifestContents", "RecordSource_BLK_Container", "RecordSource_BLK_TransitManifest", "RecordSource_BLK_TransitContents", "Incremental"],
     params={
         "DisableFinal": 0,

@@ -81,6 +81,7 @@ with DAG(
     dag_id="reload_CUBE",
     schedule=None,
     default_args=default_args,
+    max_active_runs=1,
     description="A simple DAG automation to reload CUBE",
     catchup=False,
     tags=["ssis, reload, CUBE, utility"],

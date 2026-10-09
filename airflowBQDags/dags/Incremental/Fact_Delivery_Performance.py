@@ -24,8 +24,7 @@ TARGET_DATASET_ID = Variable.get("TARGET_DATASET_ID")
 
 default_args = {
     'owner': 'airflow',
-    'depends_on_past': True,
-    'retries': 3,
+    'retries': 3
 }
 
 with DAG(
@@ -34,6 +33,7 @@ with DAG(
     schedule_interval="10 12 * * *",
     catchup=False,
     default_args=default_args,
+    max_active_runs=1,
     tags=["ssis", "skeleton", "fact_delivery_performance", "Incremental"],
     params={
         "process_id": 0,

@@ -54,8 +54,7 @@ _GET_PROCESSID_XCOM = (
 
 default_args = {
     'owner': 'airflow',
-    'depends_on_past': True,
-    'retries': 3,
+    'retries': 3
 }
 
 with DAG(
@@ -64,6 +63,7 @@ with DAG(
     schedule_interval="0 1 * * *",
     catchup=False,
     default_args=default_args,
+    max_active_runs=1,
     tags=["ssis", "skeleton", "loadcontrol", "Incremental"],
     params={
         "DisableAddressLoad": 0,

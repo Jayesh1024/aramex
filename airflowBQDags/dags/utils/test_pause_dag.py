@@ -26,6 +26,7 @@ with DAG(
     dag_id="test_pause_dag",
     schedule=None,
     default_args=default_args,
+    max_active_runs=1,
     description="Test DAG to verify pausing another DAG via Airflow REST API",
     catchup=False,
     tags=["test", "utility", "ssis"],

@@ -4,7 +4,7 @@ import pendulum
 
 default_args = {
     'owner': 'airflow',
-    'depends_on_past': True, # <-- Tells tasks to wait for their previous run to succeed
+     # <-- Tells tasks to wait for their previous run to succeed
     'retries': 3,
 }
 
@@ -15,6 +15,7 @@ with DAG(
     catchup=False,
     tags=["interim", "scans", "ssis", "Incremental"],
     default_args=default_args,
+    max_active_runs=1,
 ) as dag:
 
     op_1 = TriggerDagRunOperator(
