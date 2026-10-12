@@ -1,0 +1,57 @@
+# Runs on merge. The branch selects the environment - no file is edited by hand.
+#   dev  -> data-dev   / gs://dev-composer-bucket/  / us-central1-docker.pkg.dev/data-dev/
+#   prod -> data-prod  / gs://prod-composer-bucket/ / us-central1-docker.pkg.dev/data-prod/
+# SCAFFOLD: step bodies marked TODO must be completed before first use.
+name: cd-environment-deployment
+
+on:
+  push:
+    branches: [dev, prod]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve environment from branch
+        id: env
+        run: |
+          if [ "${GITHUB_REF_NAME}" = "prod" ]; then
+            echo "project=data-prod"                               >> $GITHUB_OUTPUT
+            echo "composer_bucket=gs://prod-composer-bucket"        >> $GITHUB_OUTPUT
+            echo "registry=us-central1-docker.pkg.dev/data-prod"    >> $GITHUB_OUTPUT
+          else
+            echo "project=data-dev"                                 >> $GITHUB_OUTPUT
+            echo "composer_bucket=gs://dev-composer-bucket"         >> $GITHUB_OUTPUT
+            echo "registry=us-central1-docker.pkg.dev/data-dev"     >> $GITHUB_OUTPUT
+          fi
+
+      - name: Authenticate to GCP
+        # TODO: workload identity federation for ${{ steps.env.outputs.project }}
+        run: echo "TODO - auth"
+
+      - name: Apply BigQuery objects
+        # Order matters: operational -> bronze -> silver -> gold
+        #   gold: tables -> views -> materialized_views -> functions -> stored_procedures
+        # TODO: execute each .sql with the dataset names for this environment
+        run: echo "TODO - deploy sources/oceania/bq to ${{ steps.env.outputs.project }}"
+
+      - name: Import Airflow variables and connections
+        # TODO: substitute config/variables.json + connections.json for this environment
+        run: echo "TODO - import config"
+
+      - name: Sync DAGs and plugins to Composer
+        run: |
+          echo "TODO - gsutil rsync sources/oceania/dags ${{ steps.env.outputs.composer_bucket }}/dags/oceania"
+          echo "TODO - gsutil rsync plugins ${{ steps.env.outputs.composer_bucket }}/plugins"
+
+      - name: Build and push Dataflow Flex Templates
+        # Skipped while sources/oceania/dataflow/ holds no template.
+        run: echo "no Dataflow template for oceania yet"
+
+      - name: Tag release
+        if: github.ref_name == 'prod'
+        # TODO: create release tag
+        run: echo "TODO - tag"

@@ -1,0 +1,9 @@
+# Composer environment packages for the Oceania source.
+# Pin versions to match the Composer image before first deployment.
+apache-airflow-providers-google
+pendulum
+google-cloud-logging
+google-cloud-bigquery
+google-cloud-storage
+pandas
+requests

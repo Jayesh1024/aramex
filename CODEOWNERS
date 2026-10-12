@@ -1,0 +1,12 @@
+# Review ownership. Required on prod, and on the touched source for dev.
+# Replace the placeholder teams before the first pull request.
+
+*                               @data-engineering
+
+/docs/                          @data-engineering
+/.github/workflows/             @data-platform-admins
+/plugins/common/                @data-platform-admins
+
+/sources/oceania/               @oceania-owners
+/sources/oceania/dags/          @oceania-owners @data-platform-admins
+/sources/oceania/bq/operational/ @data-platform-admins

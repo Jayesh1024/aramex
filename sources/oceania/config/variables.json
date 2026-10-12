@@ -1,0 +1,29 @@
+{
+  "_comment": "Airflow Variables for the Oceania source. Environment-agnostic template: the CD workflow substitutes the dev or prod values before importing. Keys are exactly those read by the DAGs via Variable.get().",
+  "PROJECT_ID": "${GCP_PROJECT_ID}",
+  "SP_DATASET_ID": "${GCP_PROJECT_ID}.${SP_DATASET}",
+  "TARGET_DATASET_ID": "${GCP_PROJECT_ID}.${GOLD_DATASET}",
+  "_environments": {
+    "dev": {
+      "GCP_PROJECT_ID": "data-dev",
+      "SP_DATASET": "bq_ds_dev_euw2_store_procedure",
+      "GOLD_DATASET": "bq_ds_dev_euw2_oceania_cube_gold_1",
+      "SILVER_DATASETS": [
+        "bq_ds_dev_euw2_oceania_krillin_silver",
+        "bq_ds_dev_euw2_oceania_goku_silver",
+        "bq_ds_dev_euw2_oceania_vegeta_silver"
+      ]
+    },
+    "prod": {
+      "GCP_PROJECT_ID": "prj-drgfly-prod-sp-01",
+      "SP_DATASET": "bq_ds_prod_euw2_store_procedure",
+      "GOLD_DATASET": "bq_ds_prod_euw2_oceania_cube_gold_1",
+      "SILVER_DATASETS": [
+        "bq_ds_prod_euw2_oceania_krillin_silver",
+        "bq_ds_prod_euw2_oceania_goku_silver",
+        "bq_ds_prod_euw2_oceania_vegeta_silver"
+      ]
+    }
+  },
+  "_bigquery_location": "europe-west2"
+}
