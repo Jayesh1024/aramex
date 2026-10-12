@@ -75,7 +75,6 @@ BEGIN
     END;
 
     -- Record load metrics in log
-    SET Result = 'Success';
     SET Ended  = CURRENT_DATETIME();
     CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
         Component,
