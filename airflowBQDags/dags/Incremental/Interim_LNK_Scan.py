@@ -34,8 +34,7 @@ _TASK_ID_GET_LAST_TT = "tg_package_staging.package_staging_get_last_id_trackandt
 
 default_args = {
     'owner': 'airflow',
-    'depends_on_past': True,
-    'retries': 3,
+    'retries': 3
 }
 
 with DAG(
@@ -44,6 +43,7 @@ with DAG(
     schedule=None,
     catchup=False,
     default_args=default_args,
+    max_active_runs=1,
     tags=["ssis", "skeleton", "interim_lnk_scan", "RecordSource_TrackAndTraceData_SignatureAI", "RecordSource_TTSignatureAI", "RecordSource_TrackAndTraceID", "Incremental"],
     params={
         "DisableFinal": 0,

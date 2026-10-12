@@ -45,8 +45,7 @@ _max_ingestion_time_staging_fwfastlabel_clickandcollect = (
 
 default_args = {
     'owner': 'airflow',
-    'depends_on_past': True,
-    'retries': 3,
+    'retries': 3
 }
 
 with DAG(
@@ -55,6 +54,7 @@ with DAG(
     schedule="22 16 * * *",
     catchup=False,
     default_args=default_args,
+    max_active_runs=1,
     tags=["ssis", "skeleton", "loadgokutables", "RecordSource_FWFastlabel_ClickAndCollect", "Incremental"],
     params={
         "Disable_ClickAndCollect": 0,

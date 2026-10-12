@@ -42,8 +42,7 @@ TARGET_DATASET_ID = Variable.get("TARGET_DATASET_ID")
 
 default_args = {
     'owner': 'airflow',
-    'depends_on_past': True,
-    'retries': 3,
+    'retries': 3
 }
 
 with DAG(
@@ -52,6 +51,7 @@ with DAG(
     schedule=None,
     catchup=False,
     default_args=default_args,
+    max_active_runs=1,
     tags=["ssis", "skeleton", "hub_label", "RecordSource_LabelMaster", "RecordSource_EBAY", "RecordSource_MyFastwaySrv", "RecordSource_InterBranchAU", "RecordSource_PickupRequest", "RecordSource_DynamicLabel", "RecordSource_FastLabel", "RecordSource_MyFastway", "RecordSource_HDManifestID", "RecordSource_FastLabelEnterprise", "RecordSource_Temando", "RecordSource_ReceiverPays", "RecordSource_Tasman", "Incremental"],
     params={
         "DisableFinal": 0,

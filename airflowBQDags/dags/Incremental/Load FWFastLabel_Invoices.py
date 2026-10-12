@@ -29,8 +29,7 @@ _TASK_ID_GET_LAST_PAYMENT = "tg_package_staging.package_staging_get_last_invoice
 
 default_args = {
     'owner': 'airflow',
-    'depends_on_past': True,
-    'retries': 3,
+    'retries': 3
 }
 
 with DAG(
@@ -39,6 +38,7 @@ with DAG(
     schedule="45 15 * * *",
     catchup=False,
     default_args=default_args,
+    max_active_runs=1,
     tags=["ssis", "skeleton", "load fwfastlabel_invoices", "RecordSource_fl_InvoiceHeader", "RecordSource_fl_InvoicePayment", "Incremental"],
     params={
         "DisableFinal": 0,

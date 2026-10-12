@@ -54,8 +54,7 @@ _COPY_COUNTRY_TO_SHARED_SP = "Staging_Copy_PickupRequest_Country_To_Stg"
 
 default_args = {
     'owner': 'airflow',
-    'depends_on_past': True,
-    'retries': 3,
+    'retries': 3
 }
 
 with DAG(
@@ -64,6 +63,7 @@ with DAG(
     schedule="10 16 * * *",
     catchup=False,
     default_args=default_args,
+    max_active_runs=1,
     tags=["ssis", "skeleton", "loadpickuprequests", "RecordSource_PickupRequests_AU", "RecordSource_PickupRequests_NZ", "RecordSource_PickupRequests_SA", "Incremental"],
 ) as dag:
 

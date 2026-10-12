@@ -15,5 +15,9 @@ validation/testSpark.ipynb
 validation/testSpark.py
 random
 temp.*
-sql/workarounds
+workarounds
 validation
+aramex_dev_composer
+airflowBQDags/dags/dagsToBeDeleted
+A29_Issue_Analysis.md
+Backfill
