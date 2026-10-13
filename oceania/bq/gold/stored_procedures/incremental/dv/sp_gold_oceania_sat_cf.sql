@@ -161,8 +161,6 @@ BEGIN
                 ) AS rn
             FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Courier_Stg` courier_stg
         ) Stg
-        LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_CF` Sat
-            ON Sat.RFCode = Stg.RFCode AND Sat.CourierNumber = Stg.CourierNumber
         WHERE Stg.rn = 1
           AND NOT EXISTS (
             SELECT 1 FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_CF` Tgt
