@@ -1,0 +1,30 @@
+CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.Fastway_dbo_FMS_CFPayPeriodSummary`
+(
+  RFCode STRING NOT NULL,
+  PayPeriodId INT64 NOT NULL,
+  CF STRING NOT NULL,
+  Name STRING,
+  AddressOne STRING,
+  AddressTwo STRING,
+  AddressThree STRING,
+  AddressFour STRING,
+  CompanyNumber STRING,
+  DeliveryAmountAtPeriodClose FLOAT64,
+  DeliveryCount INT64,
+  PickupAmountAtPeriodClose FLOAT64,
+  PickupCount INT64,
+  AllowanceAmountIncTax FLOAT64,
+  AllowanceAmountNoTax FLOAT64,
+  DeductionAmountIncTax FLOAT64,
+  DeductionAmo FLOAT64,
+  CommissionAmount FLOAT64,
+  RFTaxPercentageAtPeriodClose FLOAT64,
+  CFTaxPercentageAtPeriodClose FLOAT64,
+  GuaranteedIncome FLOAT64,
+  GuaranteedIncomeAgreedTotalAmt FLOAT64,
+  CFPaySummaryLocked BOOL,
+  CFPaySummaryViewed BOOL,
+  BaseRateAmountNZ FLOAT64,
+  ingestion_time TIMESTAMP
+)
+PARTITION BY DATE(ingestion_time);
