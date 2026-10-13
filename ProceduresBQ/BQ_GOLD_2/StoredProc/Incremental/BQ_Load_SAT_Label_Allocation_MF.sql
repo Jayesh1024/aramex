@@ -28,6 +28,18 @@ BEGIN
   DECLARE v_DefaultValidTo DATETIME DEFAULT DATETIME('9999-12-31 23:59:59');
 
   BEGIN
+  DECLARE v_Started DATETIME DEFAULT CURRENT_DATETIME();
+  DECLARE v_Loaded DATETIME DEFAULT CURRENT_DATETIME();
+  DECLARE v_Status STRING DEFAULT 'Success';
+  DECLARE v_Error_Msg STRING DEFAULT NULL;
+  DECLARE v_Inserted_Count INT64 DEFAULT 0;
+  DECLARE v_Updated_Count INT64 DEFAULT 0;
+
+  -- Constants for SCD Type 2
+  DECLARE v_DefaultValidFrom DATETIME DEFAULT DATETIME('1900-01-01 00:00:00');
+  DECLARE v_DefaultValidTo DATETIME DEFAULT DATETIME('9999-12-31 23:59:59');
+
+  BEGIN
     BEGIN TRANSACTION;
 
       -- 1. Identify Changes (Delta Logic)
@@ -38,27 +50,54 @@ BEGIN
       Current_Sat AS (
         SELECT * FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_MF` WHERE IsCurrent = 1
       )
-      SELECT 
+      SELECT
         S.Label AS LabelNo,
         S.CountryId AS CountryCode,
         CASE WHEN T.LabelNo IS NULL THEN 'I' ELSE 'U' END AS RType
       FROM Stg S
       LEFT JOIN Current_Sat T ON S.Label = T.LabelNo AND S.CountryId = T.CountryCode
-      WHERE T.LabelNo IS NULL 
-         OR (
-           IFNULL(S.ConId, 0) != IFNULL(T.ConId, 0) OR 
-           IFNULL(S.CustomerId, 0) != IFNULL(T.CustomerId, 0) OR 
-           IFNULL(S.BasePrice, 0) != IFNULL(T.BasePrice, 0) OR
-           IFNULL(S.Quantity, 0) != IFNULL(T.Quantity, 0) OR
-           IFNULL(S.WeightDead, 0) != IFNULL(T.WeightDead, 0)
-         );
+      WHERE EXISTS (
+        SELECT
+          S.Label, S.ConId, S.ConItemId, S.LineNo, S.CountryId, S.CreatedOn, S.CustomerId,
+          S.FromRf, S.FromCf, S.ToRf, S.ToCf, S.FMSInvoiceNo, S.FMSInvoiceDate, S.Reference,
+          S.Quantity, S.ProductId, S.WeightDead, S.WeightCubic, S.WeightPriced, S.Length, S.Width, S.Height,
+          S.FromBusinessName, S.FromContactName, S.FromStreetAddress, S.FromLocality, S.FromStateOrProvince,
+          S.FromPostalCode, S.FromCountry, S.FromPhoneNumber, S.FromEmail, S.FromLat, S.FromLng,
+          S.ToBusinessName, S.ToContactName, S.ToStreetAddress, S.ToLocality, S.ToStateOrProvince,
+          S.ToPostalCode, S.ToCountry, S.ToPhoneNumber, S.ToEmail, S.ToLat, S.ToLng,
+          S.RealisedDate, S.BasePrice, S.ExcessPrice, S.PickUpPriceTotal, S.DeliveryPriceTotal,
+          S.BasePriceComm, S.ExcessPriceComm, S.BasePriceDiscounted, S.ExcessPriceDiscounted,
+          S.ItemPrice, S.ServicePrice, S.PLBSBatchId, S.PLBSInvoiceNo, S.PLBSInvoiceDate,
+          S.PLBSPrice, S.PLBSTax, S.PLBSTotal, S.DLBSBatchId, S.DLBSInvoiceNo, S.DLBSInvoiceDate,
+          S.DLBSPrice, S.DLBSTax, S.DLBSTotal, S.LineHaulPrice, S.LineHaulTax, S.LineHaulTotal,
+          S.Zone, S.SatchelSize, S.WeightPriceTypeId, S.SubDepot, S.ToRfSubDepotCode, S.BareProfileId,
+          S.ConUpdatedOn, S.ConItemUpdatedOn, S.ItemSumPrice, S.ItemSumTax, S.ItemSumTotal,
+          S.ItemSumPackageTypeId, S.LabelExternal
+        EXCEPT DISTINCT
+        SELECT
+          T.LabelNo, T.ConId, T.ConItemId, T.LineNo, T.CountryCode, T.CreatedOn, T.CustomerId,
+          T.FromRf, T.FromCf, T.ToRf, T.ToCf, T.FMSInvoiceNo, T.FMSInvoiceDate, T.Reference,
+          T.Quantity, T.ProductId, T.WeightDead, T.WeightCubic, T.WeightPriced, T.Length, T.Width, T.Height,
+          T.FromBusinessName, T.FromContactName, T.FromStreetAddress, T.FromLocality, T.FromStateOrProvince,
+          T.FromPostalCode, T.FromCountry, T.FromPhoneNumber, T.FromEmail, T.FromLat, T.FromLng,
+          T.ToBusinessName, T.ToContactName, T.ToStreetAddress, T.ToLocality, T.ToStateOrProvince,
+          T.ToPostalCode, T.ToCountry, T.ToPhoneNumber, T.ToEmail, T.ToLat, T.ToLng,
+          T.RealisedDate, T.BasePrice, T.ExcessPrice, T.PickUpPriceTotal, T.DeliveryPriceTotal,
+          T.BasePriceComm, T.ExcessPriceComm, T.BasePriceDiscounted, T.ExcessPriceDiscounted,
+          T.ItemPrice, T.ServicePrice, T.PLBSBatchId, T.PLBSInvoiceNo, T.PLBSInvoiceDate,
+          T.PLBSPrice, T.PLBSTax, T.PLBSTotal, T.DLBSBatchId, T.DLBSInvoiceNo, T.DLBSInvoiceDate,
+          T.DLBSPrice, T.DLBSTax, T.DLBSTotal, T.LineHaulPrice, T.LineHaulTax, T.LineHaulTotal,
+          T.Zone, T.SatchelSize, T.WeightPriceTypeId, T.SubDepot, T.ToRfSubDepotCode, T.BareProfileId,
+          T.ConUpdatedOn, T.ConItemUpdatedOn, T.ItemSumPrice, T.ItemSumTax, T.ItemSumTotal,
+          T.ItemSumPackageTypeId, T.LabelExternal
+      );
 
       -- 2. Update existing records (Expire old version)
       UPDATE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_MF` Target
       SET IsCurrent = 0,
           ValidTo = v_Loaded
       FROM temp_SAT_MF_Labels_Toload Source
-      WHERE Target.LabelNo = Source.LabelNo 
+      WHERE Target.LabelNo = Source.LabelNo
         AND Target.CountryCode = Source.CountryCode
         AND UPPER(Source.RType) = 'U'
         AND Target.IsCurrent = 1;
@@ -97,7 +136,7 @@ BEGIN
         Stg.FromPostalCode, Stg.FromCountry, Stg.FromPhoneNumber, Stg.FromEmail,
         Stg.FromLat, Stg.FromLng, Stg.ToBusinessName, Stg.ToContactName,
         Stg.ToStreetAddress, Stg.ToLocality, Stg.ToStateOrProvince, Stg.ToPostalCode,
-        Stg.ToCountry, ToPhoneNumber, ToEmail, ToLat, ToLng,
+        Stg.ToCountry, Stg.ToPhoneNumber, Stg.ToEmail, Stg.ToLat, Stg.ToLng,
         Stg.RealisedDate, Stg.BasePrice, Stg.ExcessPrice, Stg.PickUpPriceTotal,
         Stg.DeliveryPriceTotal, Stg.BasePriceComm, Stg.ExcessPriceComm,
         Stg.BasePriceDiscounted, Stg.ExcessPriceDiscounted, Stg.ItemPrice,
@@ -142,4 +181,4 @@ BEGIN
     RAISE USING MESSAGE = v_Error_Msg;
   END IF;
 
-END;
+END
