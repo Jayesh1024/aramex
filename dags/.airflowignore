@@ -1,0 +1,3 @@
+# Paths Airflow must not parse as DAGs.
+utils/
+_sandbox/
