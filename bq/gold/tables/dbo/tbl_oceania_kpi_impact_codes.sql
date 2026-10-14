@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIImpactCodes`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIImpactCodes`
 (
   CountryCode INT64,
   ScanStatus STRING,

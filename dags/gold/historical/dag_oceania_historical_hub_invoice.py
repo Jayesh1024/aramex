@@ -19,6 +19,7 @@ from airflow.providers.google.cloud.operators.bigquery import BigQueryInsertJobO
 GCP_PROJECT_ID = Variable.get("PROJECT_ID")
 SP_DATASET_ID = Variable.get("SP_DATASET_ID")
 TARGET_DATASET_ID = Variable.get("TARGET_DATASET_ID")
+GCP_CONN_ID = Variable.get("GCP_CONN_ID")
 
 with DAG(
     dag_id="ssis_skeleton_hub_invoice_Hist",
@@ -51,7 +52,7 @@ with DAG(
         # ref_id: Package\\Final\\Load HUB_Invoice â€” SSIS: Exec [dv].[Load_HUB_Invoice] ProcessId, RecordSource
         op_4 = BigQueryInsertJobOperator(
             task_id="package_final_load_hub_invoice",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -69,7 +70,7 @@ with DAG(
         # BQ SP: dv_Load_Label_Invoices(p_ProcessID, p_Start_Date STRING, p_End_Date STRING); NULL end â†’ SP uses CURRENT_DATETIME() window (see SP body).
         op_9 = BigQueryInsertJobOperator(
             task_id="package_final_load_label_invoices",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -86,7 +87,7 @@ with DAG(
         # ref_id: Package\\Final\\Load_LNK_InvoiceLine â€” SSIS: Exec [dv].[Load_LNK_InvoiceLine] ProcessId
         op_5 = BigQueryInsertJobOperator(
             task_id="package_final_load_lnk_invoiceline",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -103,7 +104,7 @@ with DAG(
         # ref_id: Package\\Final\\Load_LNK_Invoice_Label â€” SSIS: Exec [dv].[Load_LNK_Invoice_Label] ProcessId
         op_6 = BigQueryInsertJobOperator(
             task_id="package_final_load_lnk_invoice_label",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -120,7 +121,7 @@ with DAG(
         # ref_id: Package\\Final\\Load_LSAT_InvoiceHead â€” SSIS: EXEC dv.Load_LSAT_InvoiceHead ProcessId
         op_7 = BigQueryInsertJobOperator(
             task_id="package_final_load_lsat_invoicehead",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -137,7 +138,7 @@ with DAG(
         # ref_id: Package\\Final\\Load_LSAT_InvoiceLine â€” SSIS: Exec [dv].[Load_LSAT_InvoiceLine] ProcessId
         op_8 = BigQueryInsertJobOperator(
             task_id="package_final_load_lsat_invoiceline",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -154,7 +155,7 @@ with DAG(
         # ref_id: Package\\Final\\Set LastDate (FMS_Invoice) â€” SSIS: Exec [Staging].[Set_LastValue]; BQ: Staging_Set_LastValue(p_RecordSource, p_ColumnName, p_LastValue, p_Force)
         op_10 = BigQueryInsertJobOperator(
             task_id="package_final_set_lastdate_fms_invoice",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -176,7 +177,7 @@ with DAG(
         # ref_id: Package\\Final UndTcktInvoice\\Load UndTckt Invoice â€” SSIS: Exec [dbo].[Load_UndTckt_Invoice] ProcessId
         op_2 = BigQueryInsertJobOperator(
             task_id="package_final_undtcktinvoice_load_undtckt_invoice",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -192,7 +193,7 @@ with DAG(
         # ref_id: Package\\Final UndTcktInvoice\\Set LastDate (UndTckt Invoice) â€” SSIS binds $RecordSource2; BQ: Staging_Set_LastValue(4 args)
         op_3 = BigQueryInsertJobOperator(
             task_id="package_final_undtcktinvoice_set_lastdate_undtckt_invoice",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -212,7 +213,7 @@ with DAG(
         # ref_id: Package\\Staging\\Truncate Staging tables
         op_20 = BigQueryInsertJobOperator(
             task_id="package_staging_truncate_staging_tables",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -232,7 +233,7 @@ with DAG(
         # SSIS: OLE DB â€¦ â†’ [Staging].[FMS_InvoiceBooks_Stg]; BQ: sp_load_Staging_FMS_InvoiceBooks_Stg_Hist
         op_17 = BigQueryInsertJobOperator(
             task_id="package_staging_load_fms_invoicebooks_stg",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -249,7 +250,7 @@ with DAG(
         # SSIS: â€¦ â†’ [Staging].[FMS_InvoiceHead_Stg]; BQ: sp_load_Staging_FMS_InvoiceHead_Stg_Hist
         op_18 = BigQueryInsertJobOperator(
             task_id="package_staging_load_fms_invoicehead_stg",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -266,7 +267,7 @@ with DAG(
         # SSIS: â€¦ â†’ [Staging].[FMS_InvoiceLines_Stg]; BQ: sp_load_Staging_FMS_InvoiceLines_Stg_Hist
         op_19 = BigQueryInsertJobOperator(
             task_id="package_staging_load_fms_invoicelines_stg",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -286,7 +287,7 @@ with DAG(
         # ref_id: Package\\Staging UndTcktInvoice\\Truncate Staging tables â€” SSIS: TRUNCATE [Staging].[FMS_UndTcktInvoice_Stg]
         op_15 = BigQueryInsertJobOperator(
             task_id="package_staging_undtcktinvoice_truncate_staging_tables",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -302,7 +303,7 @@ with DAG(
         # ref_id: Package\\Staging UndTcktInvoice\\FMS_UndTcktInvoice_Load â€” SSIS: â€¦ â†’ [Staging].[FMS_UndTcktInvoice_Stg]; BQ: sp_load_Staging_FMS_UndTcktInvoice_Stg_Hist
         op_13 = BigQueryInsertJobOperator(
             task_id="package_staging_undtcktinvoice_fms_undtcktinvoice_load",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {

@@ -9,7 +9,7 @@
 --  16/12/2021  B. Woods    Changed the order of label source systems to match
 --                the order in Load_SAT_Label_Allocation.
 -- ==========================================================================================================
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_HUB_Label`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_HUB_Label`(
   p_ProcessID INT64
 )
 BEGIN
@@ -21,20 +21,20 @@ BEGIN
 
   BEGIN
     -- Use a MERGE to handle multi-source consolidation and deduplication in one pass
-    MERGE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_HUB_Label` AS Target
+    MERGE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_Label` AS Target
     USING (
       WITH UnifiedLabels AS (
         -- Consolidate all sources with a priority rank (SourceOrder)
-        SELECT 0 AS SrcOrder, LabelNo FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_LabelMaster_Stg` UNION ALL
-        SELECT 1 AS SrcOrder, Label AS LabelNo FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_fl_ConItem_Stg` UNION ALL
-        SELECT 2 AS SrcOrder, LabelNumber AS LabelNo FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_API_RF_AdHocLabel_AllocationHistory_Stg` UNION ALL
-        SELECT 3 AS SrcOrder, LabelNumber AS LabelNo FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_tblFastLabel_Consignment_Stg` UNION ALL
-        SELECT 4 AS SrcOrder, LabelNumber AS LabelNo FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_ConsignmentItem_Stg` UNION ALL
-        SELECT 5 AS SrcOrder, LabelNo FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_HDManifests_Stg` UNION ALL
-        SELECT 6 AS SrcOrder, LabelNumber AS LabelNo FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Ebay_Labels_Stg` UNION ALL
-        SELECT 7 AS SrcOrder, label_number AS LabelNo FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_tblOnlineEnquiry_RP_Stg` UNION ALL
-        SELECT 8 AS SrcOrder, LabelNumber AS LabelNo FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_tblTasman_Consignment_Stg` UNION ALL
-        SELECT 9 AS SrcOrder, result_LabelNumber AS LabelNo FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_API_Temando_RequestLabel_Stg`
+        SELECT 0 AS SrcOrder, LabelNo FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_LabelMaster_Stg` UNION ALL
+        SELECT 1 AS SrcOrder, Label AS LabelNo FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_fl_ConItem_Stg` UNION ALL
+        SELECT 2 AS SrcOrder, LabelNumber AS LabelNo FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_API_RF_AdHocLabel_AllocationHistory_Stg` UNION ALL
+        SELECT 3 AS SrcOrder, LabelNumber AS LabelNo FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_tblFastLabel_Consignment_Stg` UNION ALL
+        SELECT 4 AS SrcOrder, LabelNumber AS LabelNo FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_ConsignmentItem_Stg` UNION ALL
+        SELECT 5 AS SrcOrder, LabelNo FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_HDManifests_Stg` UNION ALL
+        SELECT 6 AS SrcOrder, LabelNumber AS LabelNo FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Ebay_Labels_Stg` UNION ALL
+        SELECT 7 AS SrcOrder, label_number AS LabelNo FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_tblOnlineEnquiry_RP_Stg` UNION ALL
+        SELECT 8 AS SrcOrder, LabelNumber AS LabelNo FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_tblTasman_Consignment_Stg` UNION ALL
+        SELECT 9 AS SrcOrder, result_LabelNumber AS LabelNo FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_API_Temando_RequestLabel_Stg`
       ),
       RankedLabels AS (
         -- Group by LabelNo and pick the minimum SourceOrder to determine RecordSource priority
@@ -46,7 +46,7 @@ BEGIN
         GROUP BY LabelNo
       )
       SELECT 
-        `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(TRIM(LabelNo), '^') AS LabelNo_HSK,
+        `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(TRIM(LabelNo), '^') AS LabelNo_HSK,
         LabelNo,
         v_Loaded AS Loaded,
         p_ProcessID AS ProcessID,
@@ -79,7 +79,7 @@ BEGIN
   END;
 
   -- Metadata Logging
-  CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+  CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
     'dv_Load_HUB_Label',
     p_ProcessID,
     v_Started,

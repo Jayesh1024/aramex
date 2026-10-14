@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_goku_silver.OnlineEnquiries_NEW_dbo_API_RF_AdHocLabel_AllocationHistory_ConsignorConsignee`
+CREATE TABLE `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_API_RF_AdHocLabel_AllocationHistory_ConsignorConsignee`
 (
   Id INT64 NOT NULL,
   HistoryId INT64,

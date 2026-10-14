@@ -4,13 +4,12 @@ from datetime import date, timedelta, datetime, timezone
 import traceback
 import logging
 
+from airflow.models import Variable
 from airflow.providers.google.common.hooks.base_google import GoogleBaseHook
 
 
 # â”€â”€ config table constants â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-DATASET_NAME = "bq_ds_prod_euw2_config_tables"
 CONFIG_TABLE = "bq_tb_oceania_incremental_table_metadata"  
-SP_DATASET   = "bq_ds_prod_euw2_store_procedure"
 AUDIT_SP     = "sp_update_oceania_audit_log"
 
 logger = logging.getLogger(__name__)
@@ -19,6 +18,14 @@ logger = logging.getLogger(__name__)
 # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 # HELPERS  
 # â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+
+def _config_dataset():
+    return Variable.get("Oceania_Incremental_Config", deserialize_json=True)["CONFIG_DATASET"]
+
+
+def _sp_dataset():
+    return Variable.get("SP_DATASET_ID")
+
 
 def _get_credentials(conn_id):
     hook = GoogleBaseHook(gcp_conn_id=conn_id)
@@ -68,7 +75,7 @@ def fetch_config(project_id, region, bucket, source, ext_dataset, conn_id=None, 
         IFNULL(execution_phase, 'FULL') AS execution_phase,
         del_execution_order             AS del_execution_order
 
-    FROM `{project_id}.{DATASET_NAME}.{CONFIG_TABLE}`
+    FROM `{project_id}.{_config_dataset()}.{CONFIG_TABLE}`
     WHERE is_active = TRUE
     AND LOWER(source_server_name) = LOWER('{source}')
     """
@@ -135,7 +142,7 @@ def get_existing_uris(bucket_name, gcs_path, from_date, from_hour, to_date, to_h
 
 # def _update_watermark_only(project_id, region, table_name, conn_id=None):
 #     sql = f"""
-#         UPDATE `{project_id}.{DATASET_NAME}.{CONFIG_TABLE}`
+#         UPDATE `{project_id}.{_config_dataset()}.{CONFIG_TABLE}`
 #         SET
 #             gcs_to_bq_watermark      = DATE(TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 HOUR), 'UTC'),
 #             gcs_to_bq_watermark_hour = EXTRACT(HOUR FROM TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 HOUR))
@@ -240,13 +247,13 @@ def check_and_create_external_table(table_config, project_id, region, source, bu
 def _update_metadata_watermarks(project_id, region, source_table, table_name, max_batch_ts, conn_id=None):
 
     update_read_ts_sql = f"""
-        UPDATE `{project_id}.{DATASET_NAME}.{CONFIG_TABLE}`
+        UPDATE `{project_id}.{_config_dataset()}.{CONFIG_TABLE}`
         SET last_processed_read_timestamp = TIMESTAMP('{max_batch_ts}')
         WHERE bronze_bq_table_name = '{table_name}'
     """
 
     update_gcs_watermark_sql = f"""
-        UPDATE `{project_id}.{DATASET_NAME}.{CONFIG_TABLE}`
+        UPDATE `{project_id}.{_config_dataset()}.{CONFIG_TABLE}`
         SET
             gcs_to_bq_watermark      = DATE(TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 HOUR), 'UTC'),
             gcs_to_bq_watermark_hour = EXTRACT(HOUR FROM TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 1 HOUR))
@@ -306,7 +313,7 @@ def run_del(table_config, project_id, region, source, conn_id=None, **context):
     print(f"[DELETION & ARCHIVAL BLOCK] {table_name} -> {DEL_SP_NAME}")
 
     query = f"""
-    CALL `{project_id}.{SP_DATASET}.{DEL_SP_NAME}`(
+    CALL `{project_id}.{_sp_dataset()}.{DEL_SP_NAME}`(
         '{source_table}',
         '{target_table}',
         TIMESTAMP('{max_batch_ts}')
@@ -398,7 +405,7 @@ def run_merge(table_config, project_id, source, region, conn_id=None, **context)
     print(f"[MERGE] {source_table} -> {target_table}")
 
     query = f"""
-    CALL `{project_id}.{SP_DATASET}.{SP_NAME}`(
+    CALL `{project_id}.{_sp_dataset()}.{SP_NAME}`(
         '{source_table}',
         '{target_table}',
         TIMESTAMP('{max_batch_ts}')
@@ -531,7 +538,7 @@ def update_silver_audit(table_config, project_id, region, dag_id, dag_start_time
         return v
 
     query = f"""
-    CALL `{project_id}.{SP_DATASET}.{AUDIT_SP}`(
+    CALL `{project_id}.{_sp_dataset()}.{AUDIT_SP}`(
         {sql_str(run_id)},
         {sql_str(dag_id)},
         {sql_str(table_config.get('source_database'))},

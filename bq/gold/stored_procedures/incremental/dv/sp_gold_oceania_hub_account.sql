@@ -5,7 +5,7 @@
 -- History:
 --  24/10/2019  P. Waldron    Routine Written
 -- ==========================================================================================
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_HUB_Account`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_HUB_Account`(
   p_ProcessID INT64,
   p_RecordSource STRING
 )
@@ -18,11 +18,11 @@ BEGIN
 
   BEGIN
     -- Perform Idempotent Insert using MERGE
-    MERGE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_HUB_Account` AS Target
+    MERGE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_Account` AS Target
     USING (
       SELECT DISTINCT
         -- Hashing business keys via dbo_GetHashKey (BYTES)
-        `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(CONCAT(IFNULL(CustomerType, ''), '^', IFNULL(CleanedCustomerCode, '')), '^') AS Account_HSK,
+        `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CONCAT(IFNULL(CustomerType, ''), '^', IFNULL(CleanedCustomerCode, '')), '^') AS Account_HSK,
         CustomerType,
         CleanedCustomerCode AS CustomerCode,
         v_Loaded AS Loaded,
@@ -33,7 +33,7 @@ BEGIN
           CustomerType,
           -- Native BQ cleaning (replaces dbo.CleanString and LTRIM/RTRIM)
           TRIM(REGEXP_REPLACE(IFSCustomerCode, r'\s+', ' ')) AS CleanedCustomerCode
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_IFSCustomers_Stg`
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_IFSCustomers_Stg`
       )
       WHERE CleanedCustomerCode != ''
     ) AS Source
@@ -50,7 +50,7 @@ BEGIN
   END;
 
   -- Metadata Logging (Signature updated to 9 arguments)
-  CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+  CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
     'dv_Load_HUB_Account',
     p_ProcessID,
     v_Started,

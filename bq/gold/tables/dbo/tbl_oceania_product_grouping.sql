@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Product_Grouping`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Product_Grouping`
 (
   Country STRING OPTIONS(description="Primary country market where this product grouping mapping applies."),
   ProductId INT64 OPTIONS(description="Unique system identifier for the shipping product or packaging tier."),

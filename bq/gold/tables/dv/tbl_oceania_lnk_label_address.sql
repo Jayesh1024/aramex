@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LNK_Label_Address`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Label_Address`
 (
   LabelNo_HSK BYTES OPTIONS(description="Cryptographic hash key generated from the label barcode, serving as the primary surrogate key."),
   Pickup_Address_HSK BYTES OPTIONS(description="Foreign key hash linking the label to its origin/collection address in the Address Dimension."),

@@ -1,4 +1,4 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.sp_oceania_deletion_and_archival_silver_goku`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.sp_oceania_deletion_and_archival_silver_goku`(
   IN source_table STRING, 
   IN target_table STRING, 
   IN max_batch_ts TIMESTAMP
@@ -87,7 +87,7 @@ SET (primary_key, retention_config) = (
   SELECT AS STRUCT
     primary_key,
     retention_config
-  FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_config_tables.bq_tb_oceania_incremental_table_metadata`
+  FROM `${PROJECT_ID}.${CONFIG_DATASET_ID}.bq_tb_oceania_incremental_table_metadata`
   WHERE CONCAT(bronze_bq_dataset_name, '.', bronze_bq_table_name)
       = SPLIT(source_table, '.')[OFFSET(1)] || '.' || SPLIT(source_table, '.')[OFFSET(2)]
   LIMIT 1
@@ -122,7 +122,7 @@ SET partition_list = (
         CASE
             WHEN EXISTS (
                 SELECT 1
-                FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_goku_bronze.INFORMATION_SCHEMA.COLUMN_FIELD_PATHS`
+                FROM `${PROJECT_ID}.${GOKU_BRONZE_DATASET_ID}.INFORMATION_SCHEMA.COLUMN_FIELD_PATHS`
                 WHERE table_name  = SPLIT(source_table, '.')[OFFSET(2)]
                 AND   field_path  = CONCAT('payload.', TRIM(pk_col))
                 AND   data_type  LIKE 'STRUCT<date INT64, time INT64>%'
@@ -137,7 +137,7 @@ SET partition_list = (
         END
     , ', ')
     FROM UNNEST(SPLIT(primary_key, ',')) AS pk_col
-    JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_goku_silver.INFORMATION_SCHEMA.COLUMNS` col
+    JOIN `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.INFORMATION_SCHEMA.COLUMNS` col
         ON  UPPER(col.column_name) = UPPER(TRIM(pk_col))
         AND col.table_name = SPLIT(target_table, '.')[OFFSET(2)]
 );
@@ -165,7 +165,7 @@ SET merge_on_condition = (
         END
     , ' AND ')
     FROM UNNEST(SPLIT(primary_key, ',')) AS pk_col
-    JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_goku_silver.INFORMATION_SCHEMA.COLUMNS` col
+    JOIN `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.INFORMATION_SCHEMA.COLUMNS` col
         ON  UPPER(col.column_name) = UPPER(TRIM(pk_col))
         AND col.table_name = SPLIT(target_table, '.')[OFFSET(2)]
 );
@@ -182,7 +182,7 @@ SET last_read_ts = (
             ),
             INTERVAL 3 HOUR
         )
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_config_tables.bq_tb_oceania_incremental_table_metadata`
+    FROM `${PROJECT_ID}.${CONFIG_DATASET_ID}.bq_tb_oceania_incremental_table_metadata`
     WHERE CONCAT(bronze_bq_dataset_name, '.', bronze_bq_table_name)
         = SPLIT(source_table, '.')[OFFSET(1)] || '.' || SPLIT(source_table, '.')[OFFSET(2)]
     LIMIT 1
@@ -196,7 +196,7 @@ SET last_read_ts = (
 -- ============================================================
 SET column_list = (
     SELECT STRING_AGG(CONCAT('`', column_name, '`'), ',' ORDER BY ordinal_position)
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_goku_silver.INFORMATION_SCHEMA.COLUMNS`
+    FROM `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.INFORMATION_SCHEMA.COLUMNS`
     WHERE table_name  = SPLIT(target_table, '.')[OFFSET(2)]
     AND   column_name != 'ingestion_time'
 );
@@ -222,7 +222,7 @@ SET insert_values = (
                 CONCAT('S.`', column_name, '`')
         END
     )
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_goku_silver.INFORMATION_SCHEMA.COLUMNS`
+    FROM `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.INFORMATION_SCHEMA.COLUMNS`
     WHERE table_name  = SPLIT(target_table, '.')[OFFSET(2)]
     AND   column_name != 'ingestion_time'
 );
@@ -577,7 +577,7 @@ EXECUTE IMMEDIATE FORMAT("""
   SELECT dml_statistics.inserted_row_count
   FROM `region-europe-west2`.INFORMATION_SCHEMA.JOBS_BY_PROJECT
   WHERE job_id     = '%s'
-  AND   project_id = 'prj-drgfly-prod-sp-01'
+  AND   project_id = '${PROJECT_ID}'
 """, last_job)
 INTO del_rows_inserted;
 

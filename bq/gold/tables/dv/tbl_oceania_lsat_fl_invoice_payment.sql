@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LSAT_FL_InvoicePayment`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_FL_InvoicePayment`
 (
   InvoicePaymentId INT64 OPTIONS(description="Primary key for this specific payment application record."),
   CountryId INT64 OPTIONS(description="Numeric international country identifier for the payment entity."),

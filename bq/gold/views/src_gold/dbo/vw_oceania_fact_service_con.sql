@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_ServiceCon`
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_ServiceCon`
 AS
 SELECT s.ConId
       ,s.Country
@@ -33,6 +33,6 @@ SELECT s.ConId
       ,ServicePriceCommPercent
       ,ServicePriceComm
       ,UpdatedOn
-  FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LNK_Product_ServiceCon` l
-  LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LSAT_Product_ServiceCon` s ON l.Product_ServiceCon_HSK = s.Product_ServiceCon_HSK
+  FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Product_ServiceCon` l
+  LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_Product_ServiceCon` s ON l.Product_ServiceCon_HSK = s.Product_ServiceCon_HSK
   WHERE s.IsCurrent = 1

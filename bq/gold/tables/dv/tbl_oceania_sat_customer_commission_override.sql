@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_CustomerCommissionOverride`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_CustomerCommissionOverride`
 (
   CountryCode INT64 NOT NULL OPTIONS(description="Standardized numeric country identifier key."),
   RFCode STRING NOT NULL OPTIONS(description="Regional Franchisee (RF) depot terminal code."),

@@ -1,13 +1,13 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.sp_load_Staging_LabelMaster_Stg`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.sp_load_Staging_LabelMaster_Stg`(
   startDate DATETIME
 )
 BEGIN
   SET startDate = DATE_SUB(startDate, INTERVAL 1 DAY);
 
-  INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_LabelMaster_Stg`
+  INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_LabelMaster_Stg`
   WITH Scan AS (
       SELECT LabelNo, max(UploadDate) as UploadDate
-      FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_vegeta_silver.FastwayReports_dbo_TrackAndTraceDataP` 
+      FROM `${PROJECT_ID}.${VEGETA_SILVER_DATASET_ID}.FastwayReports_dbo_TrackAndTraceDataP` 
       WHERE UploadDate > startDate 
       AND ScanDate >= DATE_SUB(CURRENT_DATETIME(), INTERVAL 1 MONTH)
       AND CountryCode IN (1,6,11,24)
@@ -39,7 +39,7 @@ BEGIN
         ,EbayClickCollect
         ,CAST(HasSubscriptions AS INT64) AS HasSubscriptions
         ,Scan.UploadDate
-  FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_vegeta_silver.FastwayReports_dbo_LabelMaster` AS Label
+  FROM `${PROJECT_ID}.${VEGETA_SILVER_DATASET_ID}.FastwayReports_dbo_LabelMaster` AS Label
   JOIN Scan ON Scan.LabelNo = Label.LabelNo 
   WHERE CountryCode IN (1,6,11,24)
   ;

@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LNK_InvoiceLine`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_InvoiceLine`
 (
   InvoiceLine_HSK BYTES OPTIONS(description="Hashed surrogate key uniquely identifying the invoice line item relationship."),
   Invoice_HSK BYTES OPTIONS(description="Hashed surrogate key representing the parent invoice header record."),

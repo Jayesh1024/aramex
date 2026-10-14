@@ -1,6 +1,6 @@
 CREATE OR REPLACE
   PROCEDURE
-    `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_Load_Fact_KPI_Performance`(
+    `${PROJECT_ID}.${SP_DATASET_ID}.dbo_Load_Fact_KPI_Performance`(
       IN p_ProcessID INT64)
       BEGIN
         DECLARE v_Loaded DATETIME DEFAULT CURRENT_DATETIME();
@@ -22,7 +22,7 @@ SET v_Step = 'Inserts';
 SET v_EndDate = (
   SELECT CAST(LastValue AS DATETIME)
   FROM
-    `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_LoadControl`
+    `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_LoadControl`
   WHERE RecordSource = 'Fact_KPI_Scan'
 );
 
@@ -35,10 +35,10 @@ SET v_StartDate =
       ' 23:59:59.999')
     AS DATETIME);
 
-DELETE FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_KPI_Delivery_Performance`
+DELETE FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI_Delivery_Performance`
 WHERE DeliveryDate > CAST(v_StartDate AS DATE);
 
-INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_KPI_Delivery_Performance`
+INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI_Delivery_Performance`
   (
     CountryCode,
     PickupRF,
@@ -76,10 +76,10 @@ WITH
         AS EstimatedDeliveryDate,
       DATE(f.ActualAttemptedDate) AS ActualAttemptedDt
     FROM
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_KPI`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI`
         AS f
     INNER JOIN
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_MF`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_MF`
         AS m
       ON f.LabelNo = m.LabelNo
     WHERE
@@ -93,7 +93,7 @@ WITH
   valid_days AS (
     SELECT DATE(Calendar_Date) AS Calendar_Date
     FROM
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Time`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Time`
     WHERE
       week_day_flag = 'Y'
       AND DATE(Calendar_Date)
@@ -111,7 +111,7 @@ WITH
         BETWEEN DATE_SUB(k.ActualAttemptedDt, INTERVAL 30 DAY)
         AND k.ActualAttemptedDt
     LEFT JOIN
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIExcludedDates`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIExcludedDates`
         ex
       ON dt.Calendar_Date = DATE(ex.Date) AND ex.Franchise = k.ToRf
     WHERE ex.Comment IS NULL
@@ -187,7 +187,7 @@ END;
 SET v_Ended = CURRENT_DATETIME();
 
 CALL
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+  `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
     v_Component,
     p_ProcessID,
     v_Started,

@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Aging_optimised`  
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Aging_optimised`  
 AS
 SELECT
   s.LabelNo,
@@ -104,25 +104,25 @@ FROM
       (
         SELECT COUNT(1)
         FROM
-          `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Scan`
+          `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Scan`
         WHERE
           LabelNo = k.LabelNo
           AND UPPER(ScanStatus) IN ('BBD', 'BB1', 'BB2', 'BB3')
           AND ScanDateTime >= DATE_ADD(CURRENT_DATETIME(), INTERVAL -6 MONTH)
       ) AS ToBlu
     FROM
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Scan_KPI`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Scan_KPI`
         AS k
     INNER JOIN
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_RF`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_RF`
         AS r
       ON k.FirstReceivedRF = r.FranchiseeCode
     LEFT OUTER JOIN
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label`
         AS l
       ON k.LabelNo = l.LabelNo AND r.CountryCode = l.CountryCode
     LEFT OUTER JOIN
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_TSS_PostCodeMaster`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_TSS_PostCodeMaster`
         AS p
       ON
         l.DeliveryPostcode = RTRIM(p.PostCode)
@@ -130,11 +130,11 @@ FROM
         AND p.CountryCode = l.CountryCode
         AND p.DeedRF <> ''
     LEFT OUTER JOIN
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label_Address`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label_Address`
         AS a
       ON k.LabelNo = a.LabelNo
     LEFT OUTER JOIN
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_KPI`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI`
         AS fk
       ON k.LabelNo = fk.LabelNo AND UPPER(fk.Category) IN ('INTERBRANCH', 'LOCAL')
     WHERE
@@ -156,5 +156,5 @@ FROM
         = 1
   ) AS s
 LEFT OUTER JOIN
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIMatrix` AS m
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIMatrix` AS m
   ON s.PickupRF = m.PickupFranchise AND s.DestRF = m.DeliveryFranchise

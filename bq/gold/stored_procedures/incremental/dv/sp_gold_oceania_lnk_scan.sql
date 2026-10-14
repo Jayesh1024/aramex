@@ -1,4 +1,4 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_LNK_Scan`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_LNK_Scan`(
     IN ProcessID INT64
 )
 BEGIN
@@ -14,7 +14,7 @@ BEGIN
 
     BEGIN
 
-        INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LNK_Scan`
+        INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Scan`
         (
             Scan_HSK,
             FranchiseeCode_HSK,
@@ -41,11 +41,11 @@ BEGIN
         )
         SELECT
             Scan_HSK,
-            COALESCE(FranchiseeCode_HSK, `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(FranchiseeCode,'^'))                                          AS FranchiseeCode_HSK,
-            COALESCE(Courier_HSK,        `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(FranchiseeCode || '^' || CourierNumber,'^'))                  AS Courier_HSK,
-            COALESCE(LabelNo_HSK,        `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(LabelNo,'^'))                                                 AS LabelNo_HSK,
-            COALESCE(Location_HSK,       `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(CAST(Latitude AS STRING) || '^' || CAST(Longitude AS STRING),'^')) AS Location_HSK,
-            COALESCE(ScanStatus_HSK,     `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(ScanStatus || '^' || CountryName,'^'))                        AS ScanStatus_HSK,
+            COALESCE(FranchiseeCode_HSK, `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(FranchiseeCode,'^'))                                          AS FranchiseeCode_HSK,
+            COALESCE(Courier_HSK,        `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(FranchiseeCode || '^' || CourierNumber,'^'))                  AS Courier_HSK,
+            COALESCE(LabelNo_HSK,        `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(LabelNo,'^'))                                                 AS LabelNo_HSK,
+            COALESCE(Location_HSK,       `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CAST(Latitude AS STRING) || '^' || CAST(Longitude AS STRING),'^')) AS Location_HSK,
+            COALESCE(ScanStatus_HSK,     `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(ScanStatus || '^' || CountryName,'^'))                        AS ScanStatus_HSK,
             FranchiseeCode,
             CourierNumber,
             LabelNo,
@@ -62,7 +62,7 @@ BEGIN
             TrackAndTraceID,
             iLocate,
             UploadDate
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_LNK_Scan_Stg` AS Src
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_LNK_Scan_Stg` AS Src
         ORDER BY Src.ScanDate DESC;
 
         SET Inserted = @@ROW_COUNT;
@@ -76,7 +76,7 @@ BEGIN
 
     -- Record load metrics in log
     SET Ended  = CURRENT_DATETIME();
-    CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+    CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
         Component,
         ProcessID,
         Started,

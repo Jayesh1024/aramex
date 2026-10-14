@@ -1,4 +1,4 @@
-CREATE MATERIALIZED VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_FL_ServiceZoneOverride`
+CREATE MATERIALIZED VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_FL_ServiceZoneOverride`
 OPTIONS(
   allow_non_incremental_definition = true,
   max_staleness = INTERVAL "30" MINUTE
@@ -73,7 +73,7 @@ SELECT
   UpdatedBy,
   'Fastway_PriceOverrides' AS RecordSource
 FROM
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.Fastway_dbo_fl_ServiceZoneSatchelOverrides`
+  `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.Fastway_dbo_fl_ServiceZoneSatchelOverrides`
 UNION DISTINCT
 SELECT
   SHA1(
@@ -131,6 +131,6 @@ SELECT
   UpdatedBy,
   'Fastway_PriceOverrides' AS RecordSource
 FROM
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.Fastway_dbo_fl_ServiceZoneWeightOverrides`;
+  `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.Fastway_dbo_fl_ServiceZoneWeightOverrides`;
 
 

@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_MF_Current`
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_MF_Current`
 AS
 SELECT
     LabelNo,
@@ -11,8 +11,8 @@ SELECT
     ToCf,
     COUNT(*) CountPerLabel
 FROM
-    `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_MF`
-        JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_IndexedViewDateRangeLimit` rl ON
+    `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_MF`
+        JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_IndexedViewDateRangeLimit` rl ON
         Loaded > rl.DateLimit1
             AND UPPER(rl.TargetName) = 'SAT_LABEL_ALLOCATION_MF_CURRENT'
 WHERE

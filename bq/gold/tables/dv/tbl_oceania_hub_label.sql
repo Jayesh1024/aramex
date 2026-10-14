@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_HUB_Label`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_Label`
 (
   LabelNo_HSK BYTES OPTIONS(description="Cryptographic hash key serving as the primary surrogate key for a unique parcel label identity."),
   LabelNo STRING OPTIONS(description="Natural physical tracking barcode number printed on or assigned to the parcel."),

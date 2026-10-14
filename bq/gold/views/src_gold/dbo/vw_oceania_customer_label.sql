@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Customer_Label`
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Customer_Label`
 AS
 SELECT DISTINCT
   l.LabelNo,
@@ -35,9 +35,9 @@ SELECT DISTINCT
   l.ParcelCubicWeight,
   c.CustomerKey
 FROM
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label` AS l
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label` AS l
 INNER JOIN
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAL_Customer`
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAL_Customer`
     AS c
   ON ((
     UPPER(c.CustomerType) = 'FMS')

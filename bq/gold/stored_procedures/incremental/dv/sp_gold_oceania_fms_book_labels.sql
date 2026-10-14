@@ -1,4 +1,4 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_FMS_Book_Labels`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_FMS_Book_Labels`(
     IN p_ProcessID  INT64,
     IN p_Start_Date STRING,
     IN p_End_Date   STRING
@@ -28,7 +28,7 @@ BEGIN
 
     BEGIN
 
-        INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label` (
+        INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label` (
             LabelNo,
             CountryCode,
             Country,
@@ -57,12 +57,12 @@ BEGIN
                 P.ProductId,
                 LI.Country,
                 SAFE_CAST(RIGHT(LI.CustomerKey, 4) AS INT64) AS FMSCustomerID
-            FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LNK_Invoice_Label` AS L
-            JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LSAT_InvoiceLine` AS LI
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Invoice_Label` AS L
+            JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_InvoiceLine` AS LI
                 ON LI.InvoiceNumber = L.InvoiceNumber
                 AND LI.FranchiseeCode = L.FranchiseeCode
                 AND LI.ProductCode = SUBSTR(L.LabelNo, 1, LENGTH(LI.ProductCode))
-            JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Product` AS P
+            JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Product` AS P
                 ON P.ProductCode = LI.ProductCode
                 AND P.IsCurrent = 1
                 AND P.Country = LI.Country
@@ -93,7 +93,7 @@ BEGIN
         D AS (
             SELECT
                 D.LabelNo
-            FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label` AS D
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label` AS D
             WHERE D.CreateDate > DATETIME_SUB(v_StartDate, INTERVAL 13 MONTH)
         )
         SELECT
@@ -131,7 +131,7 @@ BEGIN
 
     -- Record load metrics in log
     SET v_Ended = CURRENT_DATETIME();
-    CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+    CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
         v_Component,
         p_ProcessID,
         v_Started,

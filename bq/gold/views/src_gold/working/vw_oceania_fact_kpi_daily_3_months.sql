@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.working_Fact_KPI_Daily_3Months`
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.working_Fact_KPI_Daily_3Months`
 AS
 SELECT
   K.LabelNo,
@@ -57,10 +57,10 @@ SELECT
   OLD_KPIDelivery,
   OnTimeDelivery
 FROM
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.working_Fact_KPI_Daily-3Months`
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.working_Fact_KPI_Daily-3Months`
     K
 JOIN
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.working_Fact_KPI_Daily-3Months-NewDueDate`
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.working_Fact_KPI_Daily-3Months-NewDueDate`
     K2
   ON K2.LabelNo = K.LabelNo
 WHERE K.CountryCode = 1

@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_EBAY`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_EBAY`
 (
   LabelNo_HSK BYTES OPTIONS(description="SHA-1 cryptographic hash generated from the primary barcode for indexing."),
   LabelNo STRING OPTIONS(description="Natural physical tracking barcode number printed on or assigned to the item."),

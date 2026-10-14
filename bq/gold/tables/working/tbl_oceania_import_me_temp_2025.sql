@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.working_ImportMeTemp2025`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_ImportMeTemp2025`
 (
   LabelNo STRING NOT NULL
 );

@@ -1,4 +1,4 @@
-INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIBulkCustomer`
+INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIBulkCustomer`
     (OESCustomerID, CountryCode)
 VALUES
     (272631, 1),

@@ -1,4 +1,4 @@
-INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIExcludedLabels`
+INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIExcludedLabels`
     (CountryCode, CountryName, LabelPrefix)
 VALUES
     (1, 'Australia', '*A'),

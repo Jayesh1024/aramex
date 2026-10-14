@@ -1,6 +1,11 @@
 from airflow import DAG
+from airflow.models import Variable
 from airflow.providers.google.cloud.operators.bigquery import BigQueryInsertJobOperator
 import pendulum
+
+GCP_PROJECT_ID = Variable.get("PROJECT_ID")
+SP_DATASET_ID = Variable.get("SP_DATASET_ID")
+GCP_CONN_ID = Variable.get("GCP_CONN_ID")
 
 with DAG(
     dag_id="load_cf_productivity_nz_Hist",
@@ -12,11 +17,11 @@ with DAG(
 
     op_1 = BigQueryInsertJobOperator(
         task_id="trigger_load_cf_productivity_nz",
-        gcp_conn_id="oceania_target_sa_connection",
+        gcp_conn_id=GCP_CONN_ID,
         location="europe-west2",
         configuration={
             "query": {
-                "query": "CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_Load_CF_Productivity_NZ_Hist`(-1717);",
+                "query": f"CALL `{GCP_PROJECT_ID}.{SP_DATASET_ID}.Staging_Load_CF_Productivity_NZ_Hist`(-1717);",
                 "use_legacy_sql": False,
             }
         },

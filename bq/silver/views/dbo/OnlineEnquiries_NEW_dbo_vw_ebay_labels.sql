@@ -1,4 +1,4 @@
-CREATE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_goku_silver.OnlineEnquiries_NEW_dbo_vw_ebay_labels`
+CREATE VIEW `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_vw_ebay_labels`
 AS SELECT  
     c.ID, c.AccountId, c.EbayUserID, c.CreatedDateUTC, c.EmailAddress, 
     c.FirstName, c.LastName, c.B_CompanyName, c.B_Address1, c.B_Address2,
@@ -22,8 +22,8 @@ AS SELECT
     cil.AdminStatus AS ItemLabelAdminStatus, cil.ID AS ItemLabelID,
     cil.CreatedDateUTC AS ItemLabelCreateDateUTC, c.CreateDateLocal
 FROM            
-    `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_goku_silver.OnlineEnquiries_NEW_dbo_tblEbay_Consignments` c
+    `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_tblEbay_Consignments` c
 INNER JOIN
-    `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_goku_silver.OnlineEnquiries_NEW_dbo_tblEbay_Consignments_Items` ci ON c.ID = ci.EbayConsignmentID
+    `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_tblEbay_Consignments_Items` ci ON c.ID = ci.EbayConsignmentID
 INNER JOIN
-    `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_goku_silver.OnlineEnquiries_NEW_dbo_tblEbay_Consignments_Items_Labels` cil ON ci.ID = cil.EbayConsignmentItemID;
+    `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_tblEbay_Consignments_Items_Labels` cil ON ci.ID = cil.EbayConsignmentItemID;

@@ -37,6 +37,7 @@ from Oceania.utils.getValue import get_last_value
 GCP_PROJECT_ID = Variable.get("PROJECT_ID")
 SP_DATASET_ID = Variable.get("SP_DATASET_ID")
 TARGET_DATASET_ID = Variable.get("TARGET_DATASET_ID")
+GCP_CONN_ID = Variable.get("GCP_CONN_ID")
 
 
 
@@ -90,7 +91,7 @@ with DAG(
 
     op_2 = BigQueryInsertJobOperator(
         task_id="package_final_load_hub_load_hub_label",
-        gcp_conn_id="oceania_target_sa_connection",
+        gcp_conn_id=GCP_CONN_ID,
         location="europe-west2",
         configuration={
             "query": {
@@ -105,7 +106,7 @@ with DAG(
         # ref_id: Package\\Final (Load SAT_Allocation)\\Truncate SAT_Label_Allocation_Stg
         op_6 = BigQueryInsertJobOperator(
             task_id="package_final_load_sat_allocation_truncate_sat_label_allocation_stg",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -119,7 +120,7 @@ with DAG(
         # ref_id: Package\\Final (Load SAT_Allocation)\\Load SAT_Label_Allocation_Stg
         op_5 = BigQueryInsertJobOperator(
             task_id="package_final_load_sat_allocation_load_sat_label_allocation_stg",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -133,7 +134,7 @@ with DAG(
         # ref_id: Package\\Final (Load SAT_Allocation)\\Load SAT_Label_Allocation
         op_4 = BigQueryInsertJobOperator(
             task_id="package_final_load_sat_allocation_load_sat_label_allocation",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -154,7 +155,7 @@ with DAG(
         # SSIS: Exec [dv].[Load_SAT_Label_Distribution] ProcessID, 'LabelMaster'
         op_8 = BigQueryInsertJobOperator(
             task_id="package_final_load_sat_distribution_load_sat_label_distribution",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -172,7 +173,7 @@ with DAG(
         # SSIS: Exec [Staging].[Set_LastValue] 'LabelMaster' — BQ: Staging_Set_LastValue(4 args)
         op_9 = BigQueryInsertJobOperator(
             task_id="package_final_load_sat_distribution_set_lastdate_labelmaster",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -194,7 +195,7 @@ with DAG(
             # SSIS: Exec [dv].[Load_SAT_Label_Allocation_DL] ProcessID
             op_12 = BigQueryInsertJobOperator(
                 task_id="package_final_load_sat_label_allocation_group_1_load_sat_label_allocation_dl",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -212,7 +213,7 @@ with DAG(
             # SSIS: Exec [dv].[Load_SAT_Label_Allocation_EBAY] ProcessID
             op_13 = BigQueryInsertJobOperator(
                 task_id="package_final_load_sat_label_allocation_group_1_load_sat_label_allocation_ebay",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -230,7 +231,7 @@ with DAG(
             # SSIS: Exec [dv].[Load_SAT_Label_Allocation_FLE] ProcessID, 'FastLabelEnterprise'
             op_14 = BigQueryInsertJobOperator(
                 task_id="package_final_load_sat_label_allocation_group_1_load_sat_label_allocation_fle",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -247,7 +248,7 @@ with DAG(
             # ref_id: Package\\Final (Load SAT_Label_Allocation_*)\\Group 1\\Set LastDate (DynamicLabel)
             op_15 = BigQueryInsertJobOperator(
                 task_id="package_final_load_sat_label_allocation_group_1_set_lastdate_dynamiclabel",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -264,7 +265,7 @@ with DAG(
             # ref_id: Package\\Final (Load SAT_Label_Allocation_*)\\Group 1\\Set LastDate (EBAY)
             op_16 = BigQueryInsertJobOperator(
                 task_id="package_final_load_sat_label_allocation_group_1_set_lastdate_ebay",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -281,7 +282,7 @@ with DAG(
             # ref_id: Package\\Final (Load SAT_Label_Allocation_*)\\Group 1\\Set LastDate (FastLabelEnterprise)
             op_17 = BigQueryInsertJobOperator(
                 task_id="package_final_load_sat_label_allocation_group_1_set_lastdate_fastlabelenterprise",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -301,7 +302,7 @@ with DAG(
             # SSIS: Exec [dv].[Load_SAT_Label_Allocation_IFS] ProcessID, 'HDManifestID'
             op_19 = BigQueryInsertJobOperator(
                 task_id="package_final_load_sat_label_allocation_group_2_load_sat_label_allocation_ifs",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -319,7 +320,7 @@ with DAG(
             # SSIS: Exec [dv].[Load_SAT_Label_Allocation_MF] ProcessID, 'MyFastway'
             op_20 = BigQueryInsertJobOperator(
                 task_id="package_final_load_sat_label_allocation_group_2_load_sat_label_allocation_mf",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -337,7 +338,7 @@ with DAG(
             # ref_id: Package\\Final (Load SAT_Label_Allocation_*)\\Group 2\\Set LastDate (MyFastway)
             op_22 = BigQueryInsertJobOperator(
                 task_id="package_final_load_sat_label_allocation_group_2_set_lastdate_myfastway",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -354,7 +355,7 @@ with DAG(
             # ref_id: Package\\Final (Load SAT_Label_Allocation_*)\\Group 2\\Set LastID (IFS)
             op_23 = BigQueryInsertJobOperator(
                 task_id="package_final_load_sat_label_allocation_group_2_set_lastid_ifs",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -374,7 +375,7 @@ with DAG(
             # SSIS: Exec [dv].[Load_SAT_Label_Allocation_FL] ProcessID
             op_25 = BigQueryInsertJobOperator(
                 task_id="package_final_load_sat_label_allocation_group_3_load_sat_label_allocation_fl",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -392,7 +393,7 @@ with DAG(
             # SSIS: Exec [dv].[Load_SAT_Label_Allocation_RP] ProcessID, 'ReceiverPays'
             op_26 = BigQueryInsertJobOperator(
                 task_id="package_final_load_sat_label_allocation_group_3_load_sat_label_allocation_rp",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -411,7 +412,7 @@ with DAG(
             # ref_id: Package\\Final (Load SAT_Label_Allocation_*)\\Group 3\\Set LastDate (FastLabel)
             op_28 = BigQueryInsertJobOperator(
                 task_id="package_final_load_sat_label_allocation_group_3_set_lastdate_fastlabel",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -428,7 +429,7 @@ with DAG(
             # ref_id: Package\\Final (Load SAT_Label_Allocation_*)\\Group 3\\Set LastDate (ReceiverPays)
             op_29 = BigQueryInsertJobOperator(
                 task_id="package_final_load_sat_label_allocation_group_3_set_lastdate_receiverpays",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -455,7 +456,7 @@ with DAG(
 
     truncate_pickuprequest_stg = BigQueryInsertJobOperator(
         task_id="truncate_pickuprequest_stg",
-        gcp_conn_id="oceania_target_sa_connection",
+        gcp_conn_id=GCP_CONN_ID,
         location="europe-west2",
         configuration={
             "query": {
@@ -495,7 +496,7 @@ with DAG(
             # ref_id: Package\\Staging\\Source1 (LabelMaster)\\Load LabelMaster_Stg
             op_36 = BigQueryInsertJobOperator(
                 task_id="package_staging_source1_labelmaster_load_labelmaster_stg",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -513,7 +514,7 @@ with DAG(
             # ref_id: Package\\Staging\\Source1 (LabelMaster)\\Truncate LabelMaster_Stg
             op_38 = BigQueryInsertJobOperator(
                 task_id="package_staging_source1_labelmaster_truncate_labelmaster_stg",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -539,7 +540,7 @@ with DAG(
             # ref_id: Package\\Staging\\Source10 (EBAY) _EBAY\\Load Ebay_labels_Stg
             op_41 = BigQueryInsertJobOperator(
                 task_id="package_staging_source10_ebay_ebay_load_ebay_labels_stg",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -556,7 +557,7 @@ with DAG(
             # ref_id: Package\\Staging\\Source10 (EBAY) _EBAY\\Truncate Ebay_labels_Stg
             op_43 = BigQueryInsertJobOperator(
                 task_id="package_staging_source10_ebay_ebay_truncate_ebay_labels_stg",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -574,7 +575,7 @@ with DAG(
             # ref_id: Package\\Staging\\Source11 (MyFastwaySrv) _MF 2\\Load fl_ConItemSrv_Stg
             op_46 = BigQueryInsertJobOperator(
                 task_id="package_staging_source11_myfastwaysrv_mf_2_load_fl_conitemsrv_stg",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -590,7 +591,7 @@ with DAG(
             # ref_id: Package\\Staging\\Source11 (MyFastwaySrv) _MF 2\\Truncate fl_ConItemSrv_Stg
             op_48 = BigQueryInsertJobOperator(
                 task_id="package_staging_source11_myfastwaysrv_mf_2_truncate_fl_conitemsrv_stg",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -621,7 +622,7 @@ with DAG(
             # ref_id: Package\\Staging\\Source2 (DynamicLabel) _DL\\Load API_RF_AdHocLabel_AllocationHistory_Stg
             op_56 = BigQueryInsertJobOperator(
                 task_id="package_staging_source2_dynamiclabel_dl_load_api_rf_adhoclabel_allocationhistory_stg",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -639,7 +640,7 @@ with DAG(
             # ref_id: Package\\Staging\\Source2 (DynamicLabel) _DL\\Truncate API_RF_AdHocLabel_AllocationHistory_Stg
             op_58 = BigQueryInsertJobOperator(
                 task_id="package_staging_source2_dynamiclabel_dl_truncate_api_rf_adhoclabel_allocationhistory_stg",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -665,7 +666,7 @@ with DAG(
             # ref_id: Package\\Staging\\Source3 (FastLabel) _FL\\Load tblFastLabel_Consignment_Stg
             op_61 = BigQueryInsertJobOperator(
                 task_id="package_staging_source3_fastlabel_fl_load_tblfastlabel_consignment_stg",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -682,7 +683,7 @@ with DAG(
             # ref_id: Package\\Staging\\Source3 (FastLabel) _FL\\Truncate tblFastLabel_Consignment_Stg
             op_63 = BigQueryInsertJobOperator(
                 task_id="package_staging_source3_fastlabel_fl_truncate_tblfastlabel_consignment_stg",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -710,7 +711,7 @@ with DAG(
             # ref_id: Package\\Staging\\Source4 (MyFastway) _MF\\Load fl_ConItem_Stg
             op_66 = BigQueryInsertJobOperator(
                 task_id="package_staging_source4_myfastway_mf_load_fl_conitem_stg",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -727,7 +728,7 @@ with DAG(
             # ref_id: Package\\Staging\\Source4 (MyFastway) _MF\\Truncate fl_ConItem_Stg
             op_68 = BigQueryInsertJobOperator(
                 task_id="package_staging_source4_myfastway_mf_truncate_fl_conitem_stg",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -755,7 +756,7 @@ with DAG(
             # ref_id: Package\\Staging\\Source5 (HDManifest) _IFS\\Load HDManifests_Stg
             op_71 = BigQueryInsertJobOperator(
                 task_id="package_staging_source5_hdmanifest_ifs_load_hdmanifests_stg",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -772,7 +773,7 @@ with DAG(
             # ref_id: Package\\Staging\\Source5 (HDManifest) _IFS\\Truncate HDManifests_Stg
             op_73 = BigQueryInsertJobOperator(
                 task_id="package_staging_source5_hdmanifest_ifs_truncate_hdmanifests_stg",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -800,7 +801,7 @@ with DAG(
             # ref_id: Package\\Staging\\Source6 (FastLabelEnterprise) _FLE\\Load ConsignmentItem_Stg
             op_76 = BigQueryInsertJobOperator(
                 task_id="package_staging_source6_fastlabelenterprise_fle_load_consignmentitem_stg",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -817,7 +818,7 @@ with DAG(
             # ref_id: Package\\Staging\\Source6 (FastLabelEnterprise) _FLE\\Truncate ConsignmentItem_Stg
             op_78 = BigQueryInsertJobOperator(
                 task_id="package_staging_source6_fastlabelenterprise_fle_truncate_consignmentitem_stg",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -847,7 +848,7 @@ with DAG(
             # ref_id: Package\\Staging\\Source8 (ReceiverPays) _RP\\Load tblOnlineEnquiry_RP_Stg
             op_86 = BigQueryInsertJobOperator(
                 task_id="package_staging_source8_receiverpays_rp_load_tblonlineenquiry_rp_stg",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {
@@ -864,7 +865,7 @@ with DAG(
             # ref_id: Package\\Staging\\Source8 (ReceiverPays) _RP\\Truncate tblOnlineEnquiry_RP_Stg
             op_88 = BigQueryInsertJobOperator(
                 task_id="package_staging_source8_receiverpays_rp_truncate_tblonlineenquiry_rp_stg",
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
                 location="europe-west2",
                 configuration={
                     "query": {

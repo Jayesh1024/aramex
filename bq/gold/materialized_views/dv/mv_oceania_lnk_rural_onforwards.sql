@@ -1,4 +1,4 @@
-CREATE MATERIALIZED VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LNK_RuralOnforwards`
+CREATE MATERIALIZED VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_RuralOnforwards`
 OPTIONS(
   allow_non_incremental_definition = true,
   max_staleness = INTERVAL "30" MINUTE
@@ -78,7 +78,7 @@ SELECT
     Src.FileId,
     '' AS RecordSource
 FROM
-    `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.Fastway_dbo_LA_RuralOnforwards` Src
+    `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.Fastway_dbo_LA_RuralOnforwards` Src
 LEFT JOIN
-    `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Country` C
+    `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` C
     ON C.CountryCode = Src.Country

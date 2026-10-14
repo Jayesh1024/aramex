@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Scan_KPI`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Scan_KPI`
 (
   LabelNo STRING OPTIONS(description="Unique physical barcode tracking label number printed on the parcel."),
   FirstScanDate DATETIME OPTIONS(description="Recorded timestamp for milestone FirstScanDate."),

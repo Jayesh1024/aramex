@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_tblCustomer_Stg`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_tblCustomer_Stg`
 (
   CustomerID INT64,
   CustomerNumber STRING,

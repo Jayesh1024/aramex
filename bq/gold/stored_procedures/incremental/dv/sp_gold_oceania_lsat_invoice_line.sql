@@ -6,7 +6,7 @@
 --	27/12/2019  P. Waldron		Routine Written
 --	24/03/2019  P. Waldron		Add EnteredDate to dv_LSAT_InvoiceLine
 -- ==========================================================================================
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_LSAT_InvoiceLine`(IN p_ProcessID INT64, IN p_RecordSource STRING)
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_LSAT_InvoiceLine`(IN p_ProcessID INT64, IN p_RecordSource STRING)
 BEGIN
   /*
   ** Routine: Load_LSAT_InvoiceLine
@@ -24,7 +24,7 @@ BEGIN
   DECLARE v_Updated INT64 DEFAULT 0;
   BEGIN
     -- Only INSERT is present in the source logic, so using INSERT ... SELECT per CORE RULES.
-    INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LSAT_InvoiceLine` (
+    INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_InvoiceLine` (
       InvoiceLine_HSK, 
       Invoice_HSK,
       FranchiseeCode_HSK,
@@ -71,10 +71,10 @@ BEGIN
         il.GSTAmount,
         il.SaleType,
         il.LineType
-      FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_FMS_InvoiceHead_Stg` AS ih
-      JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_FMS_InvoiceLines_Stg` AS il ON il.InvoiceNumber = ih.InvoiceNumber
-      JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Country` AS c ON c.CountryCode = il.NMId 
-      JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Product_Stg` AS ps ON ps.ProductId = il.ProductId AND ps.Country = c.CountryName 
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_FMS_InvoiceHead_Stg` AS ih
+      JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_FMS_InvoiceLines_Stg` AS il ON il.InvoiceNumber = ih.InvoiceNumber
+      JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` AS c ON c.CountryCode = il.NMId 
+      JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Product_Stg` AS ps ON ps.ProductId = il.ProductId AND ps.Country = c.CountryName 
       INNER JOIN (
         -- Replacing T-SQL CROSS APPLY Top 1 logic
         SELECT 
@@ -82,7 +82,7 @@ BEGIN
           RFId, 
           CustomerKey, 
           ROW_NUMBER() OVER (PARTITION BY CustomerID, RFId ORDER BY Active DESC) as rn
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_FMS_Customer_Stg`
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_FMS_Customer_Stg`
       ) AS cust ON cust.CustomerID = ih.CustomerId AND cust.RFId = il.RFId AND cust.rn = 1
     ),
     NewInvoiceLines AS (
@@ -112,12 +112,12 @@ BEGIN
         h.LineType
       FROM (
         SELECT 
-          `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(CONCAT(CAST(InvoiceNumber AS STRING), '^', FranchiseeCode, '^', CourierNumber, '^', CustomerKey, '^', ProductCode, '^', Country), '^') AS InvoiceLine_HSK,
-          `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(CONCAT(CAST(InvoiceNumber AS STRING), '^', FranchiseeCode), '^') AS Invoice_HSK,
-          `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(FranchiseeCode, '^') AS FranchiseeCode_HSK,
-          `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(CONCAT(FranchiseeCode, '^', CourierNumber), '^') AS Courier_HSK,
-          `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(CustomerKey, '^') AS Customer_HSK,
-          `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(CONCAT(Country, '^', ProductCode), '^') AS Product_HSK,
+          `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CONCAT(CAST(InvoiceNumber AS STRING), '^', FranchiseeCode, '^', CourierNumber, '^', CustomerKey, '^', ProductCode, '^', Country), '^') AS InvoiceLine_HSK,
+          `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CONCAT(CAST(InvoiceNumber AS STRING), '^', FranchiseeCode), '^') AS Invoice_HSK,
+          `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(FranchiseeCode, '^') AS FranchiseeCode_HSK,
+          `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CONCAT(FranchiseeCode, '^', CourierNumber), '^') AS Courier_HSK,
+          `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CustomerKey, '^') AS Customer_HSK,
+          `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CONCAT(Country, '^', ProductCode), '^') AS Product_HSK,
           InvoiceNumber,
           FranchiseeCode,
           CourierNumber,
@@ -137,7 +137,7 @@ BEGIN
           LineType
         FROM RawData
       ) AS h
-      LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LSAT_InvoiceLine` AS Tgt
+      LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_InvoiceLine` AS Tgt
         ON Tgt.InvoiceLine_HSK = h.InvoiceLine_HSK
       WHERE Tgt.InvoiceLine_HSK IS NULL
     )
@@ -180,7 +180,7 @@ BEGIN
 
   -- Record load metrics in log
   SET v_Ended = CURRENT_DATETIME();
-  CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+  CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
     v_Component, 
     p_ProcessID, 
     v_Started, 

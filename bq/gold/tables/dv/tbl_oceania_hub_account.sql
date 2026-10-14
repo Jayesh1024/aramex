@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_HUB_Account`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_Account`
 (
   Account_HSK BYTES,
   CustomerType STRING,

@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.Fastway_dbo_DLS_InvoiceRFHeader`
+CREATE TABLE `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.Fastway_dbo_DLS_InvoiceRFHeader`
 (
   CountryCode FLOAT64 NOT NULL,
   InvoiceNumber FLOAT64 NOT NULL,

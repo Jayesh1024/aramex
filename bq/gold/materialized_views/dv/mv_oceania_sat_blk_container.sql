@@ -1,4 +1,4 @@
-CREATE OR REPLACE MATERIALIZED VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_BLKContainer`
+CREATE OR REPLACE MATERIALIZED VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_BLKContainer`
 AS
 SELECT
     CountryId,
@@ -11,4 +11,4 @@ SELECT
     LastActionDate,
     LastActionUserId,
     'BLK_Container' AS RecordSource
-FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.Fastway_dbo_BLK_Container`
+FROM `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.Fastway_dbo_BLK_Container`

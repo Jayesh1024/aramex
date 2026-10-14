@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_KPI_Combined`
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI_Combined`
 AS
 
 
@@ -58,7 +58,7 @@ SELECT * FROM
             ,COALESCE(fk.MISRF, KPI.MISRF) AS MISRF
             ,COALESCE(fk.LastUpdated, KPI.LastUpdated) AS LastUpdated
             ,COALESCE(fk.ProcessID, KPI.ProcessID) AS ProcessID            
-		FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_KPI` fk
+		FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI` fk
 
   FULL JOIN (
 		SELECT LabelNo
@@ -112,7 +112,7 @@ SELECT * FROM
 			  ,MISRF
 			  ,LastUpdated
 			  ,ProcessID
-		  FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_KPI_Daily` 
+		  FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI_Daily` 
 		  
 		) AS KPI ON KPI.LabelNo = fk.LabelNo
 

@@ -1,4 +1,4 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.sp_load_Staging_fl_ConItemSrv_Stg`()
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.sp_load_Staging_fl_ConItemSrv_Stg`()
 BEGIN
   DECLARE startDate2 DATETIME;
   DECLARE v_ConId INT64;
@@ -7,7 +7,7 @@ BEGIN
   
   SET v_ConId = (
     SELECT ConId
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.FWFastlabel_dbo_fl_Con`
+    FROM `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.FWFastlabel_dbo_fl_Con`
     WHERE CreatedOn >= startDate2
     ORDER BY CreatedOn
     LIMIT 1
@@ -15,7 +15,7 @@ BEGIN
 
   
 
-  INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_fl_ConItemSrv_Stg`
+  INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_fl_ConItemSrv_Stg`
   SELECT ci.Label
         ,cis.ConId
         ,cis.ConItemId
@@ -50,9 +50,9 @@ BEGIN
         ,CAST(cis.ServicePriceDiscountFixed AS NUMERIC) AS ServicePriceDiscountFixed
         ,CAST(cis.ServicePriceDiscountPercent AS NUMERIC) AS ServicePriceDiscountPercent
         ,cis.UpdatedOn
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.FWFastlabel_dbo_fl_ConItemSrv` cis  
-    INNER JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.FWFastlabel_dbo_fl_Con` con  on con.ConId = cis.ConId
-    INNER JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.FWFastlabel_dbo_fl_ConItem` ci  on ci.ConId = cis.ConId AND ci.ConItemId = cis.ConItemId
+    FROM `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.FWFastlabel_dbo_fl_ConItemSrv` cis  
+    INNER JOIN `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.FWFastlabel_dbo_fl_Con` con  on con.ConId = cis.ConId
+    INNER JOIN `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.FWFastlabel_dbo_fl_ConItem` ci  on ci.ConId = cis.ConId AND ci.ConItemId = cis.ConItemId
   WHERE con.ConId >= v_ConId
   ;
 

@@ -1,8 +1,8 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.sp_load_Staging_tblFastLabel_Consignment_Stg_Hist`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.sp_load_Staging_tblFastLabel_Consignment_Stg_Hist`(
 )
 BEGIN
 
-  INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_tblFastLabel_Consignment_Stg`
+  INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_tblFastLabel_Consignment_Stg`
   SELECT 
   	d.LabelNumber,
   	d.CreateDate,
@@ -31,9 +31,9 @@ BEGIN
   	d.BookID,
                     d.DateConsumed,
                     i.ConsignmentID
-  FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_goku_silver.OnlineEnquiries_NEW_dbo_tblFastLabel_Book_Detail` d
-  LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_goku_silver.OnlineEnquiries_NEW_dbo_tblFastLabel_Consignment_Items` i on d.AppliedToItemID = i.ItemID
-  LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_goku_silver.OnlineEnquiries_NEW_dbo_tblFastLabel_Consignment` b on i.ConsignmentID = b.ConsignmentID
+  FROM `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_tblFastLabel_Book_Detail` d
+  LEFT JOIN `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_tblFastLabel_Consignment_Items` i on d.AppliedToItemID = i.ItemID
+  LEFT JOIN `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_tblFastLabel_Consignment` b on i.ConsignmentID = b.ConsignmentID
   WHERE d.DateConsumed IS NOT NULL
   ;
 

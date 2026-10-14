@@ -44,6 +44,7 @@ from Oceania.utils.getValue import get_next_process_id
 GCP_PROJECT_ID = Variable.get("PROJECT_ID")
 SP_DATASET_ID = Variable.get("SP_DATASET_ID")
 TARGET_DATASET_ID = Variable.get("TARGET_DATASET_ID")
+GCP_CONN_ID = Variable.get("GCP_CONN_ID")
 
 nz_tz = pendulum.timezone("Pacific/Auckland")
 
@@ -125,7 +126,7 @@ with DAG(
 
     op_18 = BigQueryInsertJobOperator(
         task_id="package_reserve_processid",
-        gcp_conn_id="oceania_target_sa_connection",
+        gcp_conn_id=GCP_CONN_ID,
         location="europe-west2",
         configuration={
             "query": {
@@ -235,7 +236,7 @@ with DAG(
 
         op_6 = BigQueryInsertJobOperator(
             task_id="package_load_dim_tables_load_dim_label",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {

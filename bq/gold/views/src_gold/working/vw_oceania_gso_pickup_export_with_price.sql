@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.working_GSO_Pickup_Export_WithPrice`
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.working_GSO_Pickup_Export_WithPrice`
 AS
 SELECT
   (
@@ -19,13 +19,13 @@ SELECT
   sum(NumofPickups) AS NumofLabels,
   SUM(Price) AS Price
 FROM
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Pickup_Performance5_WithPrice`
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Pickup_Performance5_WithPrice`
     p
 INNER JOIN
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_RF` r
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_RF` r
   ON p.ReceivedRF = r.FranchiseeCode
 LEFT JOIN
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_RF` d
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_RF` d
   ON p.DeliveryRF = d.FranchiseeCode
 WHERE
   (r.CountryCode IN (1, 6))
@@ -55,13 +55,13 @@ SELECT
   sum(NumofPickups) AS NumofLabels,
   SUM(Price) AS Price
 FROM
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Pickup_Performance5_WithPrice`
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Pickup_Performance5_WithPrice`
     p
 INNER JOIN
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_RF` r
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_RF` r
   ON p.ReceivedRF = r.FranchiseeCode
 LEFT JOIN
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_RF` d
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_RF` d
   ON p.DeliveryRF = d.FranchiseeCode
 WHERE
   (r.CountryCode IN (1, 6))
@@ -95,13 +95,13 @@ SELECT
   sum(NumofPickups) AS NumofLabels,
   SUM(Price) AS Price
 FROM
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Pickup_Performance5_WithPrice`
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Pickup_Performance5_WithPrice`
     p
 INNER JOIN
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_RF` r
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_RF` r
   ON p.ReceivedRF = r.FranchiseeCode
 LEFT JOIN
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_RF` d
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_RF` d
   ON p.DeliveryRF = d.FranchiseeCode
 WHERE
   (r.CountryCode IN (1, 6))

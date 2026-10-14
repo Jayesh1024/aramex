@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_KPI_Priority_DEPRECATED`
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI_Priority_DEPRECATED`
 AS
 SELECT
   LabelNo,
@@ -153,7 +153,7 @@ FROM
       COALESCE(Interim.ToLocality, KPI.ToLocality) AS ToLocality,
       COALESCE(Interim.ToPostalCode, KPI.ToPostalCode) AS ToPostalCode
     FROM
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_KPI_Interim`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI_Interim`
         AS Interim
     FULL OUTER JOIN
       (
@@ -217,7 +217,7 @@ FROM
           ToLocality,
           ToPostalCode
         FROM
-          `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_KPI_Daily_Priority`
+          `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI_Daily_Priority`
       ) AS KPI
       ON KPI.LabelNo = Interim.LabelNo
   ) AS A

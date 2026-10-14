@@ -5,7 +5,7 @@
 --              filter — processes ALL records from the source SAT tables.
 -- Example:     CALL dbo.dbo_Load_Dim_Label_Hist(123)
 -- ==========================================================================================
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_Load_Dim_Label_Hist`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dbo_Load_Dim_Label_Hist`(
     IN ProcessID INT64
 )
 BEGIN
@@ -49,16 +49,16 @@ BEGIN
         IF(tgt.LabelNo IS NULL, ROW_NUMBER() OVER(PARTITION BY IF(tgt.LabelNo IS NULL, 1, NULL) ORDER BY sat.LabelNo), NULL) AS InsertId
     FROM (
         SELECT LabelNo_HSK, LabelNo
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Distribution` d
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Distribution` d
         WHERE d.isCurrent = 1
         UNION DISTINCT
         SELECT LabelNo_HSK, LabelNo
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation` a
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation` a
         WHERE a.isCurrent = 1
     ) sat
-    LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label` AS tgt
+    LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label` AS tgt
         ON tgt.LabelNo = sat.LabelNo
-    LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LNK_Label_Address` lnk
+    LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Label_Address` lnk
         ON lnk.LabelNo_HSK = sat.LabelNo_HSK;
 
     -- Pre-calculate Product Mapping to avoid correlated subquery errors
@@ -68,8 +68,8 @@ BEGIN
             dist.LabelNo_HSK,
             prod.ProductId,
             ROW_NUMBER() OVER (PARTITION BY dist.LabelNo_HSK ORDER BY LENGTH(prod.ProductCode) DESC) AS rank
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Distribution` dist
-        JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Product` prod
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Distribution` dist
+        JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Product` prod
             ON dist.Country = prod.Country
             AND (prod.ProductCode = SUBSTR(dist.LabelNo, 1, 2) OR prod.ProductCode = SUBSTR(dist.LabelNo, 1, 1))
         INNER JOIN LabelsToProcess sel ON dist.LabelNo_HSK = sel.LabelNo_HSK
@@ -80,7 +80,7 @@ BEGIN
     SET (MaxInsertId, MaxUpdateId) = (SELECT AS STRUCT IFNULL(MAX(InsertId), 0), IFNULL(MAX(UpdateId), 0) FROM LabelsToProcess);
 
     SET Ended = CURRENT_DATETIME();
-    CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+    CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
         Component || ' (Setup)',
         ProcessID,
         Started,
@@ -99,7 +99,7 @@ BEGIN
     SET Started = CURRENT_DATETIME();
 
     BEGIN
-        MERGE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label` AS Tgt
+        MERGE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label` AS Tgt
         USING (
             WITH CombinedSats AS (
                 SELECT
@@ -122,7 +122,7 @@ BEGIN
                     alloc.ParcelWeight, alloc.ParcelCubicWeight
                 FROM (
                     SELECT d.*, m.ProductId
-                    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Distribution` d
+                    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Distribution` d
                     INNER JOIN LabelsToProcess sel ON d.LabelNo_HSK = sel.LabelNo_HSK
                     LEFT JOIN LabelProductMapping m ON d.LabelNo_HSK = m.LabelNo_HSK
                     WHERE d.isCurrent = 1
@@ -130,11 +130,11 @@ BEGIN
                 FULL OUTER JOIN (
                     SELECT al.*, p.Town AS PickupTown, p.Postcode AS PickupPostcode,
                            d.Town AS DeliveryTown, d.Postcode AS DeliveryPostcode
-                    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation` al
+                    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation` al
                     INNER JOIN LabelsToProcess sel ON al.LabelNo_HSK = sel.LabelNo_HSK
-                    LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Address` p
+                    LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Address` p
                         ON p.Address_HSK = sel.Pickup_Address_HSK AND p.IsCurrent = 1
-                    LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Address` d
+                    LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Address` d
                         ON d.Address_HSK = sel.Delivery_Address_HSK AND d.IsCurrent = 1
                     WHERE al.isCurrent = 1
                 ) alloc ON dist.LabelNo_HSK = alloc.LabelNo_HSK
@@ -240,8 +240,8 @@ BEGIN
         );
 
         -- Record counts for log
-        SET Inserted = (SELECT COUNT(*) FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label` WHERE Created = Loaded);
-        SET Updated  = (SELECT COUNT(*) FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label` WHERE Updated = Loaded AND Created <> Loaded);
+        SET Inserted = (SELECT COUNT(*) FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label` WHERE Created = Loaded);
+        SET Updated  = (SELECT COUNT(*) FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label` WHERE Updated = Loaded AND Created <> Loaded);
 
     EXCEPTION WHEN ERROR THEN
         SET Result       = 'Failed';
@@ -252,7 +252,7 @@ BEGIN
     -- Final Logging and cleanup
     -- -----------------------------------------------------------------------
     SET Ended = CURRENT_DATETIME();
-    CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+    CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
         Component,
         ProcessID,
         Started,

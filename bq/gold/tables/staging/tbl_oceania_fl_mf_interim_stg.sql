@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_fl_MF_Interim_Stg`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_fl_MF_Interim_Stg`
 (
   Label STRING,
   CountryId INT64,

@@ -23,6 +23,7 @@ from airflow.utils.task_group import TaskGroup
 GCP_PROJECT_ID = Variable.get("PROJECT_ID")
 SP_DATASET_ID = Variable.get("SP_DATASET_ID")
 TARGET_DATASET_ID = Variable.get("TARGET_DATASET_ID")
+GCP_CONN_ID = Variable.get("GCP_CONN_ID")
 
 
 # --- Project Configuration ---
@@ -55,7 +56,7 @@ with DAG(
         # ref_id: Package\Staging\Truncate Label_Product_ServiceItem_Stg — TRUNCATE [Staging].[Label_Product_ServiceItem_Stg]
         op_4 = BigQueryInsertJobOperator(
             task_id="package_staging_truncate_label_product_serviceitem_stg",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -69,7 +70,7 @@ with DAG(
         # ref_id: Package\Staging\Load Label_Product_ServiceItem_Stg — Exec [dv].[Load_Label_Product_ServiceItem_Stg] ?,?
         op_3 = BigQueryInsertJobOperator(
             task_id="package_staging_load_label_product_serviceitem_stg",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -90,7 +91,7 @@ with DAG(
         # ref_id: Package\Final\Load LNK_Label_Product_ServiceItem — Exec [dv].[Load_LNK_Label_Product_ServiceItem] ?,?
         op_2 = BigQueryInsertJobOperator(
             task_id="package_final_load_lnk_label_product_serviceitem",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -106,7 +107,7 @@ with DAG(
         # ref_id: Package\Final\Load LSAT_Label_Product_ServiceItem — Exec [dv].[Load_LSAT_Label_Product_ServiceItem] ?,?
         op_1 = BigQueryInsertJobOperator(
             task_id="package_final_load_lsat_label_product_serviceitem",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {

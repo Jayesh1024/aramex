@@ -1,6 +1,6 @@
 -- Miscellaneous.dtsx / Maintain KPI Tables (source extract for KPIMatrix sync)
 -- SSIS OLE DB Source: dbo.NonLocalKPIMatrix WHERE Prefix = '' (KRILLIN)
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_NonLocalKPIMatrix` AS
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_NonLocalKPIMatrix` AS
 SELECT
   CountryCode,
   PickupFranchise,
@@ -9,6 +9,6 @@ SELECT
   EconomyDays,
   PriorityDays
 FROM
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.Fastway_dbo_NonLocalKPIMatrix`
+  `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.Fastway_dbo_NonLocalKPIMatrix`
 WHERE
   IFNULL(Prefix, '') = '';

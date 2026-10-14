@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW `bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Pickup_Performance4` AS
+CREATE OR REPLACE VIEW `${TARGET_DATASET_ID}.dbo_Fact_Pickup_Performance4` AS
 SELECT
   COALESCE(k.FirstReceivedRF, l.Distribution_FranchiseeCode) AS ReceivedRF,
   k.FirstReceivedCF AS ReceivedCF,
@@ -19,21 +19,21 @@ SELECT
   COUNT(1) AS NumofPickups,
   SUM(CASE WHEN k.FirstStopDate IS NULL THEN 1 ELSE 0 END) AS NumofUndelivered,
   SUM(l.ParcelWeight) AS ParcelWeight
-FROM `bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Scan_KPI` AS k
-LEFT OUTER JOIN `bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label` AS l
+FROM `${TARGET_DATASET_ID}.dbo_Fact_Scan_KPI` AS k
+LEFT OUTER JOIN `${TARGET_DATASET_ID}.dbo_Dim_Label` AS l
   ON k.LabelNo = l.LabelNo
-INNER JOIN `bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_RF` AS r
+INNER JOIN `${TARGET_DATASET_ID}.dbo_Dim_RF` AS r
   ON COALESCE(k.FirstReceivedRF, l.Distribution_FranchiseeCode) = r.FranchiseeCode
-LEFT OUTER JOIN `bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIBulkCustomer` AS c
+LEFT OUTER JOIN `${TARGET_DATASET_ID}.dbo_KPIBulkCustomer` AS c
   ON l.OESCustomerID = c.OESCustomerID
  AND l.CountryCode = c.CountryCode
-LEFT OUTER JOIN `bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIBulkLocalCustomer` AS lc
+LEFT OUTER JOIN `${TARGET_DATASET_ID}.dbo_KPIBulkLocalCustomer` AS lc
   ON l.FMSCustomerID = lc.FMSCustomerId
  AND l.CountryCode = lc.CountryCode
 WHERE k.LastScanStatus IS NOT NULL AND
   NOT EXISTS (
       SELECT 1
-      FROM `bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_ScanStatus` AS s
+      FROM `${TARGET_DATASET_ID}.dv_SAT_ScanStatus` AS s
       WHERE s.ScanStatus = k.LastScanStatus
         AND s.IsCurrent = 1
         AND s.ExcludeFromMFYBilling = 1

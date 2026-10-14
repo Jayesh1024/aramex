@@ -1,4 +1,4 @@
-INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Customer_Grouping`
+INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Customer_Grouping`
     (CustomerKey, SubGroup, Group_Name)
 VALUES
     ('WOL0020161', NULL, '1Tek Biosafe Group'),

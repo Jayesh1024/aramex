@@ -31,6 +31,7 @@ from Oceania.utils.getValue import get_last_value
 GCP_PROJECT_ID = Variable.get("PROJECT_ID")
 SP_DATASET_ID = Variable.get("SP_DATASET_ID")
 TARGET_DATASET_ID = Variable.get("TARGET_DATASET_ID")
+GCP_CONN_ID = Variable.get("GCP_CONN_ID")
 
 
 # SSIS $Package::RecordSource12 is configured via DAG params.RecordSource12.
@@ -65,7 +66,7 @@ with DAG(
 
         op_10 = BigQueryInsertJobOperator(
             task_id="package_staging_2_truncate_label_interbranch_stg",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -90,7 +91,7 @@ with DAG(
         # ref_id: Package\Staging 2\Load Label_Interbranch_Stg (Pipeline -> SP)
         op_8 = BigQueryInsertJobOperator(
             task_id="package_staging_2_load_label_interbranch_stg",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -115,7 +116,7 @@ with DAG(
         # ref_id: Package\Staging 2\Set LastValue (InterBranch) — only update if staging has rows.
         op_9 = BigQueryInsertJobOperator(
             task_id="package_staging_2_set_lastvalue_interbranch",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -138,7 +139,7 @@ with DAG(
         # ref_id: Package\Final\Load LSAT_Label_InterBranch — Exec [dv].[Load_LSAT_Label_InterBranch] ProcessId, RecordSource12
         op_2 = BigQueryInsertJobOperator(
             task_id="package_final_load_lsat_label_interbranch",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -159,7 +160,7 @@ with DAG(
 
         op_5 = BigQueryInsertJobOperator(
             task_id="package_monthly_miscellaneous_truncate_dlbs_rf_batching",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -173,7 +174,7 @@ with DAG(
         # ref_id: Package\Monthly Miscellaneous\Maintain DLBS RFBatching (Pipeline -> SP)
         op_4 = BigQueryInsertJobOperator(
             task_id="package_monthly_miscellaneous_maintain_dlbs_rfbatching",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {

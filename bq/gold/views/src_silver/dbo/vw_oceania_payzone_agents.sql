@@ -1,6 +1,6 @@
 -- LoadGokuTables.dtsx / Payzone_agents
 -- SSIS: OnlineEnquiries_NEW.dbo.payzone_agents -> CUBE.FastwayDW dbo.Payzone_Agents
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Payzone_Agents` AS
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Payzone_Agents` AS
 SELECT
   Id,
   region_id,
@@ -66,7 +66,7 @@ FROM (
     Src.store_state,
     ROW_NUMBER() OVER (PARTITION BY Src.id ORDER BY Src.id) AS dedupe_rn
   FROM
-    `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_goku_silver.OnlineEnquiries_NEW_dbo_payzone_agents` AS Src
+    `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_payzone_agents` AS Src
 )
 WHERE
   dedupe_rn = 1;

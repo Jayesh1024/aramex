@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_DLBSRFBatching`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_DLBSRFBatching`
 (
   BatchId INT64 OPTIONS(description="Primary unique numeric identifier assigned to the delivery label billing system batch run."),
   Date DATETIME OPTIONS(description="Operational calendar date when the batch billing run was created."),

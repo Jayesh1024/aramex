@@ -1,4 +1,4 @@
-CREATE OR REPLACE MATERIALIZED VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_BLKTransitManifest`
+CREATE OR REPLACE MATERIALIZED VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_BLKTransitManifest`
 AS
 SELECT
     CountryId,
@@ -24,4 +24,4 @@ SELECT
     LegalJourneyMinutes,
     ScheduledDepartureTime,
     'BLK_TransitManifest' AS RecordSource
-FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.Fastway_dbo_BLK_TransitManifest`;
+FROM `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.Fastway_dbo_BLK_TransitManifest`;

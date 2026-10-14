@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LSAT_InvoiceLine`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_InvoiceLine`
 (
   InvoiceLine_HSK BYTES OPTIONS(description="Primary surrogate hash key for unique identification of the invoice line item."),
   Invoice_HSK BYTES OPTIONS(description="Foreign key hash linking to the master invoice header record."),

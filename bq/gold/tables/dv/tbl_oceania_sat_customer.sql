@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Customer`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Customer`
 (
   Customer_HSK BYTES OPTIONS(description="Hashed surrogate key uniquely identifying the customer account."),
   CustomerKey STRING OPTIONS(description="Primary alphanumeric business key for the customer account (e.g., MKY1060020)."),

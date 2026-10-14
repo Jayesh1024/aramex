@@ -7,7 +7,7 @@
 --	01/09/2021  P. Waldron		Add HSK column on Staging table select to improve performance
 -- ==========================================================================================
 
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_HUB_ServiceItem`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_HUB_ServiceItem`(
     IN p_ProcessID INT64,
     IN p_RecordSource STRING
 )
@@ -24,18 +24,18 @@ BEGIN
     BEGIN
         -- A MERGE statement handles the load pattern using Jinja2 templates for all identifiers.
         -- p_RecordSource remains a dynamic input parameter as requested.
-        MERGE INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_HUB_ServiceItem` AS dest
+        MERGE INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_ServiceItem` AS dest
         USING (
             SELECT DISTINCT 
                 -- Assuming GetHashKey is migrated as a BigQuery UDF within the target project/dataset
-                `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(
+                `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(
                     CONCAT(cty.CountryName, '^', IF(IFNULL(si.DisplayText, '') != '', si.DisplayText, si.Description)), '^'
                 ) AS ServiceItem_HSK,
                 cty.CountryName AS Country, 
                 IF(IFNULL(si.DisplayText, '') != '', si.DisplayText, si.Description) AS ServiceItem,
                 si.ServiceItemId
-            FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_fl_ServiceItem_Stg` AS si
-            JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Country` AS cty 
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_fl_ServiceItem_Stg` AS si
+            JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` AS cty 
                 ON cty.CountryCode = si.CountryId
         ) AS stg
         ON dest.ServiceItem_HSK = stg.ServiceItem_HSK
@@ -68,7 +68,7 @@ BEGIN
     END;
 
     -- Final Log Call (Handles both Success and Failure metrics)
-    CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+    CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
         v_Component,
         p_ProcessID,
         v_Started,

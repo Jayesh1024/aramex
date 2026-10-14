@@ -1,7 +1,7 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.sp_load_Staging_FMS_UndTcktInvoice_Stg_Hist`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.sp_load_Staging_FMS_UndTcktInvoice_Stg_Hist`(
 )
 BEGIN
-  INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_FMS_UndTcktInvoice_Stg`
+  INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_FMS_UndTcktInvoice_Stg`
   SELECT UnderTickId
         ,CountryId
         ,LoggedByRF
@@ -73,7 +73,7 @@ BEGIN
         ,ToLng
         ,ToLat
         ,CAST(ChildCharge AS INT64) AS ChildCharge
-  FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.Fastway_dbo_FMS_UndTcktInvoice`
+  FROM `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.Fastway_dbo_FMS_UndTcktInvoice`
   ;
 
 END

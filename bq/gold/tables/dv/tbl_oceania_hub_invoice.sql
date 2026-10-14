@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_HUB_Invoice`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_Invoice`
 (
   Invoice_HSK BYTES OPTIONS(description="Cryptographic hash key serving as the primary surrogate key for a unique invoice entity."),
   InvoiceNumber INT64 OPTIONS(description="Natural business identifier / sequential number assigned to the financial invoice."),

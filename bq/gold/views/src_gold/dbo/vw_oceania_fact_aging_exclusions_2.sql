@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Aging_Exclusions2`
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Aging_Exclusions2`
 AS
 SELECT
   FirstScanDate,
@@ -108,7 +108,7 @@ FROM
       (
         SELECT COUNT(1) AS Expr1
         FROM
-          `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LNK_Scan_By_LabelNo`
+          `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Scan_By_LabelNo`
         WHERE
           (ScanDate > DATE_ADD(CURRENT_DATETIME(), INTERVAL -3 MONTH))
           AND (LabelNo = k.LabelNo)
@@ -117,17 +117,17 @@ FROM
       k.LabelPrefix1,
       k.LabelPrefix2
     FROM
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Aging_Indexed`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Aging_Indexed`
         k
     LEFT OUTER JOIN
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label`
         AS l
       ON (
         l.CreateDate > DATE_ADD(CURRENT_DATETIME(), INTERVAL -6 MONTH))
         AND (k.LabelNo = l.LabelNo)
         AND (k.CountryCode = l.CountryCode)
     LEFT OUTER JOIN
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_TSS_PostCodeMaster`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_TSS_PostCodeMaster`
         AS p
       ON (
         l.DeliveryPostcode = RTRIM(p.PostCode))
@@ -135,15 +135,15 @@ FROM
         AND (p.CountryCode = l.CountryCode)
         AND (p.DeedRF <> '')
     LEFT OUTER JOIN
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LNK_Label_Address`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Label_Address`
         AS A2
       ON k.LabelNo = a2.LabelNo
     LEFT OUTER JOIN
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Address`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Address`
         AS d
       ON d.Address_HSK = A2.Delivery_Address_HSK
     LEFT OUTER JOIN  -- Delivery address only
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_KPI`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI`
         AS fk
       ON (
         k.LabelNo = fk.LabelNo)
@@ -158,10 +158,10 @@ FROM
         AND (k.CountryCode = 24)
   ) AS s
 LEFT OUTER JOIN
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIMatrix` AS m
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIMatrix` AS m
   ON s.PickupRF = m.PickupFranchise AND s.DestRF = m.DeliveryFranchise
 LEFT JOIN
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_AgingExcludedLabels`
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_AgingExcludedLabels`
     AS ael
   ON s.LabelNo = ael.LabelNo
 WHERE

@@ -1,4 +1,4 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_SAT_CF`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_SAT_CF`(
     IN p_ProcessID    INT64,
     IN p_RecordSource STRING
 )
@@ -13,7 +13,7 @@ BEGIN
         -- -----------------------------------------------------------------------
         -- STEP 1: Expire changed current rows (IsCurrent=0, ValidTo=Loaded)
         -- -----------------------------------------------------------------------
-        MERGE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_CF` AS Tgt
+        MERGE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_CF` AS Tgt
         USING (
             SELECT
                 Courier_HSK,
@@ -60,11 +60,11 @@ BEGIN
                     TRIM(Stg.ParcelConnectCFTerritory)          AS ParcelConnectCFTerritory,
                     -- Deduplicate: keep one row per Courier_HSK
                     ROW_NUMBER() OVER (
-                        PARTITION BY IFNULL(Sat.Courier_HSK, `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(Stg.RFCode || '^' || Stg.CourierNumber, '^'))
+                        PARTITION BY IFNULL(Sat.Courier_HSK, `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(Stg.RFCode || '^' || Stg.CourierNumber, '^'))
                         ORDER BY Stg.RFCode, Stg.CourierNumber
                     ) AS rn
-                FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Courier_Stg` Stg
-                LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_CF` Sat
+                FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Courier_Stg` Stg
+                LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_CF` Sat
                     ON Sat.RFCode = Stg.RFCode AND Sat.CourierNumber = Stg.CourierNumber
             )
             WHERE rn = 1
@@ -95,7 +95,7 @@ BEGIN
         -- -----------------------------------------------------------------------
         -- STEP 2: Insert new rows for unmatched source records (IsCurrent=1)
         -- -----------------------------------------------------------------------
-        INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_CF`
+        INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_CF`
         (
             Courier_HSK,
             RFCode,
@@ -154,16 +154,16 @@ BEGIN
         FROM (
             SELECT
                 *,
-                `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(courier_stg.RFCode || '^' || courier_stg.CourierNumber, '^') AS Courier_HSK,
+                `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(courier_stg.RFCode || '^' || courier_stg.CourierNumber, '^') AS Courier_HSK,
                 ROW_NUMBER() OVER (
                     PARTITION BY RFCode, CourierNumber
                     ORDER BY RFCode, CourierNumber
                 ) AS rn
-            FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Courier_Stg` courier_stg
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Courier_Stg` courier_stg
         ) Stg
         WHERE Stg.rn = 1
           AND NOT EXISTS (
-            SELECT 1 FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_CF` Tgt
+            SELECT 1 FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_CF` Tgt
             WHERE Tgt.Courier_HSK = Stg.Courier_HSK
               AND Tgt.IsCurrent   = 1
         );

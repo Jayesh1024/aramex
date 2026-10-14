@@ -7,7 +7,7 @@
 --
 -- ==========================================================================================
 
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_LSAT_InvoiceHead`(IN p_ProcessID INT64, IN p_RecordSource STRING)
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_LSAT_InvoiceHead`(IN p_ProcessID INT64, IN p_RecordSource STRING)
 BEGIN
   /*
   ** Routine: Load_LSAT_InvoiceHead
@@ -26,7 +26,7 @@ BEGIN
   DECLARE v_Updated INT64 DEFAULT 0;
   BEGIN
     -- Only INSERT is present in the source logic, so using INSERT ... SELECT per CORE RULES.
-    INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LSAT_InvoiceHead` (
+    INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_InvoiceHead` (
       Invoice_HSK,
       FranchiseeCode_HSK,
       FranchiseeCode,
@@ -61,8 +61,8 @@ BEGIN
     )
     WITH InvoiceHeadStg AS (
       SELECT
-        `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(CONCAT(CAST(InvoiceNumber AS STRING), '^', RFCode), '^') AS Invoice_HSK,
-        `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(RFCode, '^') AS FranchiseeCode_HSK,
+        `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CONCAT(CAST(InvoiceNumber AS STRING), '^', RFCode), '^') AS Invoice_HSK,
+        `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(RFCode, '^') AS FranchiseeCode_HSK,
         RFCode AS FranchiseeCode,
         InvoiceNumber,
         EnteredDate,
@@ -89,7 +89,7 @@ BEGIN
         PurchaseOrderNumber,
         Comments,
         ExcludedFromBaseRate
-      FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_FMS_InvoiceHead_Stg`
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_FMS_InvoiceHead_Stg`
     )
     SELECT
       Src.Invoice_HSK,
@@ -126,7 +126,7 @@ BEGIN
     FROM InvoiceHeadStg AS Src
     WHERE NOT EXISTS (
       SELECT 1 
-      FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LSAT_InvoiceHead` AS Tgt 
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_InvoiceHead` AS Tgt 
       WHERE Tgt.FranchiseeCode = Src.FranchiseeCode 
         AND Tgt.InvoiceNumber = Src.InvoiceNumber
     );
@@ -141,7 +141,7 @@ BEGIN
 
   -- Record load metrics in log
   SET v_Ended = CURRENT_DATETIME();
-  CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+  CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
     v_Component, 
     p_ProcessID, 
     v_Started, 

@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPICodes`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPICodes`
 (
   CountryCode INT64 OPTIONS(description="Standardized numeric country code context."),
   KPIGroup STRING OPTIONS(description="Primary operational classification grouping for Service Level Agreement KPI milestones."),

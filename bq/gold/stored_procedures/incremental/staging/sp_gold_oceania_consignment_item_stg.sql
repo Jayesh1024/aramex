@@ -1,8 +1,8 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.sp_load_Staging_ConsignmentItem_Stg`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.sp_load_Staging_ConsignmentItem_Stg`(
   startDate DATETIME
 )
 BEGIN
-  INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_ConsignmentItem_Stg`
+  INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_ConsignmentItem_Stg`
   SELECT 
          cl.LabelNumber,
          cl.CountryId,
@@ -33,10 +33,10 @@ BEGIN
          CAST(ci.Height AS NUMERIC) AS Height,
          cl.Colour,
          cl.ConsignmentItemId
-  FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.FastLabelServer_dbo_Consignment` c 
-  JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.FastLabelServer_dbo_ConsignmentItem` ci on c.CountryId = ci.CountryId and c.CustomerId = ci.CustomerId and c.Id = ci.ConsignmentId
-  JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.FastLabelServer_dbo_ConsignmentLabel` cl on ci.CountryId = cl.CountryId and ci.CustomerId = cl.CustomerId and ci.Id = cl.ConsignmentItemId
-  LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.FastLabelServer_dbo_CustomerMap` cm on c.CountryId = cm.CountryId and c.CustomerId = cm.CustomerId 
+  FROM `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.FastLabelServer_dbo_Consignment` c 
+  JOIN `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.FastLabelServer_dbo_ConsignmentItem` ci on c.CountryId = ci.CountryId and c.CustomerId = ci.CustomerId and c.Id = ci.ConsignmentId
+  JOIN `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.FastLabelServer_dbo_ConsignmentLabel` cl on ci.CountryId = cl.CountryId and ci.CustomerId = cl.CustomerId and ci.Id = cl.ConsignmentItemId
+  LEFT JOIN `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.FastLabelServer_dbo_CustomerMap` cm on c.CountryId = cm.CountryId and c.CustomerId = cm.CustomerId 
   WHERE cl.CreatedOn >startDate
   ;
 

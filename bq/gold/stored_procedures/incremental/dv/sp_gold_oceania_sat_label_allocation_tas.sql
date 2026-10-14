@@ -5,7 +5,7 @@
 -- History:
 --  06/11/2019  P. Waldron    Routine Written
 -- ==========================================================================================
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_SAT_Label_Allocation_TAS`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_SAT_Label_Allocation_TAS`(
   p_ProcessID INT64,
   p_RecordSource STRING
 )
@@ -28,7 +28,7 @@ DECLARE v_Started DATETIME DEFAULT CURRENT_DATETIME();
       WITH Stg AS (
         SELECT DISTINCT
           -- Standardized to BYTES
-          `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(TRIM(Stg.LabelNumber), '^') AS LabelNo_HSK,
+          `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(TRIM(Stg.LabelNumber), '^') AS LabelNo_HSK,
           Stg.LabelNumber as LabelNo,
           IFNULL(cty.CountryName,'Unknown') as Country,
           stg.Origin_CountryCode as CountryCode,
@@ -42,13 +42,13 @@ DECLARE v_Started DATETIME DEFAULT CURRENT_DATETIME();
           Stg.Width,
           Stg.Length,
           stg.TasmanID 
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_tblTasman_Consignment_Stg` Stg 
-        LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Country` cty
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_tblTasman_Consignment_Stg` Stg 
+        LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` cty
           ON cty.CountryCode = Stg.Origin_CountryCode 
         WHERE (stg.LabelNumber IS NOT NULL) AND (stg.LabelNumber <> '')
       ),
       Current_Sat AS (
-        SELECT * FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_TAS` WHERE IsCurrent = 1
+        SELECT * FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_TAS` WHERE IsCurrent = 1
       )
       SELECT 
         S.*,
@@ -72,7 +72,7 @@ DECLARE v_Started DATETIME DEFAULT CURRENT_DATETIME();
          );
 
       -- 2. Expire old versions (SCD Type 2 Update)
-      UPDATE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_TAS` Target
+      UPDATE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_TAS` Target
       SET IsCurrent = 0,
           ValidTo = v_Loaded
       FROM temp_SAT_TAS_Toload Source
@@ -83,7 +83,7 @@ DECLARE v_Started DATETIME DEFAULT CURRENT_DATETIME();
       SET v_Updated_Count = @@row_count;
 
       -- 3. Insert new versions
-      INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_TAS` (
+      INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_TAS` (
         LabelNo_HSK,
         LabelNo,
         Country,
@@ -139,7 +139,7 @@ DECLARE v_Started DATETIME DEFAULT CURRENT_DATETIME();
   END;
 
   -- Metadata Logging
-  CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+  CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
     'dv_Load_SAT_Label_Allocation_TAS',
     p_ProcessID,
     v_Started,

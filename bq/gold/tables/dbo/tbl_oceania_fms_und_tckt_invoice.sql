@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_FMS_UndTcktInvoice`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_FMS_UndTcktInvoice`
 (
   UnderTickId INT64 OPTIONS(description="Primary surrogate key identifying the underticket (under-declared parcel dimensions/weight) record."),
   CountryId INT64 OPTIONS(description="Standardized numeric country identifier key."),

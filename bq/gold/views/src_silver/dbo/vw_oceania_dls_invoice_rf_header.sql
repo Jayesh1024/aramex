@@ -1,7 +1,7 @@
 -- Miscellaneous.dtsx / Maintain DLS InvoiceRFHeader
 -- SSIS: KRILLIN dbo.DLS_InvoiceRFHeader -> CUBE.FastwayDW dbo.DLS_InvoiceRFHeader
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_DLS_InvoiceRFHeader` AS
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_DLS_InvoiceRFHeader` AS
 SELECT
   *
 FROM
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.Fastway_dbo_DLS_InvoiceRFHeader`;
+  `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.Fastway_dbo_DLS_InvoiceRFHeader`;

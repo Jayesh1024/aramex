@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_AmazonInternationalSLA`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_AmazonInternationalSLA`
 (
   `From` STRING,
   Suburb STRING OPTIONS(description="The clear human-readable geographic locality or suburb name where the final delivery address is situated (e.g., 'KINGS CROSS', 'WATERLOO'). Mapped by the system to dictate destination courier splits."),

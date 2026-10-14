@@ -6,15 +6,15 @@
 -- History:
 --	23/11/2018  P. Waldron		Routine Written
 -- ==========================================================================================
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_Set_LastValue_All`()
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.Staging_Set_LastValue_All`()
 BEGIN
 
   FOR rec IN (
     SELECT RecordSource
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_LoadControl`
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_LoadControl`
   )
   DO
-    CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_Set_LastValue`(rec.RecordSource, NULL, NULL, FALSE);
+    CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_Set_LastValue`(rec.RecordSource, NULL, NULL, FALSE);
   END FOR;
 
 END;

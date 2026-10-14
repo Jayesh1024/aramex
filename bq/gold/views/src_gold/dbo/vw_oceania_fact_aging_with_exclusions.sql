@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Aging_WithExclusions` AS
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Aging_WithExclusions` AS
 SELECT
   s.FirstScanDate,
   s.LabelNo,
@@ -96,7 +96,7 @@ FROM (
     fk.DueDate AS MFWDueDate,
     (
       SELECT COUNT(1)
-      FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LNK_Scan_By_LabelNo`
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Scan_By_LabelNo`
       WHERE
         ScanDate > DATETIME_ADD(CURRENT_DATETIME('Pacific/Auckland'), INTERVAL -3 MONTH)
         AND LabelNo = k.LabelNo
@@ -104,21 +104,21 @@ FROM (
     ) AS ToBlu,
     k.LabelPrefix1,
     k.LabelPrefix2
-  FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Aging_Indexed` AS k
-  LEFT OUTER JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label` AS l
+  FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Aging_Indexed` AS k
+  LEFT OUTER JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label` AS l
     ON l.CreateDate >= CAST(DATETIME_ADD(CURRENT_DATETIME('Pacific/Auckland'), INTERVAL -6 MONTH) AS DATETIME)
    AND k.LabelNo = l.LabelNo
    AND k.CountryCode = l.CountryCode
-  LEFT OUTER JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_TSS_PostCodeMaster` AS p
+  LEFT OUTER JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_TSS_PostCodeMaster` AS p
     ON l.DeliveryPostcode = TRIM(p.PostCode)
    AND UPPER(TRIM(l.DeliveryTown)) = TRIM(p.Suburb)
    AND p.CountryCode = l.CountryCode
    AND p.DeedRF <> ''
-  LEFT OUTER JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LNK_Label_Address` AS A2
+  LEFT OUTER JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Label_Address` AS A2
     ON k.LabelNo = A2.LabelNo
-  LEFT OUTER JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Address` AS d
+  LEFT OUTER JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Address` AS d
     ON d.Address_HSK = A2.Delivery_Address_HSK
-  LEFT OUTER JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_KPI` AS fk
+  LEFT OUTER JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI` AS fk
     ON k.LabelNo = fk.LabelNo
    AND fk.Category IN ('Interbranch', 'Local')
    AND fk.CountryCode = 1
@@ -143,9 +143,9 @@ FROM (
     AND k.CountryCode = 24
   )
 ) AS s
-LEFT OUTER JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIMatrix` AS m
+LEFT OUTER JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIMatrix` AS m
   ON s.PickupRF = m.PickupFranchise AND s.DestRF = m.DeliveryFranchise
-LEFT OUTER JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_AgingExcludedLabels` AS ael
+LEFT OUTER JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_AgingExcludedLabels` AS ael
   ON s.LabelNo = ael.LabelNo
 WHERE
   ael.LabelNo IS NULL

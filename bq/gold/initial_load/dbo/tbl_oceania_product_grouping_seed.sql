@@ -1,4 +1,4 @@
-INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Product_Grouping`
+INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Product_Grouping`
     (Country, ProductId, `Grouping`, Product_Group)
 VALUES
     ('Test Country NZ Copies(2)', 219, 'Courier Services', NULL),

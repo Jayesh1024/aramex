@@ -4,7 +4,7 @@
 -- History:
 --  25/07/2019  B. Woods      Routine Written
 -- ==========================================================================================
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_Missing_SAT_Label_Allocation_IFS`(IN p_ProcessID INT64, IN p_RecordSource STRING)
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_Missing_SAT_Label_Allocation_IFS`(IN p_ProcessID INT64, IN p_RecordSource STRING)
 BEGIN
   /*
   ** Routine: Load_Missing_SAT_Label_Allocation_IFS
@@ -24,7 +24,7 @@ BEGIN
   DECLARE v_Updated INT64 DEFAULT 0;
   BEGIN
     -- Only INSERT is present in the source logic, so using INSERT ... SELECT per CORE RULES.
-    INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_IFS` (
+    INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_IFS` (
       LabelNo_HSK,
       LabelNo,
       CountryCode,
@@ -54,7 +54,7 @@ BEGIN
       UniqueParcelIdentifier
     )
     SELECT
-      (`prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(CAST(Stg.LabelNo AS STRING), '^')) AS Label_HSK,
+      (`${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CAST(Stg.LabelNo AS STRING), '^')) AS Label_HSK,
       Stg.LabelNo,
       Stg.CountryCode,
       cty.CountryName,
@@ -81,9 +81,9 @@ BEGIN
       v_DefaultValidTo AS ValidTo,
       1 AS IsCurrent,
       Stg.UniqueParcelIdentifier
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_HDManifests_Stg` AS Stg
-    LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_IFS` AS Tgt ON Stg.RecordId = Tgt.RecordID
-    LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Country` AS cty ON cty.CountryCode = Stg.CountryCode
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_HDManifests_Stg` AS Stg
+    LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_IFS` AS Tgt ON Stg.RecordId = Tgt.RecordID
+    LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` AS cty ON cty.CountryCode = Stg.CountryCode
     WHERE Tgt.RecordId IS NULL;
 
     SET v_Inserted = @@row_count;
@@ -96,7 +96,7 @@ BEGIN
 
   -- Record load metrics in log
   SET v_Ended = CURRENT_DATETIME();
-  CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+  CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
     v_Component,
     p_ProcessID,
     v_Started,

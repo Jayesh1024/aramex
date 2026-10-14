@@ -6,7 +6,7 @@
 --  17/09/2020  P. Waldron      Routine Written
 --  21/06/2022  B. Woods         Cloned
 -- ==========================================================================================
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_LSAT_Label_InterBranch`(IN p_ProcessID INT64, IN p_RecordSource STRING)
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_LSAT_Label_InterBranch`(IN p_ProcessID INT64, IN p_RecordSource STRING)
 BEGIN
   /*
   ** Routine: Load_LSAT_Label_InterBranch
@@ -27,7 +27,7 @@ BEGIN
   DECLARE v_Updated INT64 DEFAULT 0;
   BEGIN
     -- Only INSERT is present in the source logic, so using INSERT ... SELECT per CORE RULES.
-    INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LSAT_Label_Interbranch` (
+    INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_Label_Interbranch` (
       Label_InterBranch_HSK,
       LabelNo,
       CountryCode,
@@ -64,7 +64,7 @@ BEGIN
       Src.BatchId
     FROM (
       SELECT
-        (`prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(CONCAT(
+        (`${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CONCAT(
           IFNULL(Country, ''), '^',
           IFNULL(LabelNo, ''), '^',
           IFNULL(CAST(BatchId AS STRING), ''), '^',
@@ -83,11 +83,11 @@ BEGIN
         DeliveryTime,
         Price,
         BatchId
-      FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Label_Interbranch_Stg`
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Interbranch_Stg`
     ) AS Src
     WHERE NOT EXISTS (
       SELECT 1 
-      FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LSAT_Label_Interbranch` AS Tgt
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_Label_Interbranch` AS Tgt
       WHERE Tgt.Label_InterBranch_HSK = Src.Label_InterBranch_HSK
     );
 
@@ -101,7 +101,7 @@ BEGIN
 
   -- Record load metrics in log
   SET v_Ended = CURRENT_DATETIME();
-  CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+  CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
     v_Component,
     p_ProcessID,
     v_Started,

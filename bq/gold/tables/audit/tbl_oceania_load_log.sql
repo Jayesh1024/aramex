@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_LoadLog`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_LoadLog`
 (
   ID STRING DEFAULT GENERATE_UUID() NOT NULL,
   Component STRING NOT NULL,

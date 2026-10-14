@@ -21,7 +21,7 @@ SP_DATASET_ID = Variable.get("SP_DATASET_ID")
 TARGET_DATASET_ID = Variable.get("TARGET_DATASET_ID")
 
 # Airflow Google Cloud connection for BigQueryInsertJobOperator tasks.
-_GCP_CONN_ID = "oceania_target_sa_connection"
+_GCP_CONN_ID = Variable.get("GCP_CONN_ID")
 
 # Staging_Set_LastValue `p_LastValue`: MAX(ingestion_time) from gold_1 staging (`TARGET_DATASET_ID`).
 _max_ingestion_time_staging_fwfastlabel_clickandcollect = (

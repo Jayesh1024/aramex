@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LNK_Label_Product_ServiceItem`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Label_Product_ServiceItem`
 (
   Label_Product_ServiceItem_HSK BYTES OPTIONS(description="System-generated hash surrogate key representing the unique link between label, product, and service item."),
   LabelNo_HSK BYTES OPTIONS(description="System-generated hash surrogate key representing the unique label number."),

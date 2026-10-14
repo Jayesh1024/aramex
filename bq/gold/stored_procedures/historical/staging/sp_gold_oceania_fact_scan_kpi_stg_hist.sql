@@ -1,4 +1,4 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_Load_Fact_Scan_KPI_Stg_Hist`(IN p_ProcessID INT64)
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.Staging_Load_Fact_Scan_KPI_Stg_Hist`(IN p_ProcessID INT64)
 BEGIN
     -- System and Logging Variables
     DECLARE v_Component STRING DEFAULT 'Staging_Load_Fact_Scan_KPI_Stg_Hist';
@@ -14,7 +14,7 @@ BEGIN
     DECLARE v_Loaded DATETIME DEFAULT CURRENT_DATETIME();
 
     BEGIN
-        INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Fact_Scan_KPI_Stg` (
+        INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_Scan_KPI_Stg` (
             LabelNo, FirstScanDate, FirstScanRF, FirstScanCF, FirstScanType, FirstScanStatus,
             LastScanDate, LastScanRF, LastScanCF, LastScanType, LastScanStatus,
             FirstPscanDate, FirstPscanRF, FirstPscanCF, FirstPScanStatus, 
@@ -47,20 +47,20 @@ BEGIN
             ) + IF(EXTRACT(DAYOFWEEK FROM FirstStopDate) = 1, 1, 0) AS StopDays,
             
             -- StopHoliday
-            (SELECT COUNT(*) FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIExcludedDates` xd 
+            (SELECT COUNT(*) FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIExcludedDates` xd 
              WHERE xd.Franchise = FirstStopRF AND xd.Date BETWEEN DATE(FirstReceivedDate) AND DATE(FirstStopDate)) AS StopHoliday,
             
             -- KPI
-            (SELECT MAX(m.Days) FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIMatrix` m 
+            (SELECT MAX(m.Days) FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIMatrix` m 
              WHERE m.PickupFranchise = FirstReceivedRF AND m.DeliveryFranchise = FirstStopRF) AS KPI,
              
             -- SingleCycle (Note: SAFE_CAST to String for Coalesce Safety)
-            (SELECT COUNT(DISTINCT sc.CFCode) FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_SingleCycleCF` sc 
+            (SELECT COUNT(DISTINCT sc.CFCode) FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_SingleCycleCF` sc 
              WHERE sc.RFCode = COALESCE(SAFE_CAST(FirstStopRF AS STRING), SAFE_CAST(FirstDeliveryRF AS STRING)) 
                AND sc.CFCode = COALESCE(SAFE_CAST(FirstStopCF AS STRING), SAFE_CAST(FirstDeliveryCF AS STRING))) AS SingleCycle,
              
             -- SubDepot
-            (SELECT COUNT(DISTINCT sd.SubDepotCode) FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_SubDepot` sd 
+            (SELECT COUNT(DISTINCT sd.SubDepotCode) FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_SubDepot` sd 
              WHERE sd.DeedRF = COALESCE(SAFE_CAST(FirstStopRF AS STRING), SAFE_CAST(FirstDeliveryRF AS STRING)) 
                AND sd.CF = COALESCE(SAFE_CAST(FirstStopCF AS STRING), SAFE_CAST(FirstDeliveryCF AS STRING))) AS SubDepot,
              
@@ -71,11 +71,11 @@ BEGIN
             ) + IF(EXTRACT(DAYOFWEEK FROM FirstDeliveryDate) = 1, 1, 0) AS DeliveryDays,
             
             -- DeliveryHoliday
-            (SELECT COUNT(*) FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIExcludedDates` xd 
+            (SELECT COUNT(*) FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIExcludedDates` xd 
              WHERE xd.Franchise = FirstDeliveryRF AND xd.Date BETWEEN DATE(FirstReceivedDate) AND DATE(FirstDeliveryDate)) AS DeliveryHoliday,
              
             -- SLA
-            (SELECT MAX(SAFE_CAST(m.Days AS INT64)) FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPICustomerMatrix` m 
+            (SELECT MAX(SAFE_CAST(m.Days AS INT64)) FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPICustomerMatrix` m 
              WHERE m.`Pickup RF` = FirstReceivedRF 
                AND m.`Delivery RF` = FirstDeliveryRF 
                AND DATE(FirstDeliveryDate) BETWEEN m.ValidFrom AND m.ValidTo 
@@ -220,12 +220,12 @@ BEGIN
                         ROW_NUMBER() OVER(PARTITION BY scan.LabelNo, k.KPIGroup ORDER BY scan.ScanDate DESC, scan.TrackAndTraceID DESC) AS KPIGroupReverse,
                         ROW_NUMBER() OVER(PARTITION BY scan.LabelNo, scan.ScanType ORDER BY scan.ScanDate, scan.TrackAndTraceID) AS ScanTypeOrder,
                         scan.CountryName, scan.FranchiseeCode, scan.CourierNumber, scan.ScanType, scan.ScanStatus
-                    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LNK_Scan_By_LabelNo` AS scan
-                    JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_KPI_Labels_Stg` batch 
+                    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Scan_By_LabelNo` AS scan
+                    JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_KPI_Labels_Stg` batch 
                         ON batch.LabelNo = scan.LabelNo
                     LEFT JOIN (
-                        `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPICodes` AS k
-                        INNER JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Country` AS dc
+                        `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPICodes` AS k
+                        INNER JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` AS dc
                         ON dc.CountryCode = k.CountryCode
                     )
                     ON scan.ScanStatus = k.ScanStatus AND scan.CountryName = dc.CountryName
@@ -244,7 +244,7 @@ BEGIN
 
     -- OPTION 2: Logging logic
     SET v_Ended = CURRENT_DATETIME();
-    CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+    CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
         v_Component,
         p_ProcessID,
         v_Started,

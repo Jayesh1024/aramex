@@ -1,4 +1,4 @@
-INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPICustomerMatrix`
+INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPICustomerMatrix`
     (`Pickup RF`, `Delivery RF`, Days, IsCurrent, ValidFrom, ValidTo)
 VALUES
     ('BRI', 'ADL', '4', 1, DATETIME '1900-01-01 00:00:00', DATETIME '9999-12-31 00:00:00'),

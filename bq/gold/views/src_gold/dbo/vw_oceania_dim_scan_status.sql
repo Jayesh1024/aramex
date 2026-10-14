@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_ScanStatus` AS 
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_ScanStatus` AS 
 SELECT
       hub.CountryName
       ,hub.ScanStatus
@@ -31,7 +31,7 @@ SELECT
       ,Delayed
       ,ReadyToCollect
 
-  FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_HUB_ScanStatus` hub
-  JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_ScanStatus` sat 
+  FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_ScanStatus` hub
+  JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_ScanStatus` sat 
     ON sat.ScanStatus_HSK = hub.ScanStatus_HSK
   where sat.IsCurrent = 1

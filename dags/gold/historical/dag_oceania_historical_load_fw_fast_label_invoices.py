@@ -18,6 +18,7 @@ from airflow.utils.task_group import TaskGroup
 
 SP_DATASET_ID = Variable.get("SP_DATASET_ID")
 TARGET_DATASET_ID = Variable.get("TARGET_DATASET_ID")
+GCP_CONN_ID = Variable.get("GCP_CONN_ID")
 
 with DAG(
     dag_id="ssis_skeleton_load_fwfastlabel_invoices_Hist",
@@ -40,7 +41,7 @@ with DAG(
         # ref_id: Package\Staging\Truncate Staging tables
         op_10 = BigQueryInsertJobOperator(
             task_id="package_staging_truncate_staging_tables",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -57,7 +58,7 @@ with DAG(
         # ref_id: Package\Staging\Load fl_InvoiceHeader_Stg — pipeline -> inferred SP (_Hist)
         op_8 = BigQueryInsertJobOperator(
             task_id="package_staging_load_fl_invoiceheader_stg",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -73,7 +74,7 @@ with DAG(
         # ref_id: Package\Staging\Load fl_InvoicePayment_Stg — pipeline -> inferred SP (_Hist)
         op_9 = BigQueryInsertJobOperator(
             task_id="package_staging_load_fl_invoicepayment_stg",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -95,7 +96,7 @@ with DAG(
         # ref_id: Package\Final\Load LSAT_FL_InvoiceHeader — [dv].[Load_FL_InvoiceHeader] ProcessId, RecordSource1
         op_1 = BigQueryInsertJobOperator(
             task_id="package_final_load_lsat_fl_invoiceheader",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -112,7 +113,7 @@ with DAG(
         # ref_id: Package\Final\Set Last InvoiceHeaderDate — Staging_Set_LastValue(4 args)
         op_3 = BigQueryInsertJobOperator(
             task_id="package_final_set_last_invoiceheaderdate",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -129,7 +130,7 @@ with DAG(
         # ref_id: Package\Final\Load LSAT_FL_InvoicePayment — [dv].[Load_FL_InvoicePayment] ProcessId, RecordSource2
         op_2 = BigQueryInsertJobOperator(
             task_id="package_final_load_lsat_fl_invoicepayment",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -146,7 +147,7 @@ with DAG(
         # ref_id: Package\Final\Set Last InvoicePaymentDate — Staging_Set_LastValue(4 args)
         op_4 = BigQueryInsertJobOperator(
             task_id="package_final_set_last_invoicepaymentdate",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {

@@ -5,7 +5,7 @@
 -- History:
 --  25/10/2018  P. Waldron    Routine Written
 -- ==========================================================================================
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_HUB_Customer`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_HUB_Customer`(
   p_ProcessID INT64,
   p_RecordSource STRING
 )
@@ -18,16 +18,16 @@ BEGIN
 
   BEGIN
     -- BigQuery MERGE: Atomic check for existing Customer_HSK before insertion
-    MERGE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_HUB_Customer` AS Target
+    MERGE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_Customer` AS Target
     USING (
       SELECT DISTINCT
         -- Generate hash key via dbo_GetHashKey (matches SQL Server normalization)
-        `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(TRIM(CAST(CustomerKey AS STRING)), '^') AS CustomerKey_HSK,
+        `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(TRIM(CAST(CustomerKey AS STRING)), '^') AS CustomerKey_HSK,
         CustomerKey,
         v_Loaded AS Loaded,
         p_ProcessID AS ProcessID,
         p_RecordSource AS RecordSource
-      FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_FMS_Customer_Stg`
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_FMS_Customer_Stg`
       WHERE CustomerKey IS NOT NULL
     ) AS Source
     ON Target.Customer_HSK = Source.CustomerKey_HSK
@@ -43,7 +43,7 @@ BEGIN
   END;
 
   -- Metadata Logging
-  CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+  CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
     'dv_Load_HUB_Customer',
     p_ProcessID,
     v_Started,

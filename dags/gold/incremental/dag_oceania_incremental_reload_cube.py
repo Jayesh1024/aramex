@@ -1,4 +1,5 @@
 from airflow import DAG
+from airflow.models import Variable
 from airflow.operators.python import PythonOperator
 from airflow.operators.bash import BashOperator
 from airflow.operators.trigger_dagrun import TriggerDagRunOperator
@@ -11,7 +12,7 @@ import subprocess
 import requests
 from Oceania.utils.run_sql_bq import main
 
-WEBSERVER_URL = "https://3521ea19e2be418d877ea44dc0150633-dot-europe-west2.composer.googleusercontent.com"
+WEBSERVER_URL = Variable.get("COMPOSER_WEBSERVER_URL")
 
 DAGS_TO_UNPAUSE = [
     "ssis_skeleton_loadpickuprequests",
@@ -58,10 +59,11 @@ default_args = {
 
 # Arguments required by run_sql_bq.py
 CREDENTIALS = "adc"  # use ADC on Cloud Composer
-PROJECT = "prj-drgfly-prod-sp-01"
+PROJECT = Variable.get("PROJECT_ID")
 LOCATION = "europe-west2"
 MAX_WORKERS = 20
-LOG_DIR = "gs://armx-data-validation/logs"
+LOG_DIR = Variable.get("VALIDATION_LOG_DIR")
+COMPOSER_BUCKET = Variable.get("COMPOSER_BUCKET")
 
 #TODO: Read queries from gcs and Write logs to gcs rather than reading/writing from/to local filesystem
 def run_sql_bq(sql_dir, credentials, project, location, max_workers, log_dir):
@@ -98,7 +100,7 @@ with DAG(
         task_id="truncate_cube",
         python_callable=run_sql_bq,
         op_kwargs={
-            "sql_dir": "gs://drgfly-prod-euw2-composer-01/dags/utils/sql/truncateQueriesGold/",
+            "sql_dir": f"gs://{COMPOSER_BUCKET}/dags/utils/sql/truncateQueriesGold/",
             "credentials": CREDENTIALS,
             "project": PROJECT,
             "location": LOCATION,
@@ -114,7 +116,7 @@ with DAG(
         task_id="load_manual_tables",
         python_callable=run_sql_bq,
         op_kwargs={
-            "sql_dir": "gs://drgfly-prod-euw2-composer-01/dags/utils/sql/manualLoadQueries",
+            "sql_dir": f"gs://{COMPOSER_BUCKET}/dags/utils/sql/manualLoadQueries",
             "credentials": CREDENTIALS,
             "project": PROJECT,
             "location": LOCATION,

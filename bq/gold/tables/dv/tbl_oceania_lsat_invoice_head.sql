@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LSAT_InvoiceHead`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_InvoiceHead`
 (
   Invoice_HSK BYTES OPTIONS(description="Cryptographic hash generated from the primary invoice number and franchise code for fast indexing."),
   FranchiseeCode_HSK BYTES OPTIONS(description="Cryptographic hash of the primary franchise code identifier."),

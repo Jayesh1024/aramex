@@ -5,7 +5,8 @@ running jobs concurrently and uploading a timestamped log file to GCS.
 
 Positional arguments
 --------------------
-  sql_dir        GCS path (gs://bucket/prefix/) or local directory containing .sql files.
+  sql_dir        GCS path (gs://bucket/prefix/) or local directory containing .sql files
+                 (searched recursively, including all sub-directories).
   credentials    Path to a GCP service-account JSON, ADC JSON file, or "adc" to use
                  Application Default Credentials (default on Cloud Composer).
 
@@ -78,8 +79,8 @@ def discover_sql_files_gcs(gcs_path: str, gcs_client) -> list[DdlJob]:
 
 def discover_sql_files_local(sql_dir: Path) -> list[DdlJob]:
     return [
-        DdlJob(name=path.name, sql=path.read_text(encoding="utf-8"))
-        for path in sorted(sql_dir.glob("*.sql"))
+        DdlJob(name=path.relative_to(sql_dir).as_posix(), sql=path.read_text(encoding="utf-8"))
+        for path in sorted(sql_dir.rglob("*.sql"))
     ]
 
 

@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_goku_silver.OnlineEnquiries_NEW_dbo_DynamicLabels_Costs_Customer`
+CREATE TABLE `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_DynamicLabels_Costs_Customer`
 (
   ID INT64 NOT NULL,
   SystemID INT64 NOT NULL,

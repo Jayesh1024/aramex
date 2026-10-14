@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Scan`
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Scan`
 AS
 SELECT 
       LabelNo,
@@ -6,5 +6,5 @@ SELECT
 	  ScanType,ScanStatus,
 	  FranchiseeCode,CourierNumber,CountryName,
 	  Latitude,Longitude
-FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LNK_Scan` 
+FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Scan` 
 --where ScanDate between '2019-05-22' and '2019-05-25'

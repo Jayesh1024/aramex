@@ -1,10 +1,10 @@
-CREATE MATERIALIZED VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_FL_Zones`
+CREATE MATERIALIZED VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_FL_Zones`
 OPTIONS (
   allow_non_incremental_definition = true,
   max_staleness = INTERVAL "30" MINUTE -- Adjust staleness tolerance as needed (e.g., 30 MIN, 4 HOUR)
 ) AS
 WITH fl_zones AS (
-  SELECT * FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.Fastway_dbo_fl_Zones`
+  SELECT * FROM `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.Fastway_dbo_fl_Zones`
 )
 SELECT
   SHA1(

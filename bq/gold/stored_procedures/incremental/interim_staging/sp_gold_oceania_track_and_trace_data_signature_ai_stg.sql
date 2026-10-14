@@ -1,8 +1,8 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.sp_load_InterimStaging_TrackAndTraceData_SignatureAI_Stg`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.sp_load_InterimStaging_TrackAndTraceData_SignatureAI_Stg`(
   LastUpdateDate DATETIME
 )
 BEGIN
-  INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.InterimStaging_TrackAndTraceData_SignatureAI_Stg`
+  INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.InterimStaging_TrackAndTraceData_SignatureAI_Stg`
   SELECT TrackAndTraceId
         ,AILabel
         ,AIScore
@@ -14,7 +14,7 @@ BEGIN
         ,ScanDate
         ,LastUpdatedOn
         ,TrainingLabel
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_vegeta_silver.FastwayReports_dbo_TrackAndTraceData_SignatureAI`
+    FROM `${PROJECT_ID}.${VEGETA_SILVER_DATASET_ID}.FastwayReports_dbo_TrackAndTraceData_SignatureAI`
   WHERE LastUpdatedOn > LastUpdateDate
   ;
 

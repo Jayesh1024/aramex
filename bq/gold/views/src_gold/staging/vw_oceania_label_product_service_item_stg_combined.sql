@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Label_Product_ServiceItem_Stg_Combined`
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Product_ServiceItem_Stg_Combined`
 AS
 
 SELECT Label_Product_ServiceItem_HSK
@@ -46,7 +46,7 @@ SELECT Label_Product_ServiceItem_HSK
       ,ProcessId
       ,RecordSource
       ,RecordSourceId
-  FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Label_Product_ServiceItem_Stg`
+  FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Product_ServiceItem_Stg`
 
 UNION DISTINCT
 
@@ -95,4 +95,4 @@ SELECT Label_Product_ServiceItem_HSK
       ,ProcessId
       ,RecordSource
       ,RecordSourceId
-  FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Label_Product_ServiceItem_Stg_Interim`
+  FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Product_ServiceItem_Stg_Interim`

@@ -1,3 +1,4 @@
+from airflow.models import Variable
 from google.cloud import bigquery, storage
 from datetime import datetime, timedelta
 
@@ -38,7 +39,7 @@ def create_ext_tables(source, project_id, **context):
 
     for row in config_rows:
         table_name = f"{row['database_name']}_{row['schema_name']}_{row['table_name']}"
-        silver_dataset = f"bq_ds_prod_euw2_oceania_{source}_silver"
+        silver_dataset = Variable.get(f"{source.upper()}_SILVER_DATASET_ID")
         ext_table_ref = f"{project_id}.{silver_dataset}.{table_name}_EXT"
         gcs_uri = f"{row['target_path']}*.parquet"
 
@@ -66,7 +67,7 @@ def ctas_silver_from_ext(source, project_id, **context):
     config_rows = context["ti"].xcom_pull(task_ids="get_config")
     bq = bigquery.Client(project=project_id, location="europe-west2")
 
-    silver_dataset = f"bq_ds_prod_euw2_oceania_{source}_silver"
+    silver_dataset = Variable.get(f"{source.upper()}_SILVER_DATASET_ID")
 
     for row in config_rows:
         table_name      = f"{row['database_name']}_{row['schema_name']}_{row['table_name']}"

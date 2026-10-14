@@ -1,4 +1,4 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.rpt_GetParcelMovement` (
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.rpt_GetParcelMovement` (
     IN p_CountryCode INT64, 
     IN p_InvoiceFromDate DATE, 
     IN p_InvoiceToDate DATE
@@ -21,7 +21,7 @@ DLBSHeader AS (
         DeliveryRF AS InvoiceFromRF,
         PickupRF AS InvoiceToRF,
         DeliveryRFInvoiceDate AS InvoiceDate
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_DLBSInvoiceHeader`
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_DLBSInvoiceHeader`
     WHERE CountryId = p_CountryCode
       AND DeliveryRFInvoiceDate BETWEEN p_InvoiceFromDate AND p_InvoiceToDate
       -- AND PickupRF = p_InvoiceToRF AND DeliveryRF = p_InvoiceFromRF
@@ -34,7 +34,7 @@ PLBSHeader AS (
         PickupRF AS InvoiceFromRF,
         DeliveryRF AS InvoiceToRF,
         PickupRFInvoiceDate AS InvoiceDate
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_PLBSInvoiceHeader`
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_PLBSInvoiceHeader`
     WHERE CountryId = p_CountryCode
       AND PickupRFInvoiceDate BETWEEN p_InvoiceFromDate AND p_InvoiceToDate
       -- AND DeliveryRF = p_InvoiceToRF AND PickupRF = p_InvoiceFromRF
@@ -45,7 +45,7 @@ DLBSBatching AS (
         CountryCode,
         BatchId,
         DATE_SUB(Date, INTERVAL 1 MONTH) AS InvoiceDate
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_DLBSRFBatching`
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_DLBSRFBatching`
     WHERE CountryCode = p_CountryCode
       AND DATE_SUB(Date, INTERVAL 1 MONTH) BETWEEN p_InvoiceFromDate AND p_InvoiceToDate
 ),
@@ -63,7 +63,7 @@ ParcelMovement AS (
         l.CustomerId AS FMSCustomerID,
         CAST(NULL AS STRING) AS OESCustomerID,
         'MFW DLBS' AS Type
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_MF` l
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_MF` l
     INNER JOIN DLBSHeader h
         ON l.DLBSBatchId = h.DLBSBatchId
         AND l.DLBSInvoiceNo = h.DeliveryRFInvoiceNo
@@ -84,7 +84,7 @@ ParcelMovement AS (
         l.CustomerId AS FMSCustomerID,
         CAST(NULL AS STRING) AS OESCustomerID,
         'MFW PLBS' AS Type
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_MF` l
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_MF` l
     INNER JOIN PLBSHeader h
         ON l.PLBSBatchId = h.PLBSBatchId
         AND l.PLBSInvoiceNo = h.PickupRFInvoiceNo
@@ -105,8 +105,8 @@ ParcelMovement AS (
         m.CustomerId AS FMSCustomerID,
         CAST(NULL AS STRING) AS OESCustomerID,
         'MFW DLBS' AS Type
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LSAT_Label_Product_ServiceItem` l
-    INNER JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_MF` m
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_Label_Product_ServiceItem` l
+    INNER JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_MF` m
         ON l.LabelNo = m.LabelNo
         AND m.IsCurrent = 1
     INNER JOIN DLBSHeader h
@@ -129,8 +129,8 @@ ParcelMovement AS (
         m.CustomerId AS FMSCustomerID,
         CAST(NULL AS STRING) AS OESCustomerID,
         'MFW PLBS' AS Type
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LSAT_Label_Product_ServiceItem` l
-    INNER JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_MF` m
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_Label_Product_ServiceItem` l
+    INNER JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_MF` m
         ON l.LabelNo = m.LabelNo
         AND m.IsCurrent = 1
     INNER JOIN PLBSHeader h
@@ -153,27 +153,27 @@ ParcelMovement AS (
         l.FMSCustomerID,
         CAST(l.OESCustomerID AS STRING) AS OESCustomerID,
         'Legacy DLBS' AS Type
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Interbranch` i
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Interbranch` i
     INNER JOIN DLBSBatching b
         ON CAST(i.CountryCode AS INT64) = b.CountryCode
         AND i.BatchId = b.BatchId
     -- Changed LEFT JOIN to INNER JOIN. In SQL Server, filtering on '1.LabelNo NOT IN' 
     -- implicitly forced this to act as an INNER JOIN by stripping out NULLs from unmatched rows.
-    INNER JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label` l
+    INNER JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label` l
         ON i.LabelNo = l.LabelNo
         AND CAST(l.CountryCode AS STRING) = CAST(i.CountryCode AS STRING)
 
     -- alias targeting of SQL Server's '1.LabelNo'. 
     WHERE l.LabelNo NOT IN (
         SELECT LabelNo
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_MF`
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_MF`
         WHERE CountryCode = p_CountryCode
           AND IsCurrent = 1
           AND (DLBSBatchId > 0 OR PLBSBatchId > 0)
     )
     AND l.LabelNo NOT IN (
         SELECT LabelNo
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LSAT_Label_Product_ServiceItem`
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_Label_Product_ServiceItem`
         WHERE CountryCode = p_CountryCode
           AND IsCurrent = 1
           AND (DLBSBatchId > 0 OR PLBSBatchId > 0)

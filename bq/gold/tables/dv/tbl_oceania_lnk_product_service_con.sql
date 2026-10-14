@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LNK_Product_ServiceCon`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Product_ServiceCon`
 (
   Product_ServiceCon_HSK BYTES OPTIONS(description="Cryptographic hash key serving as the primary surrogate key for the consignment-service record."),
   Product_HSK BYTES OPTIONS(description="Foreign key hash linking to the product master dimension."),

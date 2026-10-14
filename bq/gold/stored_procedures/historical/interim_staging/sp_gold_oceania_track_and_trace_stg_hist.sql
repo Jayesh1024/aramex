@@ -1,6 +1,6 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.sp_load_InterimStaging_TrackAndTrace_Stg_Hist`()
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.sp_load_InterimStaging_TrackAndTrace_Stg_Hist`()
 BEGIN
-    INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.InterimStaging_TrackAndTrace_Stg`
+    INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.InterimStaging_TrackAndTrace_Stg`
         SELECT
             a.ID,
             a.RecordId,
@@ -38,7 +38,7 @@ BEGIN
                 Latitude,
                 Longitude,
                 Signature
-            FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_vegeta_silver.FastwayReports_dbo_TrackAndTraceDataP`
+            FROM `${PROJECT_ID}.${VEGETA_SILVER_DATASET_ID}.FastwayReports_dbo_TrackAndTraceDataP`
             WHERE CountryCode IN (1, 6, 11, 24)
         ) a
         ORDER BY ID;

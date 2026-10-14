@@ -1,5 +1,5 @@
 -- Transfer Data to HUB_CF --
-INSERT INTO prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_HUB_CF (
+INSERT INTO ${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_CF (
   Courier_HSK,
   RFCode,
   CourierNumber,
@@ -8,7 +8,7 @@ INSERT INTO prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_HUB_CF 
   RecordSource
 ) 
 SELECT
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(
+  `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(
     CONCAT(TRIM(COALESCE(RFCode, '')), '^', TRIM(COALESCE(CourierNumber, ''))), 
     '^'
   ) AS Courier_HSK,
@@ -18,11 +18,11 @@ SELECT
   ProcessId,
   TRIM(COALESCE(RecordSource, '')) AS RecordSource
 FROM
-  `prj-drgfly-prod-sp-01.validation_results.dv_HUB_CF_sqlserver`;
+  `${PROJECT_ID}.validation_results.dv_HUB_CF_sqlserver`;
 
 
 -- Transfer Data to SAT_CF --
-INSERT INTO prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_CF (
+INSERT INTO ${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_CF (
   Courier_HSK,
   RFCode,
   CourierNumber,
@@ -46,7 +46,7 @@ INSERT INTO prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_CF 
   ParcelConnectCFTerritory
 )
 SELECT
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(
+  `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(
     CONCAT(TRIM(COALESCE(RFCode, '')), '^', TRIM(COALESCE(CourierNumber, ''))),
     '^'
   ) AS Courier_HSK,
@@ -71,4 +71,4 @@ SELECT
   SAFE_CAST(Inactive AS INT64) AS Inactive,
   TRIM(COALESCE(ParcelConnectCFTerritory, '')) AS ParcelConnectCFTerritory
 FROM
-  `prj-drgfly-prod-sp-01.validation_results.dv_SAT_CF_sqlserver`;
+  `${PROJECT_ID}.validation_results.dv_SAT_CF_sqlserver`;

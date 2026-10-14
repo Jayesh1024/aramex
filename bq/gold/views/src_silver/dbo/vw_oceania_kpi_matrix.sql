@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIMatrix` AS
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIMatrix` AS
 SELECT
   CountryCode,
   PickupFranchise,
@@ -7,6 +7,6 @@ SELECT
   EconomyDays,
   PriorityDays
 FROM
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.Fastway_dbo_NonLocalKPIMatrix`
+  `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.Fastway_dbo_NonLocalKPIMatrix`
 WHERE
   IFNULL(Prefix, '') = ''

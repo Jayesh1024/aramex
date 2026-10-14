@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Aging_All`
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Aging_All`
 AS
 SELECT
   s.LabelNo,
@@ -74,31 +74,31 @@ FROM
       (
         SELECT COUNT(1) AS Expr1
         FROM
-          `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Scan`
+          `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Scan`
         WHERE
           (LabelNo = k.LabelNo)
           AND (UPPER(ScanStatus) IN ('BBD', 'BB1', 'BB2', 'BB3'))
       ) AS ToBlu
     FROM
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Scan_KPI`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Scan_KPI`
         AS k
     INNER JOIN
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_RF`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_RF`
         AS r
       ON k.FirstReceivedRF = r.FranchiseeCode
     LEFT OUTER JOIN
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label`
         AS l
       ON k.LabelNo = l.LabelNo
     LEFT OUTER JOIN
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_TSS_PostCodeMaster`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_TSS_PostCodeMaster`
         AS p
       ON (
         l.DeliveryPostcode = TRIM(p.PostCode))
         AND (UPPER(TRIM(l.DeliveryTown)) = TRIM(p.Suburb))
         AND (p.CountryCode IN (1, 6))
     LEFT OUTER JOIN
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label_Address`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label_Address`
         AS a
       ON k.LabelNo = a.LabelNo
     WHERE
@@ -110,5 +110,5 @@ FROM
         AND (LEFT(k.LabelNo, 1) <> '9')
   ) AS s
 LEFT OUTER JOIN
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIMatrix` AS m
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIMatrix` AS m
   ON (s.PickupRF = m.PickupFranchise) AND (s.DestRF = m.DeliveryFranchise)

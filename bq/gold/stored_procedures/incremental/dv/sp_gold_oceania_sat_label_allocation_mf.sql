@@ -11,7 +11,7 @@
 --  30/06/2022  B. Woods        Added multiple columns as per BI-266
 --  18/08/2022  B. Woods        Added more columns as per BI-278
 -- ==========================================================================================
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_SAT_Label_Allocation_MF`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_SAT_Label_Allocation_MF`(
   p_ProcessID INT64,
   p_RecordSource STRING
 )
@@ -45,10 +45,10 @@ BEGIN
       -- 1. Identify Changes (Delta Logic)
       CREATE TEMP TABLE temp_SAT_MF_Labels_Toload AS
       WITH Stg AS (
-        SELECT DISTINCT * FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_fl_ConItem_Stg`
+        SELECT DISTINCT * FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_fl_ConItem_Stg`
       ),
       Current_Sat AS (
-        SELECT * FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_MF` WHERE IsCurrent = 1
+        SELECT * FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_MF` WHERE IsCurrent = 1
       )
       SELECT
         S.Label AS LabelNo,
@@ -93,7 +93,7 @@ BEGIN
       );
 
       -- 2. Update existing records (Expire old version)
-      UPDATE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_MF` Target
+      UPDATE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_MF` Target
       SET IsCurrent = 0,
           ValidTo = v_Loaded
       FROM temp_SAT_MF_Labels_Toload Source
@@ -105,7 +105,7 @@ BEGIN
       SET v_Updated_Count = @@row_count;
 
       -- 3. Insert new records
-      INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_MF` (
+      INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_MF` (
         LabelNo_HSK, LabelNo, ConId, ConItemId, LineNo, CountryCode, Country,
         CreatedOn, CustomerId, FromRf, FromCf, ToRf, ToCf, FMSInvoiceNo,
         FMSInvoiceDate, Reference, Quantity, ProductId, WeightDead, WeightCubic,
@@ -125,7 +125,7 @@ BEGIN
         RecordSourceId, ValidFrom, ValidTo, IsCurrent
       )
       SELECT
-        `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(TRIM(Stg.Label), '^') AS LabelNo_HSK,
+        `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(TRIM(Stg.Label), '^') AS LabelNo_HSK,
         Stg.Label, Stg.ConId, Stg.ConItemId, Stg.LineNo, Stg.CountryId,
         IFNULL(cty.CountryName, 'Unknown'),
         Stg.CreatedOn, Stg.CustomerId, Stg.FromRf, Stg.FromCf, Stg.ToRf, Stg.ToCf,
@@ -150,9 +150,9 @@ BEGIN
         v_Loaded, p_ProcessID, p_RecordSource, Stg.ConItemId,
         CASE WHEN UPPER(T.RType) = 'I' THEN v_DefaultValidFrom ELSE v_Loaded END,
         v_DefaultValidTo, 1
-      FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_fl_ConItem_Stg` AS Stg
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_fl_ConItem_Stg` AS Stg
       JOIN temp_SAT_MF_Labels_Toload T ON T.LabelNo = Stg.Label AND T.CountryCode = Stg.CountryId
-      LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Country` AS cty ON cty.CountryCode = Stg.CountryId;
+      LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` AS cty ON cty.CountryCode = Stg.CountryId;
 
       SET v_Inserted_Count = @@row_count;
 
@@ -165,7 +165,7 @@ BEGIN
   END;
 
   -- Metadata Logging
-  CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+  CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
     'dv_Load_SAT_Label_Allocation_MF',
     p_ProcessID,
     v_Started,

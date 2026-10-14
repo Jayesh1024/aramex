@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_CF_2`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_CF_2`
 (
   Courier_HSK BYTES NOT NULL,
   RFCode STRING NOT NULL,

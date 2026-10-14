@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Pickup_Performance5_WithPrice_LabelLevel`
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Pickup_Performance5_WithPrice_LabelLevel`
 AS
 SELECT
   l.LabelNo,
@@ -10,22 +10,22 @@ SELECT
     + IFNULL(mf.ServicePrice, 0)
     + IF(mf.LineNo = 1, IFNULL(sc.Price, 0), 0) AS Price
 FROM
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Scan_KPI`
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Scan_KPI`
     AS k
 LEFT OUTER JOIN
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label` AS l
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label` AS l
   ON k.LabelNo = l.LabelNo
 INNER JOIN
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_RF` AS r
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_RF` AS r
   ON
     COALESCE(k.FirstReceivedRF, l.Distribution_FranchiseeCode)
     = r.FranchiseeCode
 LEFT JOIN
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_MF`
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_MF`
     mf
   ON (mf.LabelNo = l.LabelNo) AND (mf.IsCurrent = 1)
 LEFT JOIN
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_ServiceCon`
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_ServiceCon`
     sc
   ON sc.ConId = mf.ConId
 WHERE

@@ -23,6 +23,7 @@ from airflow.utils.task_group import TaskGroup
 GCP_PROJECT_ID = Variable.get("PROJECT_ID")
 SP_DATASET_ID = Variable.get("SP_DATASET_ID")
 TARGET_DATASET_ID = Variable.get("TARGET_DATASET_ID")
+GCP_CONN_ID = Variable.get("GCP_CONN_ID")
 
 
 
@@ -53,7 +54,7 @@ with DAG(
         # ref_id: Package\Staging\Truncate fl_ConSrv_Stg
         op_10 = BigQueryInsertJobOperator(
             task_id="package_staging_truncate_fl_consrv_stg",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -67,7 +68,7 @@ with DAG(
         # ref_id: Package\Staging\Load fl_ConSrv_Stg (Pipeline -> SP, no params)
         op_6 = BigQueryInsertJobOperator(
             task_id="package_staging_load_fl_consrv_stg",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -81,7 +82,7 @@ with DAG(
         # ref_id: Package\Staging\Truncate Product_ServiceCon_Stg
         op_9 = BigQueryInsertJobOperator(
             task_id="package_staging_truncate_product_servicecon_stg",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -95,7 +96,7 @@ with DAG(
         # ref_id: Package\Staging\Load_LSAT_Product_ServiceCon — SSIS Exec [dv].[Load_Product_ServiceCon_Stg] ProcessId, RecordSource13;
         op_7 = BigQueryInsertJobOperator(
             task_id="package_staging_load_lsat_product_servicecon",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -118,7 +119,7 @@ with DAG(
         # ref_id: Package\Final\Load HUB_ServiceCon — Exec [dv].[Load_LNK_Product_ServiceCon] ProcessId, RecordSource13
         op_1 = BigQueryInsertJobOperator(
             task_id="package_final_load_hub_servicecon",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -136,7 +137,7 @@ with DAG(
         # ref_id: Package\Final\Load SAT_ServiceCon — SSIS Exec [dv].[Load_LSAT_Product_ServiceCon] ProcessId, RecordSource13;
         op_2 = BigQueryInsertJobOperator(
             task_id="package_final_load_sat_servicecon",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {

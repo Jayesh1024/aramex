@@ -5,7 +5,7 @@
 -- History:
 --  25/10/2019  P. Waldron    Routine Written
 -- ==========================================================================================
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_HUB_Invoice`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_HUB_Invoice`(
   p_ProcessID INT64,
   p_RecordSource STRING
 )
@@ -19,10 +19,10 @@ BEGIN
 
   BEGIN
     -- BigQuery MERGE for idempotent business-key insertion (replaces WHERE NOT EXISTS)
-    MERGE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_HUB_Invoice` AS Target
+    MERGE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_Invoice` AS Target
     USING (
       SELECT DISTINCT
-        `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(
+        `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(
           CONCAT(
             CAST(inv.InvoiceNumber AS STRING), '^',
             inv.RFCode,                        '^',
@@ -37,11 +37,11 @@ BEGIN
         v_Loaded                          AS Loaded,
         p_ProcessID                       AS ProcessID,
         p_RecordSource                    AS RecordSource
-      FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_FMS_InvoiceHead_Stg` AS inv
-      LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_CustomerLinks_Stg` AS lnk
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_FMS_InvoiceHead_Stg` AS inv
+      LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CustomerLinks_Stg` AS lnk
         ON lnk.FMSCustomerID = inv.CustomerId
        AND lnk.CountryCode   = inv.NMId
-      LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Country` AS cty
+      LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` AS cty
         ON cty.CountryCode = inv.NMId
     ) AS Source
     ON Target.Invoice_HSK = Source.Invoice_HSK
@@ -57,7 +57,7 @@ BEGIN
   END;
 
   -- Metadata logging (9 arguments, matching Staging_SaveLog signature in repo)
-  CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+  CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
     v_Component, p_ProcessID, v_Started, CURRENT_DATETIME(), v_Status, v_Error_Msg, v_Inserted_Count, 0, 0
   );
 

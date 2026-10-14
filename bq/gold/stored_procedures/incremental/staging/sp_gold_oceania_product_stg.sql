@@ -1,7 +1,7 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.sp_load_Staging_Product_Stg`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.sp_load_Staging_Product_Stg`(
 )
 BEGIN
-  INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Product_Stg`
+  INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Product_Stg`
   SELECT 
   	CountryCode, 
   	REPLACE(IFNULL(c.Country, CAST(p.CountryCode AS STRING)), '  ', '') AS Country2, 
@@ -50,8 +50,8 @@ BEGIN
                     SAPProductGroup,
                     SAPSubProduct
   
-  FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.Fastway_dbo_prods` p 
-  LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.Fastway_dbo_Country` c ON c.Code = p.CountryCode
+  FROM `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.Fastway_dbo_prods` p 
+  LEFT JOIN `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.Fastway_dbo_Country` c ON c.Code = p.CountryCode
   ;
 
 END;

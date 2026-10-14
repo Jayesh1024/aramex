@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Pickup_Performance2`
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Pickup_Performance2`
 AS
 SELECT
   COALESCE(k.FirstReceivedRF, l.Distribution_FranchiseeCode) AS ReceivedRF,
@@ -9,13 +9,13 @@ SELECT
   CAST(COALESCE(k.FirstReceivedDate, k.FirstScanDate) AS DATE) AS PickupDate,
   COUNT(1) AS NumofPickups
 FROM
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Scan_KPI`
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Scan_KPI`
     AS k
 LEFT OUTER JOIN
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label` AS l
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label` AS l
   ON k.LabelNo = l.LabelNo
 INNER JOIN
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_RF` AS r
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_RF` AS r
   ON
     COALESCE(k.FirstReceivedRF, l.Distribution_FranchiseeCode)
     = r.FranchiseeCode

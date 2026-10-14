@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_CF`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_CF`
 (
   Courier_HSK BYTES OPTIONS(description="Cryptographic hash key serving as the primary surrogate key for a unique courier record."),
   RFCode STRING OPTIONS(description="Code of the regional depot or franchise that manages this courier."),

@@ -1,4 +1,4 @@
-INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_LocalKPIMatrix`
+INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_LocalKPIMatrix`
     (CountryCode, Franchise, Prefix, StartTime, EndTIme, Cycle, GroupId)
 VALUES
     (24, 'PTG', '  ', '050000', '115959', 0, 501),

@@ -4,12 +4,12 @@
 --              No LoadControl window, no late-upload catch-up (Part 2), no watermark update.
 -- Example:     CALL Staging_Load_Fact_KPI_Src_Stg_Hist(2574);
 -- ==========================================================================================
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_Load_Fact_KPI_Src_Stg_Hist`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.Staging_Load_Fact_KPI_Src_Stg_Hist`(
     IN p_ProcessID INT64
 )
 BEGIN
     -- Core Variables
-    DECLARE v_Component STRING DEFAULT 'prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Load_Fact_KPI_Src_Stg';
+    DECLARE v_Component STRING DEFAULT '${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Load_Fact_KPI_Src_Stg';
     DECLARE v_Step STRING DEFAULT 'Initialization';
 
     DECLARE v_Started DATETIME DEFAULT CURRENT_DATETIME();
@@ -21,7 +21,7 @@ BEGIN
     BEGIN
         SET v_Step = 'Part1';
 
-        INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Fact_KPI_Src_Stg` (
+        INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_KPI_Src_Stg` (
             LabelNo, CountryCode, ScanDateTime, ScanType, ScanStatus, FranchiseeCode, 
             CourierNumber, ScanDate, CreatedOn, FromRf, FromCf, ToRf, ToCf, 
             ToLocality, ToPostalCode, RealisedDate, Zone, CustomerId
@@ -46,8 +46,8 @@ BEGIN
             MF.Zone,
             MF.CustomerId,
             R.TrackAndTraceID
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LNK_Scan` R 
-        JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_MF` MF 
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Scan` R 
+        JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_MF` MF 
             ON MF.Country = R.CountryName
             AND MF.LabelNo = R.LabelNo 
             AND MF.IsCurrent = 1 
@@ -57,7 +57,7 @@ BEGIN
         SET v_Inserted = @@row_count;
 
         SET v_Ended = CURRENT_DATETIME();
-        CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+        CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
             CONCAT(v_Component, '-Part1'),
             p_ProcessID,
             v_Started,
@@ -74,7 +74,7 @@ BEGIN
         SET v_Result = 'Failed';
         SET v_ErrorMessage = @@error.message;
         
-        CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+        CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
             CONCAT(v_Component, '-', v_Step),
             p_ProcessID,
             v_Started,

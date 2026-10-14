@@ -1,4 +1,4 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.sp_load_InterimStaging_TrackAndTrace_Stg`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.sp_load_InterimStaging_TrackAndTrace_Stg`(
   lastId INT64
 )
 BEGIN
@@ -8,7 +8,7 @@ BEGIN
   -- Use DATETIME_SUB and CURRENT_DATETIME() to replicate DATEADD and GETDATE()
   SET boundDate = DATETIME_SUB(CURRENT_DATETIME(), INTERVAL 30 DAY);
   SET endID = lastId + 200000; -- Batchsize - rows every 15min
-  INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.InterimStaging_TrackAndTrace_Stg`
+  INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.InterimStaging_TrackAndTrace_Stg`
   SELECT
       a.ID,
       a.RecordId,
@@ -47,7 +47,7 @@ BEGIN
           Longitude,
           Signature
       -- Replace 'your_project.your_dataset' with your actual GCP project and dataset names
-      FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_vegeta_silver.FastwayReports_dbo_TrackAndTraceDataP`
+      FROM `${PROJECT_ID}.${VEGETA_SILVER_DATASET_ID}.FastwayReports_dbo_TrackAndTraceDataP`
       WHERE ScanDate > boundDate
         AND ID > lastId 
         AND ID <= endID

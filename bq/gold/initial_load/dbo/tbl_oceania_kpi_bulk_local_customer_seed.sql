@@ -1,4 +1,4 @@
-INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIBulkLocalCustomer`
+INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIBulkLocalCustomer`
     (CustomerKey, FMSCustomerId, CustomerName, CountryCode)
 VALUES
     ('SYD9070083', 364263, '58 Logistics - Party Best Buy ', 1),

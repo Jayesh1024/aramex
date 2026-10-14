@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_vegeta_silver.FastwayReports_dbo_DeliveryManagement_OLD`
+CREATE TABLE `${PROJECT_ID}.${VEGETA_SILVER_DATASET_ID}.FastwayReports_dbo_DeliveryManagement_OLD`
 (
   id INT64 NOT NULL,
   CountryCode INT64 NOT NULL,

@@ -1,4 +1,4 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_SAT_BLKContainerManifestContents`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_SAT_BLKContainerManifestContents`(
     IN p_ProcessID    INT64,
     IN p_RecordSource STRING
 )
@@ -19,8 +19,8 @@ BEGIN
 
         -- STEP 1: UPDATE Existing Records if attributes have changed
         -- Replicates the MSSQL JOIN + EXCEPT behavior
-        MERGE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_BLKContainerManifestContents` AS LTP
-        USING `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_BLK_ContainerManifestContents_Stg` AS Src
+        MERGE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_BLKContainerManifestContents` AS LTP
+        USING `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_BLK_ContainerManifestContents_Stg` AS Src
         ON LTP.ContainerManifestId = Src.ContainerManifestId 
            AND RTRIM(LTP.LabelNo) = RTRIM(Src.LabelNo)
         WHEN MATCHED AND (
@@ -46,12 +46,12 @@ BEGIN
         SET Updated = @@ROW_COUNT;
 
         -- STEP 2: INSERT Brand New Records
-        INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_BLKContainerManifestContents` (
+        INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_BLKContainerManifestContents` (
             ContainerManifestContents_HSK, ContainerManifestId, LabelNo, ScanDate, 
             ScanUserId, Destination, MixedManifestId, Weight, CF, Loaded, ProcessID, RecordSource
         )
         SELECT
-            `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(CONCAT(CAST(Src.ContainerManifestId AS STRING), RTRIM(Src.LabelNo)), '^') AS ContainerManifestContents_HSK,
+            `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CONCAT(CAST(Src.ContainerManifestId AS STRING), RTRIM(Src.LabelNo)), '^') AS ContainerManifestContents_HSK,
             Src.ContainerManifestId,
             Src.LabelNo,
             Src.ScanDate,
@@ -63,8 +63,8 @@ BEGIN
             Started      AS Loaded,
             p_ProcessID    AS ProcessID,
             p_RecordSource AS RecordSource
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_BLK_ContainerManifestContents_Stg` AS Src
-        LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_BLKContainerManifestContents` AS LTP
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_BLK_ContainerManifestContents_Stg` AS Src
+        LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_BLKContainerManifestContents` AS LTP
             ON LTP.ContainerManifestId = Src.ContainerManifestId 
            AND RTRIM(LTP.LabelNo) = RTRIM(Src.LabelNo)
         WHERE LTP.LabelNo IS NULL;
@@ -82,7 +82,7 @@ BEGIN
 
     -- Record load metrics in log (Clean exit, safely tracking Failure or Success states)
     SET Ended = CURRENT_DATETIME();
-    CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+    CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
         Component,
         p_ProcessID,
         Started,

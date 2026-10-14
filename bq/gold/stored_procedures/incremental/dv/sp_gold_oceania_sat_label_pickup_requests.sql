@@ -1,4 +1,4 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_SAT_Label_PickupRequests`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_SAT_Label_PickupRequests`(
     IN p_ProcessID INT64
 )
 BEGIN
@@ -7,7 +7,7 @@ BEGIN
     -- Description: Full refresh of dv_SAT_Label_PickupRequest from Staging
     -- ------------------------------------------------------------------------------------------
 
-    DECLARE v_Component STRING DEFAULT 'prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_Load_SAT_Label_PickupRequests';
+    DECLARE v_Component STRING DEFAULT '${PROJECT_ID}.${TARGET_DATASET_ID}.dv_Load_SAT_Label_PickupRequests';
     
     -- OPTION 2: Use DATETIME instead of TIMESTAMP
     DECLARE v_Started DATETIME DEFAULT CURRENT_DATETIME();
@@ -18,10 +18,10 @@ BEGIN
 
     BEGIN
         -- 1. Truncate target table
-        TRUNCATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_PickupRequest`;
+        TRUNCATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_PickupRequest`;
 
         -- 2. Insert transformed data
-        INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_PickupRequest` (
+        INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_PickupRequest` (
             PickupRequest_HSK, LabelNo_HSK, FranchiseeCode_HSK, Courier_HSK,
             CreateDateUtc, ShouldPrintLabel, PickupFranchiseeCode, PickupCourierNumber,
             LabelNo, Country, CollectionDate, CollectionCycle, PickupName, PickupPhone,
@@ -39,10 +39,10 @@ BEGIN
         )
         SELECT 
             -- Hashing via dbo_GetHashKey (BYTES columns)
-            `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(CONCAT(IFNULL(SUBSTR(Src.LabelNumber, 1, 12), ''), '^', IFNULL(CAST(Src.CountryCode AS STRING), ''), '^'), '^') AS PickupRequest_HSK,
-            `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(IFNULL(Src.LabelNumber, ''), '^') AS LabelNo_HSK,
-            `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(IFNULL(Src.PickupFranchiseeCode, ''), '^') AS FranchiseeCode_HSK,
-            `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(CONCAT(IFNULL(Src.PickupFranchiseeCode, ''), '^', IFNULL(Src.PickupCourierNumber, '')), '^') AS Courier_HSK,
+            `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CONCAT(IFNULL(SUBSTR(Src.LabelNumber, 1, 12), ''), '^', IFNULL(CAST(Src.CountryCode AS STRING), ''), '^'), '^') AS PickupRequest_HSK,
+            `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(IFNULL(Src.LabelNumber, ''), '^') AS LabelNo_HSK,
+            `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(IFNULL(Src.PickupFranchiseeCode, ''), '^') AS FranchiseeCode_HSK,
+            `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CONCAT(IFNULL(Src.PickupFranchiseeCode, ''), '^', IFNULL(Src.PickupCourierNumber, '')), '^') AS Courier_HSK,
             
             Src.CreateDateUtc, Src.ShouldPrintLabel, Src.PickupFranchiseeCode, Src.PickupCourierNumber,
             Src.LabelNumber, C.CountryName, Src.CollectionDate, Src.CollectionCycle, 
@@ -64,8 +64,8 @@ BEGIN
             p_ProcessID AS ProcessId,
             Src.ID AS RecordSourceID,
             'PickupRequest_Stg' AS RecordSource 
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_PickupRequest_Stg` AS Src
-        LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Country` AS C 
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_PickupRequest_Stg` AS Src
+        LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` AS C 
             ON C.CountryCode = Src.CountryCode
         WHERE Src.LabelNumber IS NOT NULL;
 
@@ -79,7 +79,7 @@ BEGIN
     -- Final Log Call (Option 2: Using DATETIME and CURRENT_DATETIME)
     SET v_Ended = CURRENT_DATETIME();
     
-    CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+    CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
         v_Component,
         p_ProcessID,
         v_Started,

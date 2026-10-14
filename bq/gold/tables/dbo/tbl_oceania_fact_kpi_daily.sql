@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_KPI_Daily`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI_Daily`
 (
   LabelNo STRING OPTIONS(description="Unique barcode physical tracking label number printed on the parcel."),
   CountryCode INT64 OPTIONS(description="Numeric country code indicating operating division context."),

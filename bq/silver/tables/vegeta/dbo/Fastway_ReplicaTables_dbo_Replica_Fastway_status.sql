@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_vegeta_silver.Fastway_ReplicaTables_dbo_Replica_Fastway_status`
+CREATE TABLE `${PROJECT_ID}.${VEGETA_SILVER_DATASET_ID}.Fastway_ReplicaTables_dbo_Replica_Fastway_status`
 (
   CountryCode INT64 NOT NULL,
   Code STRING NOT NULL,

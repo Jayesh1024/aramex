@@ -1,4 +1,4 @@
-INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_LoadControl`
+INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_LoadControl`
   (RecordSource, DatasetName, ColumnName, Description, LastValue, DestinationTable, JobName)
 VALUES
   ('MyFastway', 'FWFastlabel.dbo.fl_ConItem', 'CreatedOn', 'Labels', '1800-01-01 00:00:00', 'SAT_Label_Allocation_MF', 'Load DataVault'),

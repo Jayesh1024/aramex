@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIBulkLocalCustomer`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIBulkLocalCustomer`
 (
   CustomerKey STRING OPTIONS(description="Primary unique alphanumeric business key mapping the customer account."),
   FMSCustomerId INT64 OPTIONS(description="Customer account identifier mapped within the central Freight Management System (FMS)."),

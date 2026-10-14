@@ -13,6 +13,7 @@ from Oceania.utils.getValue import get_last_value
 GCP_PROJECT_ID = Variable.get("PROJECT_ID")
 SP_DATASET_ID = Variable.get("SP_DATASET_ID")
 TARGET_DATASET_ID = Variable.get("TARGET_DATASET_ID")
+GCP_CONN_ID = Variable.get("GCP_CONN_ID")
 
 
 def _bq_qual(dataset_id: str, object_name: str) -> str:
@@ -98,7 +99,7 @@ with DAG(
                         "useLegacySql": False,
                     }
                 },
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
             )
 
             xcom_jinja = f"{{{{ ti.xcom_pull(task_ids='{tid_get_last}', default='') }}}}"
@@ -112,7 +113,7 @@ with DAG(
                         "useLegacySql": False,
                     }
                 },
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
             )
 
             op_copy = BigQueryInsertJobOperator(
@@ -126,7 +127,7 @@ with DAG(
                         "useLegacySql": False,
                     }
                 },
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
             )
 
             op_dv = BigQueryInsertJobOperator(
@@ -139,7 +140,7 @@ with DAG(
                         "useLegacySql": False,
                     }
                 },
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
             )
 
             op_set_last_value = BigQueryInsertJobOperator(
@@ -164,7 +165,7 @@ with DAG(
                         "useLegacySql": False,
                     }
                 },
-                gcp_conn_id="oceania_target_sa_connection",
+                gcp_conn_id=GCP_CONN_ID,
             )
 
             op_get_last >> op_truncate >> op_staging_load

@@ -12,6 +12,7 @@ from Oceania.utils.getValue import allocate_negative_sentinel_processid, get_las
 GCP_PROJECT_ID = Variable.get("PROJECT_ID")
 SP_DATASET_ID = Variable.get("SP_DATASET_ID")
 TARGET_DATASET_ID = Variable.get("TARGET_DATASET_ID")
+GCP_CONN_ID = Variable.get("GCP_CONN_ID")
 
 
 _TASK_ID_GET_PROCESS_ID = "package_get_processid"
@@ -54,7 +55,7 @@ with DAG(
         # SSIS truncates five staging tables in one task.
         op_10 = BigQueryInsertJobOperator(
             task_id="package_staging_truncate_blk_manifest_stg",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -82,7 +83,7 @@ with DAG(
         # ref_id: Package\Staging\Load ContainerContents (Pipeline -> SP, takes LastScanDate)
         op_8 = BigQueryInsertJobOperator(
             task_id="package_staging_load_containercontents",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -105,7 +106,7 @@ with DAG(
         # ref_id: Package\Final\Load SAT_BLKContainerManifestContent — EXEC [dv].[Load_SAT_BLKContainerManifestContents] ?,?
         op_3 = BigQueryInsertJobOperator(
             task_id="package_final_load_sat_blkcontainermanifestcontent",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -123,7 +124,7 @@ with DAG(
         #        MAX(ScanDate) from Staging.BLK_ContainerManifestContents_Stg.
         op_4 = BigQueryInsertJobOperator(
             task_id="package_final_update_loadcontrol_lastscandate_blk_manifestid",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {

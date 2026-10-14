@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.InterimStaging_TrackAndTraceData_SignatureAI_Stg`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.InterimStaging_TrackAndTraceData_SignatureAI_Stg`
 (
   TrackAndTraceId INT64,
   AILabel STRING,

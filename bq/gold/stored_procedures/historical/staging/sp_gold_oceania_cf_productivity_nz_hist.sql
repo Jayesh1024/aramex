@@ -6,7 +6,7 @@
 -- History:
 --  19/08/2023  B. Woods      Routine Written
 -- ==========================================================================================
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_Load_CF_Productivity_NZ_Hist`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.Staging_Load_CF_Productivity_NZ_Hist`(
   IN p_ProcessId INT64
 )
 BEGIN
@@ -22,8 +22,8 @@ BEGIN
   DECLARE v_CountryName     STRING DEFAULT 'New Zealand';
   DECLARE v_EndDate         DATETIME;
 
-  TRUNCATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_CF_Productivity_Stg_NZ`;
-  TRUNCATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Fact_Scan_Stg2_NZ`;
+  TRUNCATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CF_Productivity_Stg_NZ`;
+  TRUNCATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_Scan_Stg2_NZ`;
 
   SET v_Loaded = CURRENT_DATETIME();
   SET v_EndDate = DATETIME_TRUNC(CURRENT_DATETIME(), DAY);
@@ -33,7 +33,7 @@ BEGIN
     -- -----------------------------------------------------------------------
     -- Load all historical NZ scans into Fact_Scan_Stg2_NZ
     -- -----------------------------------------------------------------------
-    INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Fact_Scan_Stg2_NZ`
+    INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_Scan_Stg2_NZ`
     (
       LabelNo, ScanDateTime, ScanDate,
       ScanType, ScanStatus,
@@ -47,13 +47,13 @@ BEGIN
       ScanType, ScanStatus,
       FranchiseeCode, CourierNumber,
       CountryName, Latitude, Longitude
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LNK_Scan`
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Scan`
     WHERE UPPER(CountryName) = UPPER(v_CountryName);
 
     -- -----------------------------------------------------------------------
     -- 1. Deliveries for Day (all work dates in one pass)
     -- -----------------------------------------------------------------------
-    INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_CF_Productivity_Stg_NZ`
+    INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CF_Productivity_Stg_NZ`
     (
       WorkDate, CountryCode, RF, CF, DeliveriesForDay,
       FirstDeliveryTime, FirstDelivery_Latitude, FirstDelivery_Longitude,
@@ -63,8 +63,8 @@ BEGIN
       s.ScanDate, v_CountryCode, s.FranchiseeCode, s.CourierNumber,
       COUNT(DISTINCT s.LabelNo), MIN(s.ScanDateTime), MIN(s.Latitude), MIN(s.Longitude),
       MAX(s.ScanDateTime), MAX(s.Latitude), MAX(s.Longitude)
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Fact_Scan_Stg2_NZ` s
-    LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIExcludedLabels` ex
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_Scan_Stg2_NZ` s
+    LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIExcludedLabels` ex
       ON SUBSTR(s.LabelNo, 1, 2) = ex.LabelPrefix AND ex.CountryName = s.CountryName
     WHERE UPPER(s.CountryName) = UPPER(v_CountryName) AND UPPER(s.ScanType) = 'D' AND ex.LabelPrefix IS NULL
     GROUP BY s.ScanDate, s.FranchiseeCode, s.CourierNumber;
@@ -72,17 +72,17 @@ BEGIN
     -- -----------------------------------------------------------------------
     -- 2. First scan time
     -- -----------------------------------------------------------------------
-    INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_CF_Productivity_Stg_NZ`
+    INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CF_Productivity_Stg_NZ`
     (WorkDate, CountryCode, RF, CF, FirstScanTime)
     SELECT s.ScanDate, v_CountryCode, s.FranchiseeCode, s.CourierNumber, MIN(s.ScanDateTime)
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Fact_Scan_Stg2_NZ` s
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_Scan_Stg2_NZ` s
     WHERE UPPER(s.CountryName) = UPPER(v_CountryName)
     GROUP BY s.ScanDate, s.FranchiseeCode, s.CourierNumber;
 
     -- -----------------------------------------------------------------------
     -- 3. In-depot scan start time (B87)
     -- -----------------------------------------------------------------------
-    INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_CF_Productivity_Stg_NZ`
+    INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CF_Productivity_Stg_NZ`
     (WorkDate, CountryCode, RF, CF, ArrivalTime_AM, ArrivalTime_PM, ArrivalTime_TW, InDepotScan_StartTime)
     SELECT
       ScanDate, v_CountryCode, FranchiseeCode, CourierNumber,
@@ -97,7 +97,7 @@ BEGIN
           PARTITION BY s.FranchiseeCode, s.CourierNumber, s.ScanDate
           ORDER BY s.ScanDateTime
         ) AS NextScanTime
-      FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Fact_Scan_Stg2_NZ` s
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_Scan_Stg2_NZ` s
       WHERE UPPER(s.CountryName) = UPPER(v_CountryName)
     ) s
     WHERE UPPER(ScanStatus) = 'B87'
@@ -106,7 +106,7 @@ BEGIN
     -- -----------------------------------------------------------------------
     -- 4. In-depot scan finish time (B88)
     -- -----------------------------------------------------------------------
-    INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_CF_Productivity_Stg_NZ`
+    INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CF_Productivity_Stg_NZ`
     (WorkDate, CountryCode, RF, CF, DepartureTime_AM, DepartureTime_PM, DepartureTime_TW, InDepotScan_FinishTime)
     SELECT
       ScanDate, v_CountryCode, FranchiseeCode, CourierNumber,
@@ -121,7 +121,7 @@ BEGIN
           PARTITION BY s.FranchiseeCode, s.CourierNumber, s.ScanDate
           ORDER BY s.ScanDateTime
         ) AS PreviousScanTime
-      FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Fact_Scan_Stg2_NZ` s
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_Scan_Stg2_NZ` s
       WHERE UPPER(s.CountryName) = UPPER(v_CountryName)
     ) ss
     WHERE UPPER(ScanStatus) = 'B88'
@@ -130,7 +130,7 @@ BEGIN
     -- -----------------------------------------------------------------------
     -- 5. Average time between stops (< 30 min)
     -- -----------------------------------------------------------------------
-    INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_CF_Productivity_Stg_NZ`
+    INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CF_Productivity_Stg_NZ`
     (WorkDate, CountryCode, RF, CF, AvergeTimeBetweenStopsMinutes)
     SELECT
       ScanDate, v_CountryCode, FranchiseeCode, CourierNumber,
@@ -141,8 +141,8 @@ BEGIN
           PARTITION BY s.FranchiseeCode, s.CourierNumber, s.ScanDate
           ORDER BY s.ScanDateTime
         ) AS NextScanTime
-      FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Fact_Scan_Stg2_NZ` s
-      LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIExcludedLabels` ex
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_Scan_Stg2_NZ` s
+      LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIExcludedLabels` ex
         ON SUBSTR(s.LabelNo, 1, 2) = ex.LabelPrefix AND ex.CountryName = s.CountryName
       WHERE UPPER(s.CountryName) = UPPER(v_CountryName) AND UPPER(s.ScanType) IN ('P', 'D') AND ex.LabelPrefix IS NULL
     ) s
@@ -152,7 +152,7 @@ BEGIN
     -- -----------------------------------------------------------------------
     -- 6. Break stops (gaps > 30 minutes)
     -- -----------------------------------------------------------------------
-    INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_CF_Productivity_Stg_NZ`
+    INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CF_Productivity_Stg_NZ`
     (WorkDate, CountryCode, RF, CF, BreakStops)
     SELECT ScanDate, v_CountryCode, FranchiseeCode, CourierNumber, COUNT(*)
     FROM (
@@ -161,8 +161,8 @@ BEGIN
           PARTITION BY s.FranchiseeCode, s.CourierNumber, s.ScanDate
           ORDER BY s.ScanDateTime
         ) AS NextScanTime
-      FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Fact_Scan_Stg2_NZ` s
-      LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIExcludedLabels` ex
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_Scan_Stg2_NZ` s
+      LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIExcludedLabels` ex
         ON SUBSTR(s.LabelNo, 1, 2) = ex.LabelPrefix AND ex.CountryName = s.CountryName
       WHERE UPPER(s.CountryName) = UPPER(v_CountryName) AND UPPER(s.ScanType) IN ('P', 'D') AND ex.LabelPrefix IS NULL
     ) AS A
@@ -172,16 +172,16 @@ BEGIN
     -- -----------------------------------------------------------------------
     -- 7. Pickups for Day
     -- -----------------------------------------------------------------------
-    INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_CF_Productivity_Stg_NZ`
+    INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CF_Productivity_Stg_NZ`
     (WorkDate, CountryCode, RF, CF, PickupsForDday, FirstPickupTime, FirstPickup_Latitude, FirstPickup_Longitude, LastPickupTime, LastPickup_Latitude, LastPickup_Longitude, ActiveCustomers)
     SELECT
       s.ScanDate, v_CountryCode, s.FranchiseeCode, s.CourierNumber,
       COUNT(DISTINCT s.LabelNo), MIN(s.ScanDateTime), MIN(s.Latitude), MIN(s.Longitude),
       MAX(s.ScanDateTime), MAX(s.Latitude), MAX(s.Longitude), COUNT(DISTINCT l.FMSCustomerID)
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Fact_Scan_Stg2_NZ` s
-    LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIExcludedLabels` ex
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_Scan_Stg2_NZ` s
+    LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIExcludedLabels` ex
       ON SUBSTR(s.LabelNo, 1, 2) = ex.LabelPrefix AND ex.CountryName = s.CountryName
-    LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label` l
+    LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label` l
       ON s.LabelNo = l.LabelNo AND s.CountryName = l.Country
     WHERE UPPER(s.CountryName) = UPPER(v_CountryName) AND UPPER(s.ScanType) = 'P' AND ex.LabelPrefix IS NULL
     GROUP BY s.ScanDate, s.FranchiseeCode, s.CourierNumber;
@@ -189,7 +189,7 @@ BEGIN
     -- -----------------------------------------------------------------------
     -- Final load: aggregate Staging into CF_Productivity_NZ
     -- -----------------------------------------------------------------------
-    INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_CF_Productivity_NZ`
+    INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_CF_Productivity_NZ`
     (
       WorkDate, CountryCode, RF, CF, DeliveriesForDay, PickupsForDday, ActiveCustomers, FirstScanTime,
       ArrivalTime_AM, ArrivalTime_PM, ArrivalTime_TW, DepartureTime_AM, DepartureTime_PM, DepartureTime_TW,
@@ -206,12 +206,12 @@ BEGIN
       MAX(InDepotScan_StartTime), MAX(InDepotScan_FinishTime), MAX(AvergeTimeBetweenStopsMinutes), MAX(BreakStops),
       MAX(FirstDelivery_Latitude), MAX(FirstDelivery_Longitude), MAX(LastDelivery_Latitude), MAX(LastDelivery_Longitude),
       MAX(FirstPickup_Latitude), MAX(FirstPickup_Longitude), MAX(LastPickup_Latitude), MAX(LastPickup_Longitude)
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_CF_Productivity_Stg_NZ`
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CF_Productivity_Stg_NZ`
     GROUP BY WorkDate, CountryCode, RF, CF;
 
     SET v_TotalInserted = @@row_count;
 
-    UPDATE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_LoadControl`
+    UPDATE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_LoadControl`
     SET LastValue = CAST(v_EndDate AS STRING)
     WHERE UPPER(RecordSource) = UPPER('CF_Productivity_NZ');
 
@@ -223,7 +223,7 @@ BEGIN
   END;
 
   SET v_Ended = CURRENT_DATETIME();
-  CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+  CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
     v_Component, p_ProcessId, v_Started, v_Ended, v_Result, v_ErrorMessage, v_TotalInserted, -1, -1
   );
 

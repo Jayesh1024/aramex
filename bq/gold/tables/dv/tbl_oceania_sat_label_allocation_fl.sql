@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_FL`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_FL`
 (
   LabelNo_HSK BYTES OPTIONS(description="Cryptographic hash key (e.g., SHA256) generated from the primary label barcode for fast indexing/lookup."),
   LabelNo STRING OPTIONS(description="Natural physical tracking barcode number printed on or assigned to the parcel/satchel."),

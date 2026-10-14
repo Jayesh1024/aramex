@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LSAT_Label_Product_ServiceItem`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_Label_Product_ServiceItem`
 (
   Label_Product_ServiceItem_HSK BYTES OPTIONS(description="Cryptographic hash key generated for unique line-item record identification."),
   LabelNo STRING OPTIONS(description="Tracking barcode string for the specific physical parcel or satchel item."),

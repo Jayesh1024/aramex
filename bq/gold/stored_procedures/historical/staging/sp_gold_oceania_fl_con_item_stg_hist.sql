@@ -1,7 +1,7 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.sp_load_Staging_fl_ConItem_Stg_Hist`()
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.sp_load_Staging_fl_ConItem_Stg_Hist`()
 BEGIN
 
-  INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_fl_ConItem_Stg`
+  INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_fl_ConItem_Stg`
   SELECT
   ci.Label,
   con.ConId,
@@ -90,9 +90,9 @@ BEGIN
   CAST(NULL AS STRING) AS ItemSumHSCodeExternal,
   CAST(NULL AS STRING) AS ItemSumDescriptionOfGoods,
   ci.LabelExternal
-  FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.FWFastlabel_dbo_fl_Con` con  
-  JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.FWFastlabel_dbo_fl_ConItemSum` cis  on cis.ConId = con.ConId
-  JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.FWFastlabel_dbo_fl_ConItem` ci  on ci.ConId = cis.ConId and ci.LineNo = cis.LineNo
+  FROM `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.FWFastlabel_dbo_fl_Con` con  
+  JOIN `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.FWFastlabel_dbo_fl_ConItemSum` cis  on cis.ConId = con.ConId
+  JOIN `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.FWFastlabel_dbo_fl_ConItem` ci  on ci.ConId = cis.ConId and ci.LineNo = cis.LineNo
   ;
 
 END;

@@ -1,4 +1,4 @@
-INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIScanGroups`
+INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIScanGroups`
     (CountryCode, KPIGroup, ScanStatus)
 VALUES
     (1, 'Arrival', 'CKN'),

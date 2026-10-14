@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_FWFastlabel_ClickAndCollect`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_FWFastlabel_ClickAndCollect`
 (
   Id INT64 OPTIONS(description="Primary surrogate key uniquely identifying the Click & Collect order record."),
   LabelNo STRING OPTIONS(description="Unique physical barcode tracking label number printed on the parcel."),

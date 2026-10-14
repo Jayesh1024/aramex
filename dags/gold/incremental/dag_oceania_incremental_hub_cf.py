@@ -19,6 +19,7 @@ from airflow.utils.task_group import TaskGroup
 GCP_PROJECT_ID = Variable.get("PROJECT_ID")
 SP_DATASET_ID = Variable.get("SP_DATASET_ID")
 TARGET_DATASET_ID = Variable.get("TARGET_DATASET_ID")
+GCP_CONN_ID = Variable.get("GCP_CONN_ID")
 
 
 default_args = {
@@ -50,7 +51,7 @@ with DAG(
         # ref_id: Package\Staging\Truncate Courier_Stg — metadata: TRUNCATE TABLE [Staging].[Courier_Stg]
         op_4 = BigQueryInsertJobOperator(
             task_id="package_staging_truncate_courier_stg",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -64,7 +65,7 @@ with DAG(
         # ref_id: Package\Staging\Load Courier_Stg — destination Staging.Courier_Stg (BQ: SP replaces SSIS pipeline)
         op_3 = BigQueryInsertJobOperator(
             task_id="package_staging_load_courier_stg",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -84,7 +85,7 @@ with DAG(
         # ref_id: Package\Final\Load CF_HUB — Exec [dv].[Load_HUB_CF] ?,?
         op_1 = BigQueryInsertJobOperator(
             task_id="package_final_load_cf_hub",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {
@@ -99,7 +100,7 @@ with DAG(
         # ref_id: Package\Final\Load CF_SAT — Exec [dv].[Load_SAT_CF] ?,?
         op_2 = BigQueryInsertJobOperator(
             task_id="package_final_load_cf_sat",
-            gcp_conn_id="oceania_target_sa_connection",
+            gcp_conn_id=GCP_CONN_ID,
             location="europe-west2",
             configuration={
                 "query": {

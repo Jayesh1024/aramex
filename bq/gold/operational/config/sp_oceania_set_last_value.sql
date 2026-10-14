@@ -10,7 +10,7 @@
 --	23/11/2018  P. Waldron		Routine Written
 --	02/07/2019  P. Waldron		Refactor to use RecordSource instead of DatasetName
 -- ==========================================================================================
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_Set_LastValue`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.Staging_Set_LastValue`(
   IN  p_RecordSource  STRING,
   IN  p_ColumnName    STRING,
   IN  p_LastValue     STRING,
@@ -35,19 +35,19 @@ BEGIN
   -- -----------------------------------------------------------------------
   SET v_RowCount = (
     SELECT COUNT(*)
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_LoadControl`
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_LoadControl`
     WHERE RecordSource = p_RecordSource
   );
 
   SET v_Stg_ColumnName = (
     SELECT MAX(ColumnName)
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_LoadControl`
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_LoadControl`
     WHERE RecordSource = p_RecordSource
   );
 
   SET v_Stg_LastValue = (
     SELECT MAX(LastValue)
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_LoadControl`
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_LoadControl`
     WHERE RecordSource = p_RecordSource
   );
 
@@ -75,16 +75,16 @@ BEGIN
           CONCAT('Staging_', ARRAY_REVERSE(SPLIT(DatasetName, '.'))[OFFSET(0)],'_Stg')
       END
 
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_LoadControl`
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_LoadControl`
     WHERE RecordSource = p_RecordSource
   );
 
-  SET v_StagingTableFQN = FORMAT('prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.%s', v_StagingTable);
+  SET v_StagingTableFQN = FORMAT('${PROJECT_ID}.${TARGET_DATASET_ID}.%s', v_StagingTable);
 
   -- Verify Staging table exists via INFORMATION_SCHEMA
   SET v_TableExists = (
     SELECT COUNT(*)
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.`.INFORMATION_SCHEMA.TABLES
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.`.INFORMATION_SCHEMA.TABLES
     WHERE table_name = ARRAY_REVERSE(SPLIT(v_StagingTable, '.'))[OFFSET(0)]
   );
 
@@ -110,7 +110,7 @@ BEGIN
   -- Update LoadControl if a value was found or force flag is set
   -- -----------------------------------------------------------------------
   IF v_LastValue IS NOT NULL OR p_Force = TRUE THEN
-    UPDATE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_LoadControl`
+    UPDATE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_LoadControl`
     SET LastValue = v_LastValue
     WHERE RecordSource = p_RecordSource;
   END IF;

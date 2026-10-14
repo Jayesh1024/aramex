@@ -1,4 +1,4 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_Load_Fact_KPI_Daily`(p_ProcessID INT64)
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dbo_Load_Fact_KPI_Daily`(p_ProcessID INT64)
 BEGIN
 
     DECLARE v_Loaded         DATETIME DEFAULT CURRENT_DATETIME();
@@ -30,8 +30,8 @@ BEGIN
         IF(tgt.LabelNo IS NULL,
            ROW_NUMBER() OVER (PARTITION BY IF(tgt.LabelNo IS NULL, 1, NULL) ORDER BY stg.LabelNo),
            NULL) AS InsertId
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Fact_KPI_Stg` AS stg
-    LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_KPI_Daily` AS tgt
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_KPI_Stg` AS stg
+    LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI_Daily` AS tgt
         ON tgt.LabelNo = stg.LabelNo;
 
     SET (v_MaxInsertId, v_MaxUpdateId) = (
@@ -41,7 +41,7 @@ BEGIN
 
     IF v_MaxInsertId = 0 AND v_MaxUpdateId = 0 THEN
         SET v_Ended = CURRENT_DATETIME();
-        CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+        CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
             CONCAT(v_Component, ' (', v_Step, ')'),
             p_ProcessID, v_Started, v_Ended, v_Result, v_ErrorMessage,
             v_MaxInsertId, v_MaxUpdateId, -1
@@ -50,7 +50,7 @@ BEGIN
     END IF;
 
     SET v_Ended = CURRENT_DATETIME();
-    CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+    CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
         CONCAT(v_Component, ' (', v_Step, ')'),
         p_ProcessID, v_Started, v_Ended, v_Result, v_ErrorMessage,
         v_MaxInsertId, v_MaxUpdateId, -1
@@ -72,17 +72,17 @@ BEGIN
             PARTITION BY e.RefDate, e.Franchise, e.RefType
             ORDER BY t.Calendar_Date
         ) - 1 AS OffsetIndex
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Time` AS t
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Time` AS t
     CROSS JOIN (
         SELECT ToRf AS Franchise, DATE(ActualDepartureDate) AS RefDate, 'DEP' AS RefType
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Fact_KPI_Stg`
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_KPI_Stg`
         WHERE ActualDepartureDate IS NOT NULL
         UNION DISTINCT
         SELECT ToRf, DATE(ActualArrivalDate), 'ARR'
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Fact_KPI_Stg`
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_KPI_Stg`
         WHERE ActualArrivalDate IS NOT NULL
     ) AS e
-    LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIExcludedDates` AS ex
+    LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIExcludedDates` AS ex
         ON t.Calendar_Date = ex.Date
        AND ex.Franchise = e.Franchise
     WHERE t.Calendar_Date >= e.RefDate
@@ -90,7 +90,7 @@ BEGIN
       AND ex.Comment IS NULL;
 
     SET v_Ended = CURRENT_DATETIME();
-    CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+    CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
         CONCAT(v_Component, ' (', v_Step, ')'),
         p_ProcessID, v_Started, v_Ended, v_Result, v_ErrorMessage,
         v_MaxInsertId, v_MaxUpdateId, -1
@@ -104,7 +104,7 @@ BEGIN
     SET v_Loaded = CURRENT_DATETIME();
 
     BEGIN
-        MERGE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_KPI_Daily` AS Tgt
+        MERGE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI_Daily` AS Tgt
         USING (
             SELECT
                 m.*,
@@ -279,8 +279,8 @@ BEGIN
                     Src.LastScanStatus          AS StgLastScanStatus,
                     Src.MISScanDate             AS StgMISScanDate,
                     Src.MISRF                   AS StgMISRF
-                FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_KPI_Daily` AS Tgt
-                JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Fact_KPI_Stg` AS Src
+                FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI_Daily` AS Tgt
+                JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_KPI_Stg` AS Src
                     ON Src.LabelNo = Tgt.LabelNo
                 JOIN LabelsToProcess AS sel
                     ON sel.LabelNo = Src.LabelNo
@@ -410,7 +410,7 @@ BEGIN
         SET v_Updated = @@row_count;
 
         SET v_Ended = CURRENT_DATETIME();
-        CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+        CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
             CONCAT(v_Component, ' (', v_Step, ')'),
             p_ProcessID, v_Started, v_Ended, v_Result, v_ErrorMessage,
             v_Inserted, v_Updated, -1
@@ -420,7 +420,7 @@ BEGIN
         SET v_Result = CONCAT('Failed (', v_Step, ')');
         SET v_ErrorMessage = @@error.message;
         SET v_Ended = CURRENT_DATETIME();
-        CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+        CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
             CONCAT(v_Component, ' (', v_Step, ')'),
             p_ProcessID, v_Started, v_Ended, v_Result, v_ErrorMessage,
             v_Inserted, v_Updated, -1
@@ -440,7 +440,7 @@ BEGIN
     SET v_Loaded = CURRENT_DATETIME();
 
     BEGIN
-        INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_KPI_Daily`
+        INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI_Daily`
         (
             LabelNo, CountryCode, Category, CreatedOn, ServiceType, RealisedDate,
             SLA, KPIPickup, KPILEA, KPIDelivery, KPIPickupImpact, KPILEAImpact, KPIDeliveryImpact,
@@ -506,7 +506,7 @@ BEGIN
             Src.MISRF,
             v_Loaded,
             p_ProcessID
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Fact_KPI_Stg` AS Src
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_KPI_Stg` AS Src
         JOIN LabelsToProcess AS Sel
             ON Sel.LabelNo = Src.LabelNo
         LEFT JOIN WorkingDays AS wd_arr
@@ -529,7 +529,7 @@ BEGIN
         SET v_Inserted = @@row_count;
 
         SET v_Ended = CURRENT_DATETIME();
-        CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+        CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
             CONCAT(v_Component, ' (', v_Step, ')'),
             p_ProcessID, v_Started, v_Ended, v_Result, v_ErrorMessage,
             v_Inserted, v_Updated, -1
@@ -539,7 +539,7 @@ BEGIN
         SET v_Result = CONCAT('Failed (', v_Step, ')');
         SET v_ErrorMessage = @@error.message;
         SET v_Ended = CURRENT_DATETIME();
-        CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+        CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
             CONCAT(v_Component, ' (', v_Step, ')'),
             p_ProcessID, v_Started, v_Ended, v_Result, v_ErrorMessage,
             v_Inserted, v_Updated, -1

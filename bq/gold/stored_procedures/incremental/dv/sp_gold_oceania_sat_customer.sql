@@ -1,6 +1,6 @@
 CREATE OR REPLACE
   PROCEDURE
-    `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_SAT_Customer`(
+    `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_SAT_Customer`(
       IN p_ProcessID INT64,
       IN p_RecordSource STRING)
       BEGIN
@@ -26,7 +26,7 @@ BEGIN
   -- STEP 1: Expire changed current rows (IsCurrent=0, ValidTo=v_Loaded)
   -- -----------------------------------------------------------------------
   MERGE
-    `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Customer`
+    `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Customer`
     AS Tgt
 USING (
   SELECT
@@ -72,10 +72,10 @@ USING (
           OVER (PARTITION BY CustomerKey ORDER BY Active DESC, StartDate DESC)
           AS CustRow
       FROM
-        `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_FMS_Customer_Stg`
+        `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_FMS_Customer_Stg`
     ) Stg
   LEFT JOIN
-    `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Customer`
+    `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Customer`
       Sat
     ON Sat.CustomerKey = Stg.CustomerKey AND Sat.isCurrent = 1
   WHERE Stg.CustRow = 1
@@ -154,7 +154,7 @@ SET
 -- -----------------------------------------------------------------------
 -- STEP 2: Insert new rows for unmatched source records (IsCurrent=1)
 -- -----------------------------------------------------------------------
-INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Customer`
+INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Customer`
   (
     Customer_HSK,
     CustomerKey,
@@ -238,14 +238,14 @@ FROM
       ROW_NUMBER()
         OVER (PARTITION BY CustomerKey ORDER BY Active DESC, StartDate DESC)
         AS CustRow,
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(
+      `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(
         TRIM(CAST(cust_stg.CustomerKey AS STRING)), '^') AS Customer_HSK
     FROM
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_FMS_Customer_Stg`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_FMS_Customer_Stg`
         cust_stg
   ) Stg
 LEFT JOIN
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Customer`
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Customer`
     Sat
   ON Sat.CustomerKey = Stg.CustomerKey AND Sat.isCurrent = 1
 WHERE
@@ -253,7 +253,7 @@ WHERE
   AND NOT EXISTS(
     SELECT 1
     FROM
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Customer`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Customer`
         Tgt
     WHERE
       Tgt.Customer_HSK = Stg.Customer_HSK
@@ -272,19 +272,19 @@ END;
 SET v_Updated = (
   SELECT IFNULL(COUNTIF(IsCurrent = 0 AND ProcessId = p_ProcessID), 0)
   FROM
-    `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Customer`
+    `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Customer`
 );
 
 SET v_Inserted = (
   SELECT IFNULL(COUNTIF(IsCurrent = 1 AND ProcessId = p_ProcessID), 0)
   FROM
-    `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Customer`
+    `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Customer`
 );
 
 SET v_Ended = CURRENT_DATETIME();
 
 CALL
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+  `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
     v_Component,
     p_ProcessID,
     v_Started,

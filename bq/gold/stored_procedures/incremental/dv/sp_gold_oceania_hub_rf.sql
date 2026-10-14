@@ -5,7 +5,7 @@
 -- History:
 --  09/11/2018  P. Waldron    Routine Written
 -- ==========================================================================================
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_HUB_RF`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_HUB_RF`(
   p_ProcessID INT64,
   p_RecordSource STRING
 )
@@ -18,16 +18,16 @@ BEGIN
 
   BEGIN
     -- BigQuery MERGE handles the deduplication and 'Not Exists' logic efficiently
-    MERGE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_HUB_RF` AS Target
+    MERGE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_RF` AS Target
     USING (
       SELECT DISTINCT
         -- Hashing: FranchiseeCode via dbo_GetHashKey (BYTES)
-        `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(TRIM(FranchiseeCode), '^') AS FranchiseeCode_HSK,
+        `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(TRIM(FranchiseeCode), '^') AS FranchiseeCode_HSK,
         TRIM(FranchiseeCode) AS FranchiseeCode,
         v_Loaded AS Loaded,
         p_ProcessID AS ProcessID,
         p_RecordSource AS RecordSource
-      FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Franchisee_Stg`
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Franchisee_Stg`
       WHERE FranchiseeCode IS NOT NULL AND TRIM(FranchiseeCode) != ''
     ) AS Source
     ON Target.FranchiseeCode_HSK = Source.FranchiseeCode_HSK
@@ -43,7 +43,7 @@ BEGIN
   END;
 
   -- Metadata Logging
-  CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+  CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
     'dv_Load_HUB_RF',
     p_ProcessID,
     v_Started,

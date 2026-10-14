@@ -1,6 +1,6 @@
 -- This updates the NULL FMSInvoiceID and FMSRfID in dbo_Dim_Label with the InvoiceNumber and FranchiseeCode from the Staging_FastwayLabels_Stg table.
 -- which comes from the dv_LNK_Invoice_Label table.
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_Label_Invoices_Hist`(IN p_ProcessID INT64)
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_Label_Invoices_Hist`(IN p_ProcessID INT64)
 BEGIN
   /*
   ** Routine: Load_Label_Invoices
@@ -17,15 +17,15 @@ BEGIN
   DECLARE v_TotalUpdated INT64 DEFAULT 0;
 
   BEGIN
-      TRUNCATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_FastwayLabels_Stg`;
+      TRUNCATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_FastwayLabels_Stg`;
 
       -- Identify labels with missing invoice info and find the "BookInvoiceNumber" using window functions
-      INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_FastwayLabels_Stg` (LabelNo, FranchiseeCode, InvoiceNumber, CountryCode)
+      INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_FastwayLabels_Stg` (LabelNo, FranchiseeCode, InvoiceNumber, CountryCode)
       WITH TargetLabels AS (
         SELECT 
           LabelNo, 
           CountryCode
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label`
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label`
         WHERE (FMSInvoiceID IS NULL OR FMSInvoiceID = 0 OR FMSRfID IS NULL)
           AND CountryCode IN (1, 6, 24)
           AND LENGTH(LabelNo) = 12
@@ -35,7 +35,7 @@ BEGIN
           LabelNo, 
           InvoiceNumber, 
           FranchiseeCode
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LNK_Invoice_Label`
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Invoice_Label`
       ),
       Combined AS (
         -- Combine target labels with potential source invoices to use positional window functions
@@ -63,11 +63,11 @@ BEGIN
       WHERE Typ = 'TGT';
 
       -- Update the Dimension table based on discovered mappings for the current date iteration
-      UPDATE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label` AS dim
+      UPDATE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label` AS dim
       SET 
         FMSInvoiceID = src.InvoiceNumber, 
         FMSRfID = src.FranchiseeCode
-      FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_FastwayLabels_Stg` AS src
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_FastwayLabels_Stg` AS src
       WHERE src.LabelNo = dim.LabelNo
         AND (
           dim.FMSInvoiceID IS NULL 
@@ -89,7 +89,7 @@ BEGIN
 
   -- Record load metrics in log
   SET v_Ended = CURRENT_DATETIME();
-  CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+  CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
     v_Component, 
     p_ProcessID, 
     v_Started, 

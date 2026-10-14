@@ -6,7 +6,7 @@
 --  02/02/2023  B. Woods      Routine Written
 --
 -- ==========================================================================================
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_Load_FMS_RFBatchingPerformanceBonus`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dbo_Load_FMS_RFBatchingPerformanceBonus`(
   IN p_ProcessId INT64
 )
 BEGIN
@@ -32,7 +32,7 @@ DECLARE v_Component     STRING DEFAULT 'dbo_Load_FMS_RFBatchingPerformanceBonus'
   -- -----------------------------------------------------------------------
   SET v_DateBOM = (
     SELECT DATE(SAFE_CAST(LastValue AS DATETIME))
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_LoadControl`
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_LoadControl`
     WHERE RecordSource = 'Fact_KPI_DPFM_Export'
     LIMIT 1
   );
@@ -77,12 +77,12 @@ DECLARE v_Component     STRING DEFAULT 'dbo_Load_FMS_RFBatchingPerformanceBonus'
         Category,
         v_DateBOM                                                         AS DateBOM,
         CAST(ROUND(SUM(OnTimeDelivery) * 100.0 / SUM(NumofLabels), 0) AS INT64) AS PerformancePercentage
-      FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_KPI_Delivery_Performance`
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI_Delivery_Performance`
       WHERE (UPPER(Category)    = 'INTERBRANCH')
         AND (DeliveryDate BETWEEN v_StartDate AND v_EndDate)
       GROUP BY CountryCode, PickupRF, DeliveryRF, Category
     ) t
-    LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIRate` r ON t.DateBOM = r.DateBOM
+    LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIRate` r ON t.DateBOM = r.DateBOM
     WHERE (t.PerformancePercentage >= COALESCE(r.Rate, 95));
 
     -- Capture the number of rows calculated
@@ -93,7 +93,7 @@ DECLARE v_Component     STRING DEFAULT 'dbo_Load_FMS_RFBatchingPerformanceBonus'
     -- -----------------------------------------------------------------------
     -- Advance LoadControl to next month on success
     -- -----------------------------------------------------------------------
-    UPDATE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_LoadControl`
+    UPDATE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_LoadControl`
     SET LastValue = CAST(DATE_ADD(v_DateBOM, INTERVAL 1 MONTH) AS STRING)
     WHERE (RecordSource = 'Fact_KPI_DPFM_Export');
 
@@ -107,7 +107,7 @@ DECLARE v_Component     STRING DEFAULT 'dbo_Load_FMS_RFBatchingPerformanceBonus'
   -- -----------------------------------------------------------------------
   SET v_Ended = CURRENT_DATETIME();
 
-  CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+  CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
     v_Component,
     p_ProcessId,
     v_Started,

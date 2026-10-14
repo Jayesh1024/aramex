@@ -34,10 +34,10 @@ DAG_SCHEDULE    = "30 * * * *"
 # ----- Airflow Vars ------
 PROJECT_ID  = Variable.get("PROJECT_ID")
 REGION      = Variable.get("REGION")
-CONN_ID     = "oceania_target_sa_connection"
+CONN_ID     = Variable.get("GCP_CONN_ID")
 
-BUCKET      = f"drgfly-prod-euw2-{SOURCE}-std-01"
-EXT_DATASET = f"bq_ds_prod_euw2_oceania_{SOURCE}_bronze"
+BUCKET      = Variable.get(f"{SOURCE.upper()}_SOURCE_BUCKET")
+EXT_DATASET = Variable.get(f"{SOURCE.upper()}_BRONZE_DATASET_ID")
 
 METADATA_TABLE = Variable.get("Oceania_Incremental_Config", deserialize_json=True)['METADATA_TABLE'] # "prj-drgfly-prod-sp-01.bq_ds_prod_euw2_config_tables.bq_tb_oceania_incremental_table_metadata"
 DATASET_NAME      = Variable.get("Oceania_Incremental_Config", deserialize_json=True)['CONFIG_DATASET']

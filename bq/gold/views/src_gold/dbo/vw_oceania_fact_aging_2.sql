@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Aging2`
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Aging2`
 AS
 SELECT
   a_1.LabelNo,
@@ -74,7 +74,7 @@ FROM
       (
         SELECT COUNT(1) AS Expr1
         FROM
-          `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Scan`
+          `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Scan`
         WHERE
           (LabelNo = s.LabelNo)
           AND (UPPER(ScanStatus) IN ('BBD', 'BB1', 'BB2', 'BB3'))
@@ -104,10 +104,10 @@ FROM
           k.FirstOutRF,
           r.CountryCode
         FROM
-          `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Scan_KPI`
+          `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Scan_KPI`
             AS k
         INNER JOIN
-          `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_RF`
+          `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_RF`
             AS r
           ON k.FirstReceivedRF = r.FranchiseeCode
         WHERE
@@ -127,21 +127,21 @@ FROM
             = 1)
       ) AS s
     LEFT OUTER JOIN
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label`
         AS l
       ON (s.LabelNo = l.LabelNo) AND (s.CountryCode = l.CountryCode)
     LEFT OUTER JOIN
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_TSS_PostCodeMaster`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_TSS_PostCodeMaster`
         AS p
       ON (
         l.DeliveryPostcode = TRIM(p.PostCode))
         AND (UPPER(TRIM(l.DeliveryTown)) = TRIM(p.Suburb))
         AND (p.CountryCode IN (1, 6, 24))
     LEFT OUTER JOIN
-      `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label_Address`
+      `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label_Address`
         AS a
       ON s.LabelNo = a.LabelNo
   ) AS a_1
 LEFT OUTER JOIN
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIMatrix` AS m
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIMatrix` AS m
   ON (a_1.PickupRF = m.PickupFranchise) AND (a_1.DestRF = m.DeliveryFranchise)

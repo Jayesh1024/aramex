@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_STK_RFProducts`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_STK_RFProducts`
 (
   RFCode STRING NOT NULL OPTIONS(description="Unique identifier for the regional route or sorting facility managing this inventory and pricing."),
   ProductId INT64 NOT NULL OPTIONS(description="Identifier for the shipping product, packaging type, or service tier being stocked and priced."),

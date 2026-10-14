@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_DL`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_DL`
 (
   LabelNo_HSK BYTES OPTIONS(description="Surrogate hash of the label barcode for optimized indexing."),
   LabelNo STRING OPTIONS(description="Physical tracking barcode string."),

@@ -5,7 +5,7 @@
 -- History:
 --  13/11/2018  P. Waldron    Routine Written
 -- ==========================================================================================
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_HUB_Container`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_HUB_Container`(
   p_ProcessID INT64,
   p_RecordSource STRING
 )
@@ -19,18 +19,18 @@ BEGIN
 
   BEGIN
     -- Using MERGE for atomic "Insert if not exists" logic
-    -- Path transformed to: prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_HUB_Container
-    MERGE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_HUB_Container` AS Target
+    -- Path transformed to: ${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_Container
+    MERGE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_Container` AS Target
     USING (
       SELECT DISTINCT
         -- Hashing the business key 'Container' via dbo_GetHashKey; TO_HEX for STRING column schema
-        UPPER(TO_HEX(`prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(TRIM(Container), '^'))) AS Container_HSK,
+        UPPER(TO_HEX(`${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(TRIM(Container), '^'))) AS Container_HSK,
         Container,
         v_Loaded AS Loaded,
         p_ProcessID AS ProcessID,
         p_RecordSource AS RecordSource
-      -- Path transformed to: prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_BBA_ContainerMaster_Stg
-      FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_BBA_ContainerMaster_Stg`
+      -- Path transformed to: ${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_BBA_ContainerMaster_Stg
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_BBA_ContainerMaster_Stg`
       WHERE TruckOrContainer = 'C'
         AND Container IS NOT NULL
         AND TRIM(Container) != ''
@@ -48,7 +48,7 @@ BEGIN
   END;
 
   -- Metadata Logging
-  CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+  CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
     'dv_Load_HUB_Container',
     p_ProcessID,
     v_Started,

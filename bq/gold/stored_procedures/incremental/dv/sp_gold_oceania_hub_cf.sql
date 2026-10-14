@@ -5,7 +5,7 @@
 -- History:
 --  25/10/2018  P. Waldron    Routine Written
 -- ==========================================================================================
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_HUB_CF`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_HUB_CF`(
   p_ProcessID INT64,
   p_RecordSource STRING
 )
@@ -18,17 +18,17 @@ BEGIN
 
   BEGIN
     -- BigQuery MERGE replaces the EXCEPT logic by checking the Hash Key
-    MERGE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_HUB_CF` AS Target
+    MERGE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_CF` AS Target
     USING (
       SELECT DISTINCT
         -- Hashing: RFCode + '^' + CourierNumber via dbo_GetHashKey
-        `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(CONCAT(IFNULL(RFCode, ''), '^', IFNULL(CourierNumber, '')), '^') AS Courier_HSK,
+        `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CONCAT(IFNULL(RFCode, ''), '^', IFNULL(CourierNumber, '')), '^') AS Courier_HSK,
         RFCode,
         CourierNumber,
         v_Loaded AS Loaded,
         p_ProcessID AS ProcessID,
         p_RecordSource AS RecordSource
-      FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Courier_Stg`
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Courier_Stg`
       -- Ensure we don't process entirely null business keys
       WHERE RFCode IS NOT NULL OR CourierNumber IS NOT NULL
     ) AS Source
@@ -45,7 +45,7 @@ BEGIN
   END;
 
   -- Metadata Logging
-  CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+  CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
     'dv_Load_HUB_CF',
     p_ProcessID,
     v_Started,

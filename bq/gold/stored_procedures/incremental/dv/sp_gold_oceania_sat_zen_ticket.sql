@@ -1,4 +1,4 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_SAT_ZEN_Ticket`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_SAT_ZEN_Ticket`(
     IN ProcessID    INT64,
     IN RecordSource STRING
 )
@@ -19,9 +19,9 @@ BEGIN
         -- -----------------------------------------------------------------------
         -- STEP 1: Insert new rows (ZenDeskTicketId not yet in target)
         -- -----------------------------------------------------------------------
-        INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_ZEN_Ticket`
+        INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_ZEN_Ticket`
         SELECT
-            `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(CAST(ZenDeskTicketId AS STRING),'^') AS ZenTicket_HSK,
+            `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CAST(ZenDeskTicketId AS STRING),'^') AS ZenTicket_HSK,
             ZenDeskTicketId,
             TRIM(LabelNo)   AS LabelNo,
             Subject,
@@ -45,10 +45,10 @@ BEGIN
                 Src.Issue,
                 Src.Solved,
                 Src.SysLastUpdatedUtc
-            FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_ZEN_Ticket_Stg` AS Src
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_ZEN_Ticket_Stg` AS Src
             WHERE NOT EXISTS (
                 SELECT 1
-                FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_ZEN_Ticket` AS Dest
+                FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_ZEN_Ticket` AS Dest
                 WHERE Dest.ZenDeskTicketId = Src.ZenDeskTicketId
             )
         );
@@ -60,7 +60,7 @@ BEGIN
         -- STEP 2: Update existing rows (ZenDeskTicketId already in target)
         -- Replaces UPDATE ... FROM using MERGE
         -- -----------------------------------------------------------------------
-        MERGE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_ZEN_Ticket` AS Tgt
+        MERGE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_ZEN_Ticket` AS Tgt
         USING (
             SELECT DISTINCT
                 Src.ZenDeskTicketId,
@@ -72,10 +72,10 @@ BEGIN
                 Src.Issue,
                 Src.Solved,
                 Src.SysLastUpdatedUtc
-            FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_ZEN_Ticket_Stg` AS Src
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_ZEN_Ticket_Stg` AS Src
             WHERE EXISTS (
                 SELECT 1
-                FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_ZEN_Ticket` AS Dest
+                FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_ZEN_Ticket` AS Dest
                 WHERE Dest.ZenDeskTicketId = Src.ZenDeskTicketId
             )
         ) AS Src
@@ -105,7 +105,7 @@ BEGIN
     -- Record load metrics in log
     SET Result = 'Success';
     SET Ended  = CURRENT_DATETIME();
-    CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+    CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
         Component,
         ProcessID,
         Started,

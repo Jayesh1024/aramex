@@ -6,7 +6,7 @@
 --	13/11/2018  P. Waldron		Routine Written
 -- ==========================================================================================
 
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_HUB_ScanStatus`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_HUB_ScanStatus`(
     IN p_ProcessID INT64,
     IN p_RecordSource STRING
 )
@@ -22,13 +22,13 @@ BEGIN
 
     BEGIN
         -- A MERGE statement handles the "Insert if Not Exists" logic using Jinja2 templates for paths.
-        MERGE INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_HUB_ScanStatus` AS Dest
+        MERGE INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_ScanStatus` AS Dest
         USING (
             SELECT DISTINCT 
-                `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(CONCAT(IFNULL(RTRIM(CountryName), 'Unknown'), '^', StatusCode), '^') as ScanStatus_HSK,
+                `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CONCAT(IFNULL(RTRIM(CountryName), 'Unknown'), '^', StatusCode), '^') as ScanStatus_HSK,
                 IFNULL(RTRIM(CountryName), 'Unknown') AS CountryName, 
                 StatusCode AS ScanStatus 
-            FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_ScanStatus_Stg`
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_ScanStatus_Stg`
         ) AS Src
         ON Dest.CountryName = Src.CountryName 
            AND Dest.ScanStatus = Src.ScanStatus
@@ -60,7 +60,7 @@ BEGIN
     END;
 
     -- Final Log Call (Handles both Success and Failure metrics)
-    CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+    CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
         v_Component,
         p_ProcessID,
         v_Started,

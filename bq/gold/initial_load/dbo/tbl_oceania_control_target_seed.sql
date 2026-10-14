@@ -1,4 +1,4 @@
-INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_ControlTarget`
+INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_ControlTarget`
     (Depot, CF_Run_Number, CF_or_COT, Bay, Number_of_cycles_per_day, CF_Scanner_Run, Target)
 VALUES
     ('BRI', '001', 'F', 'Dragons', '2', NULL, NULL),

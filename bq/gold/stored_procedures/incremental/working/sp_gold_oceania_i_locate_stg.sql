@@ -1,4 +1,4 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.sp_load_working_Load_iLocate_Stg`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.sp_load_working_Load_iLocate_Stg`(
   NextID INT64
 )
 BEGIN
@@ -6,10 +6,10 @@ BEGIN
 
   SET EndID = NextID  + 4000000;
 
-  INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.working_Load_iLocate_Stg`
+  INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.working_Load_iLocate_Stg`
   SELECT
   ID, iLocate 
-  FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_vegeta_silver.FastwayReports_dbo_TrackAndTraceData`
+  FROM `${PROJECT_ID}.${VEGETA_SILVER_DATASET_ID}.FastwayReports_dbo_TrackAndTraceData`
   WHERE ID > NextID AND ID  <= EndID
   AND IFNULL(iLocate,'') != ''
   ;

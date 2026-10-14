@@ -1,4 +1,4 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_SAT_Label_Allocation`(IN p_ProcessID INT64)
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_SAT_Label_Allocation`(IN p_ProcessID INT64)
 BEGIN
   /*
   ** Routine: Load_SAT_Label_Allocation
@@ -22,7 +22,7 @@ BEGIN
     -- v_Updated will contain the total count of rows affected (both expired and inserted).
     -- v_Inserted remains 0 as per CORE RULES for MERGE operations.
     
-    MERGE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation` AS Tgt
+    MERGE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation` AS Tgt
     USING (
       WITH DeduplicatedStg AS (
         -- Deduplicate staging data as per original Row_Number logic
@@ -56,10 +56,10 @@ BEGIN
           Stg.RecordSource,
           Stg.RecordSourceId,
           Stg.Action,
-          `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(CAST(Stg.LabelNo AS STRING), '^') AS LabelNo_HSK,
+          `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CAST(Stg.LabelNo AS STRING), '^') AS LabelNo_HSK,
           ROW_NUMBER() OVER (PARTITION BY Stg.LabelNo ORDER BY Stg.CountryCode ASC NULLS FIRST) AS RowNum
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_SAT_Label_Allocation_Stg` AS Stg
-        LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Country` AS cty ON cty.CountryCode = Stg.CountryCode
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_SAT_Label_Allocation_Stg` AS Stg
+        LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` AS cty ON cty.CountryCode = Stg.CountryCode
       )
       -- Combine 'EXPIRE' actions and 'INSERT' actions into a single source stream
       SELECT *, 'INSERT' AS MergeAction FROM DeduplicatedStg WHERE RowNum = 1
@@ -157,7 +157,7 @@ BEGIN
 
   -- Log the procedure execution result
   SET v_Ended = CURRENT_DATETIME();
-  CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+  CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
     v_Component,
     p_ProcessId,
     v_Started,

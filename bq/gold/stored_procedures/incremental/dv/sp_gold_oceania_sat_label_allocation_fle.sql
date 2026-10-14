@@ -1,4 +1,4 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_SAT_Label_Allocation_FLE`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_SAT_Label_Allocation_FLE`(
     IN ProcessID    INT64,
     IN RecordSource STRING
 )
@@ -20,10 +20,10 @@ BEGIN
         -- -----------------------------------------------------------------------
         -- STEP 1: Expire changed current rows (IsCurrent=0, ValidTo=Loaded)
         -- -----------------------------------------------------------------------
-        MERGE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_FLE` AS Tgt
+        MERGE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_FLE` AS Tgt
         USING (
             SELECT DISTINCT
-                `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(CAST(Stg.LabelNumber AS STRING),'^') AS LabelNo_HSK,
+                `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CAST(Stg.LabelNumber AS STRING),'^') AS LabelNo_HSK,
                 Stg.LabelNumber,
                 Stg.CountryId,
                 IFNULL(CAST(cty.CountryName AS STRING), 'Unknown') AS Country,
@@ -52,8 +52,8 @@ BEGIN
                 Stg.Height,
                 Stg.Colour,
                 Stg.ConsignmentItemId
-            FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_ConsignmentItem_Stg` Stg
-            LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Country` cty 
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_ConsignmentItem_Stg` Stg
+            LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` cty 
                 ON CAST(cty.CountryCode AS STRING) = CAST(Stg.CountryId AS STRING)
         ) AS Src
         ON  Tgt.LabelNo_HSK = Src.LabelNo_HSK
@@ -98,7 +98,7 @@ BEGIN
         -- -----------------------------------------------------------------------
         -- STEP 2: Insert new rows (IsCurrent=1)
         -- -----------------------------------------------------------------------
-        INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_FLE`
+        INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_FLE`
         (
             LabelNo_HSK, LabelNo, CountryCode, Country, OESCustomerId, FMSCustomerID,
             ToContactName, ToAddress1, ToAddress2, ToSuburb, ToPostcode, ToPhone, ToEmail,
@@ -108,7 +108,7 @@ BEGIN
             RecordSource, RecordSourceId, ValidFrom, ValidTo, IsCurrent
         )
         SELECT DISTINCT
-            `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(CAST(Stg.LabelNumber AS STRING),'^') AS LabelNo_HSK,
+            `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CAST(Stg.LabelNumber AS STRING),'^') AS LabelNo_HSK,
             CAST(Stg.LabelNumber AS STRING)      AS LabelNo,
             Stg.CountryId, 
             IFNULL(CAST(cty.CountryName AS STRING), 'Unknown'),
@@ -147,14 +147,14 @@ BEGIN
         FROM (
             SELECT 
                 *,
-                `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(CAST(LabelNumber AS STRING),'^') AS LabelNo_HSK_Calculated
-            FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_ConsignmentItem_Stg`
+                `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CAST(LabelNumber AS STRING),'^') AS LabelNo_HSK_Calculated
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_ConsignmentItem_Stg`
         ) Stg
-        LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Country` cty 
+        LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` cty 
             ON CAST(cty.CountryCode AS STRING) = CAST(Stg.CountryId AS STRING)
         WHERE NOT EXISTS (
             SELECT 1
-            FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_FLE` AS Tgt
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_FLE` AS Tgt
             WHERE Tgt.LabelNo_HSK = Stg.LabelNo_HSK_Calculated
               AND Tgt.IsCurrent   = 1
         );
@@ -169,7 +169,7 @@ BEGIN
     END;
 
     SET Ended = CURRENT_DATETIME();
-    CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+    CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
         Component, ProcessID, Started, Ended, Result, ErrorMessage, Inserted, Updated, -1
     );
 

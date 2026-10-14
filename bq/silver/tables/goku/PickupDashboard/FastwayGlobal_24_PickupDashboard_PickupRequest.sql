@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_goku_silver.FastwayGlobal_24_PickupDashboard_PickupRequest`
+CREATE TABLE `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.FastwayGlobal_24_PickupDashboard_PickupRequest`
 (
   Id INT64 NOT NULL,
   CreateDateUtc DATETIME,

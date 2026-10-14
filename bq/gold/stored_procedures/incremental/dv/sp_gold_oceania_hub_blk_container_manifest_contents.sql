@@ -5,7 +5,7 @@
 -- History:
 --  30/05/2024  B. Woods    Routine Written
 -- -- ==========================================================================================
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_HUB_BLKContainerManifestContents`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_HUB_BLKContainerManifestContents`(
   p_ProcessID INT64,
   p_RecordSource STRING
 )
@@ -17,20 +17,20 @@ BEGIN
 
   BEGIN
     -- BigQuery MERGE: Atomic check for existing business keys before insertion
-    MERGE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_HUB_BLKContainerManifestContents` AS Target
+    MERGE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_BLKContainerManifestContents` AS Target
     USING (
       SELECT DISTINCT
         -- Hashing: CONVERT(varchar(10), ContainerManifestId) + RTRIM(LabelNo)
-        `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(CONCAT(CAST(ContainerManifestId AS STRING), TRIM(LabelNo)), '^') AS ContainerManifestContents_HSK,
+        `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CONCAT(CAST(ContainerManifestId AS STRING), TRIM(LabelNo)), '^') AS ContainerManifestContents_HSK,
         ContainerManifestId,
         TRIM(LabelNo) AS LabelNo,
         v_Started AS Loaded,
         p_ProcessID AS ProcessID,
         p_RecordSource AS RecordSource
-      FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_BLK_ContainerManifestContents_Stg` AS Src
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_BLK_ContainerManifestContents_Stg` AS Src
       -- Replicating the 'New Keys' check against the Satellite as per original logic
       WHERE NOT EXISTS (
-        SELECT 1 FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_BLKContainerManifestContents` AS Dest
+        SELECT 1 FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_BLKContainerManifestContents` AS Dest
         WHERE CAST(Dest.ContainerManifestId AS STRING) = CAST(Src.ContainerManifestId AS STRING)
           AND TRIM(Dest.LabelNo) = TRIM(Src.LabelNo)
       )
@@ -48,7 +48,7 @@ BEGIN
   END;
 
   -- Metadata Logging
-  CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+  CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
     'dv_Load_HUB_BLKContainerManifestContents',
     p_ProcessID,
     v_Started,

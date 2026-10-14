@@ -5,7 +5,7 @@
 -- History:
 --  17/09/2020  P. Waldron      Routine Written
 -- ==========================================================================================
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_LSAT_Label_Product_ServiceItem`(IN p_ProcessID INT64, IN p_RecordSource STRING)
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_LSAT_Label_Product_ServiceItem`(IN p_ProcessID INT64, IN p_RecordSource STRING)
 BEGIN
   /*
   ** Routine: Load_LSAT_Label_Product_ServiceItem
@@ -26,14 +26,14 @@ BEGIN
   BEGIN
     -- Using a single MERGE to handle SCD Type 2 logic (Expire + Insert)
     -- As per CORE RULES: v_Updated = Inserted + Updated; v_Inserted = 0.
-    MERGE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LSAT_Label_Product_ServiceItem` AS Tgt
+    MERGE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_Label_Product_ServiceItem` AS Tgt
     USING (
       WITH StagingData AS (
         SELECT 
           *,
           -- Hash key calculation consistent with original logic
-          `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(CONCAT(IFNULL(Country, ''), '^', IFNULL(LabelNo, ''), '^', IFNULL(ProductCode, ''), '^', IFNULL(ServiceItem, '')), '^') AS Calc_HSK
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_Label_Product_ServiceItem_Stg`
+          `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CONCAT(IFNULL(Country, ''), '^', IFNULL(LabelNo, ''), '^', IFNULL(ProductCode, ''), '^', IFNULL(ServiceItem, '')), '^') AS Calc_HSK
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Product_ServiceItem_Stg`
       ),
       -- Identify changes compared to current records
       DetectedChanges AS (
@@ -56,7 +56,7 @@ BEGIN
             T.ServicePriceDiscountPercent != S.ServicePriceDiscountPercent OR T.UpdatedOn != S.UpdatedOn
           )) AS HasChanged
         FROM StagingData S
-        LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LSAT_Label_Product_ServiceItem` T ON S.Calc_HSK = CAST(T.Label_Product_ServiceItem_HSK AS BYTES) AND T.IsCurrent = 1
+        LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_Label_Product_ServiceItem` T ON S.Calc_HSK = CAST(T.Label_Product_ServiceItem_HSK AS BYTES) AND T.IsCurrent = 1
       )
       -- Rows to expire existing current record
       SELECT *, 'EXPIRE' AS MergeAction FROM DetectedChanges WHERE HasChanged = TRUE
@@ -109,7 +109,7 @@ BEGIN
 
   SET v_Ended = CURRENT_DATETIME();
   -- SaveLog signature: component, processId, started, ended, result, errorMessage, inserted, updated, -1
-  CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+  CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
     v_Component, 
     p_ProcessID, 
     v_Started, 

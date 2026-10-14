@@ -1,5 +1,5 @@
 
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_SAT_ScanStatus`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_SAT_ScanStatus`(
     IN ProcessID    INT64,
     IN RecordSource STRING
 )
@@ -24,7 +24,7 @@ BEGIN
         -- ALL columns cast to STRING in USING subquery so every IFNULL(...,'')
         -- comparison in WHEN MATCHED is guaranteed STRING vs STRING.
         -- -----------------------------------------------------------------------
-        MERGE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_ScanStatus` AS Tgt
+        MERGE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_ScanStatus` AS Tgt
         USING (
             SELECT DISTINCT
                 Sat.ScanStatus_HSK,
@@ -58,8 +58,8 @@ BEGIN
                 CAST(Stg.Onforward AS STRING)                                   AS Onforward,
                 CAST(Stg.Delayed AS STRING)                                     AS Delayed,
                 CAST(Stg.ReadyToCollect AS STRING)                              AS ReadyToCollect
-            FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_ScanStatus_Stg` Stg
-            LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_ScanStatus` Sat
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_ScanStatus_Stg` Stg
+            LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_ScanStatus` Sat
                 ON  Sat.CountryName = Stg.CountryName
                 AND Sat.ScanStatus  = CAST(Stg.StatusCode AS STRING)
         ) AS Src
@@ -110,7 +110,7 @@ BEGIN
         -- CURRENT_DATETIME(), CAST(ProcessID), CAST(RecordSource) and inlined
         -- DATETIME literals used to avoid NULL from procedure variable resolution.
         -- -----------------------------------------------------------------------
-        INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_ScanStatus`
+        INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_ScanStatus`
         (
             ScanStatus_HSK,
             CountryName,
@@ -192,7 +192,7 @@ BEGIN
             SELECT
                 IFNULL(
                     Sat.ScanStatus_HSK,
-                    `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(IF(Stg.CountryName IS NULL, 'Unknown', TRIM(Stg.CountryName)) || '^' || CAST(Stg.StatusCode AS STRING), "^")
+                    `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(IF(Stg.CountryName IS NULL, 'Unknown', TRIM(Stg.CountryName)) || '^' || CAST(Stg.StatusCode AS STRING), "^")
                 )                               AS hsk,
                 IF(Stg.CountryName IS NULL, 'Unknown', TRIM(Stg.CountryName)) AS CountryName,
                 Stg.StatusCode,
@@ -231,15 +231,15 @@ BEGIN
             FROM (
               SELECT
                 *,
-                `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(IF(scanStatus.CountryName IS NULL, 'Unknown', TRIM(scanStatus.CountryName)) || '^' || CAST(scanStatus.StatusCode AS STRING), "^") AS StatusCode_HSK
-              FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_ScanStatus_Stg` scanStatus
+                `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(IF(scanStatus.CountryName IS NULL, 'Unknown', TRIM(scanStatus.CountryName)) || '^' || CAST(scanStatus.StatusCode AS STRING), "^") AS StatusCode_HSK
+              FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_ScanStatus_Stg` scanStatus
             ) Stg
-            LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_ScanStatus` Sat
+            LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_ScanStatus` Sat
                 ON  Sat.CountryName = Stg.CountryName
                 AND Sat.ScanStatus  = CAST(Stg.StatusCode AS STRING)
             WHERE NOT EXISTS (
                 SELECT 1
-                FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_ScanStatus` AS Tgt
+                FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_ScanStatus` AS Tgt
                 WHERE Tgt.ScanStatus_HSK = Stg.StatusCode_HSK
                   AND Tgt.IsCurrent = 1
             )
@@ -260,17 +260,17 @@ BEGIN
     -- -----------------------------------------------------------------------
     SET Updated = (
         SELECT IFNULL(COUNTIF(IsCurrent = 0), 0)
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Product`
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Product`
         WHERE ProcessId = ProcessID
     );
     SET Inserted = (
         SELECT IFNULL(COUNTIF(IsCurrent = 1), 0)
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Product`
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Product`
         WHERE ProcessId = ProcessID
     );
 
     SET Ended = CURRENT_DATETIME();
-    CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+    CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
         Component,
         ProcessID,
         Started,

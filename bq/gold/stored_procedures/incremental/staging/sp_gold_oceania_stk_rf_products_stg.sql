@@ -1,7 +1,7 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.sp_load_Staging_STK_RFProducts_Stg`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.sp_load_Staging_STK_RFProducts_Stg`(
 )
 BEGIN
-  INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_STK_RFProducts_Stg`
+  INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_STK_RFProducts_Stg`
   SELECT RFCode
         ,ProductId
         ,QtyOnHand
@@ -16,7 +16,7 @@ BEGIN
         ,CAST(LocalPickup AS INT64) AS LocalPickup
         ,UpdatedOn
         ,UpdatedBy
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.Fastway_dbo_STK_RFProducts`
+    FROM `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.Fastway_dbo_STK_RFProducts`
   ;
 
 END;

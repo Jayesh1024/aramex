@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_LSAT_Product_ServiceCon`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_Product_ServiceCon`
 (
   Product_ServiceCon_HSK BYTES OPTIONS(description="Cryptographic hash key generated for unique consignment-service record identification."),
   Product_HSK BYTES OPTIONS(description="Cryptographic hash key referencing the parent product catalog item."),

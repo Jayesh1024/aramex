@@ -1,10 +1,10 @@
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_SingleCycleCF` 
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_SingleCycleCF` 
 AS
 SELECT DISTINCT h.Country, h.RFCode, d.CFCode
 FROM
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIGroupHead` h
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIGroupHead` h
 INNER JOIN
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_KPIGroupDet` d
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIGroupDet` d
   ON h.GroupID = d.GroupID
 WHERE
   (UPPER(h.GroupName) LIKE '%SINGLE CYCLE%')

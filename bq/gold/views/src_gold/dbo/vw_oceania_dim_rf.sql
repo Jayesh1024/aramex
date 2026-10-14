@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_RF` 
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_RF` 
 AS
 SELECT
       HUB.FranchiseeCode
@@ -12,7 +12,7 @@ SELECT
       ,Phone
       ,Fax
       ,Address
-  FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_HUB_RF` hub
-JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_RF` sat
+  FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_RF` hub
+JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_RF` sat
   ON sat.FranchiseeCode_HSK = hub.FranchiseeCode_HSK
 WHERE sat.IsCurrent = 1

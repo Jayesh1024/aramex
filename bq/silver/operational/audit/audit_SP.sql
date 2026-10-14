@@ -1,7 +1,7 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.sp_update_oceania_audit_log`(run_id STRING, dag_id STRING, source_database_name STRING, source_schema_name STRING, source_table_name STRING, bronze_bq_dataset_name STRING, bronze_bq_table_name STRING, silver_bq_dataset_name STRING, silver_bq_table_name STRING, last_lsn STRING, gcs_to_bq_watermark STRING, bq_job_id STRING, bq_status STRING, bq_record_count INT64, error_message STRING, dag_status STRING, dag_start_time STRING, dag_end_time STRING, operation STRING, rows_inserted INT64, rows_updated INT64, rows_deleted INT64)
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.sp_update_oceania_audit_log`(run_id STRING, dag_id STRING, source_database_name STRING, source_schema_name STRING, source_table_name STRING, bronze_bq_dataset_name STRING, bronze_bq_table_name STRING, silver_bq_dataset_name STRING, silver_bq_table_name STRING, last_lsn STRING, gcs_to_bq_watermark STRING, bq_job_id STRING, bq_status STRING, bq_record_count INT64, error_message STRING, dag_status STRING, dag_start_time STRING, dag_end_time STRING, operation STRING, rows_inserted INT64, rows_updated INT64, rows_deleted INT64)
 BEGIN
 
-INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_audit_tables.bq_tb_oceania_incremental_audit`
+INSERT INTO `${PROJECT_ID}.${AUDIT_DATASET_ID}.bq_tb_oceania_incremental_audit`
 (
     run_id,
     dag_id,

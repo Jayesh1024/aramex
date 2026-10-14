@@ -1,4 +1,4 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dv_Load_SAT_Label_Allocation_IFS`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_SAT_Label_Allocation_IFS`(
     IN ProcessID    INT64,
     IN RecordSource STRING
 )
@@ -21,10 +21,10 @@ BEGIN
         -- -----------------------------------------------------------------------
         -- STEP 1: Expire changed current rows (IsCurrent=0, ValidTo=Loaded)
         -- -----------------------------------------------------------------------
-        MERGE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_IFS` AS Tgt
+        MERGE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_IFS` AS Tgt
         USING (
             SELECT DISTINCT
-                `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(Stg.LabelNo,'^') AS LabelNo_HSK,
+                `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(Stg.LabelNo,'^') AS LabelNo_HSK,
                 Stg.LabelNo,
                 Stg.CountryCode,
                 IFNULL(cty.CountryName, 'Unknown') AS Country,
@@ -44,8 +44,8 @@ BEGIN
                 Stg.DateInserted,
                 Stg.RecordId,
                 Stg.UniqueParcelIdentifier
-            FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_HDManifests_Stg` Stg
-            LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Country` cty ON cty.CountryCode = Stg.CountryCode
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_HDManifests_Stg` Stg
+            LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` cty ON cty.CountryCode = Stg.CountryCode
         ) AS Src
         ON  Tgt.LabelNo_HSK = Src.LabelNo_HSK
         AND Tgt.IsCurrent   = 1
@@ -77,7 +77,7 @@ BEGIN
         -- -----------------------------------------------------------------------
         -- STEP 2: Insert new rows for unmatched source records
         -- -----------------------------------------------------------------------
-        INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_IFS`
+        INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_IFS`
         (
             LabelNo_HSK,
             LabelNo,
@@ -138,13 +138,13 @@ BEGIN
         FROM (
             SELECT
                 *,
-                `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.dbo_GetHashKey`(LabelNo, '^') AS LabelNo_HSK_Calculated
-            FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_HDManifests_Stg`
+                `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(LabelNo, '^') AS LabelNo_HSK_Calculated
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_HDManifests_Stg`
         ) Stg
-        LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Country` cty ON cty.CountryCode = Stg.CountryCode
+        LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` cty ON cty.CountryCode = Stg.CountryCode
         WHERE NOT EXISTS (
             SELECT 1
-            FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_IFS` AS Tgt
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_IFS` AS Tgt
             WHERE Tgt.LabelNo_HSK = Stg.LabelNo_HSK_Calculated
               AND Tgt.IsCurrent   = 1
         );
@@ -163,17 +163,17 @@ BEGIN
     -- -----------------------------------------------------------------------
     SET Updated = (
         SELECT IFNULL(COUNTIF(IsCurrent = 0), 0)
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_IFS`
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_IFS`
         WHERE ProcessId = ProcessID AND ValidTo = Loaded
     );
     SET Inserted = (
         SELECT IFNULL(COUNTIF(IsCurrent = 1), 0)
-        FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_IFS`
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_IFS`
         WHERE ProcessId = ProcessID AND Loaded = Loaded
     );
 
     SET Ended = CURRENT_DATETIME();
-    CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_SaveLog`(
+    CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
         Component,
         ProcessID,
         Started,

@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.working_FactScanKPI_MissingDscans`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_FactScanKPI_MissingDscans`
 (
   LabelNo STRING NOT NULL,
   FirstScanDate DATETIME,

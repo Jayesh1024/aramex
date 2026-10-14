@@ -1,10 +1,10 @@
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.sp_GetParcelMovementDetails`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.sp_GetParcelMovementDetails`(
   CountryCode INT64,
   InvoiceFromDate DATE
 )
 BEGIN
   -- CALL example:
-  -- CALL `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.sp_GetParcelMovementDetails`(1, DATE '2022-01-01');
+  -- CALL `${PROJECT_ID}.${SP_DATASET_ID}.sp_GetParcelMovementDetails`(1, DATE '2022-01-01');
 
   DECLARE p_CountryCode INT64;
   DECLARE p_InvoiceFromDate DATE;
@@ -21,7 +21,7 @@ BEGIN
       DeliveryRF AS InvoiceFromRF,
       PickupRF AS InvoiceToRF,
       DeliveryRFInvoiceDate AS InvoiceDate
-    FROM `bq_ds_prod_euw2_oceania_cube_gold_1.dbo_DLBSInvoiceHeader`
+    FROM `${TARGET_DATASET_ID}.dbo_DLBSInvoiceHeader`
     WHERE CountryId = p_CountryCode
       AND DATE(DeliveryRFInvoiceDate) BETWEEN p_InvoiceFromDate AND p_InvoiceToDate
   ),
@@ -33,7 +33,7 @@ BEGIN
       PickupRF AS InvoiceFromRF,
       DeliveryRF AS InvoiceToRF,
       PickupRFInvoiceDate AS InvoiceDate
-    FROM `bq_ds_prod_euw2_oceania_cube_gold_1.dbo_PLBSInvoiceHeader`
+    FROM `${TARGET_DATASET_ID}.dbo_PLBSInvoiceHeader`
     WHERE CountryId = p_CountryCode
       AND DATE(PickupRFInvoiceDate) BETWEEN p_InvoiceFromDate AND p_InvoiceToDate
   ),
@@ -43,7 +43,7 @@ BEGIN
       db.CountryCode,
       db.BatchId,
       DATE(DATE_SUB(db.`Date`, INTERVAL 1 MONTH)) AS InvoiceDate
-    FROM `bq_ds_prod_euw2_oceania_cube_gold_1.dbo_DLBSRFBatching` AS db
+    FROM `${TARGET_DATASET_ID}.dbo_DLBSRFBatching` AS db
     WHERE db.CountryCode = p_CountryCode
       AND DATE(DATE_SUB(db.`Date`, INTERVAL 1 MONTH)) BETWEEN p_InvoiceFromDate AND p_InvoiceToDate
   )
@@ -65,7 +65,7 @@ BEGIN
     (CASE WHEN WeightPriced > 3 OR UPPER(SatchelSize) = 'A2' THEN 0.05 ELSE 0.025 END) AS WeightPerc,
     l.CustomerId AS FMSCustomerID,
     CAST(NULL AS INT64) AS OESCustomerID
-  FROM `bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_MF` AS l
+  FROM `${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_MF` AS l
   INNER JOIN DLBSHeader AS h
     ON l.DLBSBatchId = h.DLBSBatchId
     AND l.DLBSInvoiceNo = h.DeliveryRFInvoiceNo
@@ -91,7 +91,7 @@ BEGIN
     0 AS WeightPerc,
     l.CustomerId AS FMSCustomerID,
     CAST(NULL AS INT64) AS OESCustomerID
-  FROM `bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_MF` AS l
+  FROM `${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_MF` AS l
   INNER JOIN PLBSHeader AS h
     ON l.PLBSBatchId = h.PLBSBatchId
     AND l.PLBSInvoiceNo = h.PickupRFInvoiceNo
@@ -117,11 +117,11 @@ BEGIN
     (CASE WHEN m.WeightPriced > 3 OR UPPER(m.SatchelSize) = 'A2' THEN 0.05 ELSE 0.025 END) AS WeightPerc,
     m.CustomerId AS FMSCustomerID,
     CAST(NULL AS INT64) AS OESCustomerID
-  FROM `bq_ds_prod_euw2_oceania_cube_gold_1.dv_LSAT_Label_Product_ServiceItem` AS l
+  FROM `${TARGET_DATASET_ID}.dv_LSAT_Label_Product_ServiceItem` AS l
   INNER JOIN DLBSHeader AS h
     ON l.DLBSBatchId = h.DLBSBatchId
     AND l.DLBSInvoiceNo = h.DeliveryRFInvoiceNo
-  LEFT JOIN `bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_MF` AS m
+  LEFT JOIN `${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_MF` AS m
     ON l.LabelNo = m.LabelNo
     AND m.IsCurrent = 1
   WHERE l.CountryCode = p_CountryCode
@@ -146,11 +146,11 @@ BEGIN
     0 AS WeightPerc,
     m.CustomerId AS FMSCustomerID,
     CAST(NULL AS INT64) AS OESCustomerID
-  FROM `bq_ds_prod_euw2_oceania_cube_gold_1.dv_LSAT_Label_Product_ServiceItem` AS l
+  FROM `${TARGET_DATASET_ID}.dv_LSAT_Label_Product_ServiceItem` AS l
   INNER JOIN PLBSHeader AS h
     ON l.PLBSBatchId = h.PLBSBatchId
     AND l.PLBSInvoiceNo = h.PickupRFInvoiceNo
-  LEFT JOIN `bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_MF` AS m
+  LEFT JOIN `${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_MF` AS m
     ON l.LabelNo = m.LabelNo
     AND m.IsCurrent = 1
   WHERE l.CountryCode = p_CountryCode
@@ -175,26 +175,26 @@ BEGIN
     0.05 AS WeightPerc,
     l.FMSCustomerID,
     l.OESCustomerID
-  FROM `bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Fact_Interbranch` AS i
+  FROM `${TARGET_DATASET_ID}.dbo_Fact_Interbranch` AS i
   INNER JOIN DLBSBatching AS b
     ON CAST(i.CountryCode AS STRING) = CAST(b.CountryCode AS STRING)            -- Fixed potential mismatched CTE join
     AND i.BatchId = b.BatchId
-  LEFT JOIN `bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Product` AS p
+  LEFT JOIN `${TARGET_DATASET_ID}.dbo_Dim_Product` AS p
     ON CAST(i.ProductID AS STRING) = CAST(p.ProductId AS STRING)
     AND CAST(i.Country AS STRING) = CAST(p.Country AS STRING)
-  LEFT JOIN `bq_ds_prod_euw2_oceania_cube_gold_1.dbo_Dim_Label` AS l
+  LEFT JOIN `${TARGET_DATASET_ID}.dbo_Dim_Label` AS l
     ON i.LabelNo = l.LabelNo
     AND CAST(l.CountryCode AS STRING) = CAST(i.CountryCode AS STRING)
   WHERE i.LabelNo NOT IN (
       SELECT LabelNo
-      FROM `bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Label_Allocation_MF`
+      FROM `${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_MF`
       WHERE CountryCode = p_CountryCode
         AND IsCurrent = 1
         AND (DLBSBatchId > 0 OR PLBSBatchId > 0)
     )
     AND i.LabelNo NOT IN (
       SELECT LabelNo
-      FROM `bq_ds_prod_euw2_oceania_cube_gold_1.dv_LSAT_Label_Product_ServiceItem`
+      FROM `${TARGET_DATASET_ID}.dv_LSAT_Label_Product_ServiceItem`
       WHERE CountryCode = p_CountryCode
         AND IsCurrent = 1
         AND (DLBSBatchId > 0 OR PLBSBatchId > 0)

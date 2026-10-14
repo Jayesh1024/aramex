@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_ScanStatus`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_ScanStatus`
 (
   ScanStatus_HSK BYTES OPTIONS(description="System-generated hash surrogate key representing the unique scan status code and version for SCD2 tracking."),
   CountryName STRING OPTIONS(description="Name of the country where this scan status definition applies."),

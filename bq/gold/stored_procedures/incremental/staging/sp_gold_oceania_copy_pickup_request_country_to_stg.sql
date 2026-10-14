@@ -9,7 +9,7 @@
 -- History:
 --  [BQ]  2026-05-27  Extracted from LoadPickupRequests DAG inline SQL.
 -- ==========================================================================================
-CREATE OR REPLACE PROCEDURE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_store_procedure.Staging_Copy_PickupRequest_Country_To_Stg`(
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.Staging_Copy_PickupRequest_Country_To_Stg`(
   IN p_country_suffix STRING
 )
 BEGIN
@@ -23,7 +23,7 @@ BEGIN
 
   EXECUTE IMMEDIATE FORMAT(
     """
-    INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_PickupRequest_Stg` (
+    INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_PickupRequest_Stg` (
       ID,
       CreateDateUtc,
       ShouldPrintLabel,
@@ -146,8 +146,8 @@ BEGIN
       Src.PickupCompany,
       Src.DeliveryCompany,
       Src.IsPriority
-    FROM `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_PickupRequest_%s_Stg` AS Src
-    LEFT JOIN `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.Staging_PickupRequest_Stg` AS Tgt
+    FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_PickupRequest_%s_Stg` AS Src
+    LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_PickupRequest_Stg` AS Tgt
       ON Tgt.ID = Src.Id
     WHERE Tgt.ID IS NULL
     """,

@@ -1,4 +1,4 @@
-INSERT INTO `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dbo_AmazonInternationalSLA`
+INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_AmazonInternationalSLA`
     (`From`, Suburb, Postcode, Depot_Code, Transit_speed)
 VALUES
     ('SYD', 'ABBOTSBURY', 2176, 'SYD', 2),

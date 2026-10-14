@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.working_PBI-1803-missing-rows`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_PBI-1803-missing-rows`
 (
   RFCode STRING,
   InvoiceNumber STRING,

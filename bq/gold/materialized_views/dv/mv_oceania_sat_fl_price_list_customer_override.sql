@@ -1,4 +1,4 @@
-CREATE MATERIALIZED VIEW `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_FL_PriceListCustomerOverride`
+CREATE MATERIALIZED VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_FL_PriceListCustomerOverride`
 OPTIONS(
   allow_non_incremental_definition = true,
   max_staleness = INTERVAL "30" MINUTE
@@ -48,6 +48,6 @@ SHA1(
   ExcessCommissionOverrideForce,
   'Fastway_PriceOverrides' AS RecordSource
 FROM
-  `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.Fastway_dbo_fl_PriceListCustomerOverride`;
+  `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.Fastway_dbo_fl_PriceListCustomerOverride`;
 
 

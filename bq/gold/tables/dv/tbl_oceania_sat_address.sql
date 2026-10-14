@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_cube_gold_1.dv_SAT_Address`
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Address`
 (
   Address_HSK BYTES NOT NULL OPTIONS(description="Hashed surrogate key uniquely identifying the physical or postal address record."),
   AddressLine1 STRING OPTIONS(description="Primary street address line details (e.g., street name and house/unit number)."),

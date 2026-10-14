@@ -1,4 +1,4 @@
-CREATE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_oceania_krillin_silver.FWFastlabel_dbo_fl_DLBSInvoiceHeader`
+CREATE TABLE `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.FWFastlabel_dbo_fl_DLBSInvoiceHeader`
 (
   DLBSInvoiceHeaderId INT64 NOT NULL,
   DLBSBatchId INT64 NOT NULL,
