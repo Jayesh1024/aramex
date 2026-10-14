@@ -30,5 +30,5 @@ File names follow §6.6; the object names inside the files are unchanged. Use
 one to the other.
 
 Helper modules sit in `dags/<phase>/utils/` and are imported as
-`from utils.getValue import ...`. `.airflowignore` keeps `utils/` and
+`from Oceania.utils.getValue import ...`. `.airflowignore` keeps `utils/` and
 `_sandbox/` out of DAG parsing.
