@@ -10,7 +10,7 @@ from airflow.providers.google.cloud.operators.dataflow import (
 from airflow.utils.trigger_rule import TriggerRule
 from airflow.providers.google.cloud.transfers.gcs_to_bigquery import GCSToBigQueryOperator
 from airflow.operators.empty import EmptyOperator
-from Oceania_Historical.utils import fetch_config, create_ext_tables, ctas_silver_from_ext,insert_audit_records, fail_dag
+from Oceania.utils.utils_slv_hist import fetch_config, create_ext_tables, ctas_silver_from_ext,insert_audit_records, fail_dag
 
 
 

@@ -9,7 +9,7 @@ import sys
 import json
 import subprocess
 import requests
-from utils.run_sql_bq import main
+from Oceania.utils.run_sql_bq import main
 
 WEBSERVER_URL = "https://3521ea19e2be418d877ea44dc0150633-dot-europe-west2.composer.googleusercontent.com"
 

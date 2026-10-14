@@ -39,7 +39,7 @@ from airflow.providers.google.cloud.operators.bigquery import BigQueryInsertJobO
 from airflow.utils.task_group import TaskGroup
 import pendulum
 
-from utils.getValue import get_next_process_id
+from Oceania.utils.getValue import get_next_process_id
 
 GCP_PROJECT_ID = Variable.get("PROJECT_ID")
 SP_DATASET_ID = Variable.get("SP_DATASET_ID")

@@ -20,7 +20,7 @@ from airflow.models import Variable
 from airflow.operators.python import PythonOperator
 from airflow.providers.google.cloud.operators.bigquery import BigQueryInsertJobOperator
 from airflow.utils.task_group import TaskGroup
-from utils.getValue import get_last_value
+from Oceania.utils.getValue import get_last_value
 
 # --- Project Configuration ---
 GCP_PROJECT_ID = Variable.get("PROJECT_ID")

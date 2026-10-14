@@ -8,7 +8,7 @@ from airflow.operators.python import PythonOperator
 from airflow.providers.google.cloud.operators.bigquery import BigQueryInsertJobOperator
 from airflow.utils.task_group import TaskGroup
 
-from utils.getValue import get_last_value
+from Oceania.utils.getValue import get_last_value
 
 # Defaults align with `airflowBQDags/config/template_config.env` when env is unset.
 GCP_PROJECT_ID = Variable.get("PROJECT_ID")

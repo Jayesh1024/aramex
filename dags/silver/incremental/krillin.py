@@ -7,7 +7,7 @@ from airflow.models import Variable
 
 # drgfly-prod-euw2-composer-01/dags/Oceania_Deletions/audit_test
 
-from Oceania_Incremental.utils import (
+from Oceania.utils.utils_slv_inc import (
     fetch_config,
     run_merge,
     run_del,
