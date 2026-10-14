@@ -28,3 +28,4 @@ workarounds/
 validation/
 aramex_dev_composer/
 sources/*/dags/**/dagsToBeDeleted/
+fake_dag.py
