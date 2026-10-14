@@ -21,8 +21,8 @@ single data-vault-plus-dimensional model built on top of all three.
 | Layer | Dataset | Built by |
 |---|---|---|
 | bronze | `bq_ds_prod_euw2_oceania_<source>_bronze` | external tables over GCS |
-| silver | `bq_ds_prod_euw2_oceania_<source>_silver` | the sync DAGs (§3) |
-| gold | `bq_ds_prod_euw2_oceania_cube_gold_1` | the gold DAGs (§4) |
+| silver | `bq_ds_prod_euw2_oceania_<source>_silver` | the sync DAGs |
+| gold | `bq_ds_prod_euw2_oceania_cube_gold_1` | the gold DAGs |
 | procedures | `bq_ds_prod_euw2_store_procedure` | every stored procedure lives here |
 
 Everything runs in `europe-west2` under the connection
