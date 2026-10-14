@@ -557,3 +557,4 @@ def update_silver_audit(table_config, project_id, region, dag_id, dag_start_time
     )
     """
     run_bq_query(project_id, region, query, conn_id=conn_id)
+# dummy change
