@@ -25,9 +25,6 @@ single data-vault-plus-dimensional model built on top of all three.
 | gold | `bq_ds_prod_euw2_oceania_cube_gold_1` | the gold DAGs |
 | procedures | `bq_ds_prod_euw2_store_procedure` | every stored procedure lives here |
 
-Everything runs in `europe-west2` under the connection
-`oceania_target_sa_connection`.
-
 ---
 
 ## 2. How Airflow is wired
@@ -38,7 +35,7 @@ DAG files import helpers as `from Oceania.utils.getValue import ...`. That means
 `dags/` is synced into the Composer bucket **under a folder called `Oceania`**:
 
 ```
-gs://<composer-bucket>/dags/Oceania/     <-  this repo's dags/
+gs://drgfly-prod-euw2-composer-01/dags/Oceania/     <-  this repo's dags/
 ```
 
 Sync it anywhere else and every DAG fails to import. `dags/.airflowignore`
@@ -244,7 +241,7 @@ merge and no idempotency. Running them against a populated gold duplicates
 reference data and corrupts the vault. `Staging_LoadControl` in particular would
 be reset, causing the next incremental run to reprocess from the beginning.
 
-### Order
+### Order for full gold reload
 
 ```
 1.  bq/gold/tables/                 create the tables
@@ -254,11 +251,9 @@ be reset, causing the next incremental run to reprocess from the beginning.
 5.  bq/gold/initial_load/dv/        vault backfill from validation_results
 6.  bq/gold/initial_load/misc/      script_oceania_dim_time.sql (date dimension)
 7.  bq/gold/views/ · materialized_views/ · stored_procedures/
-8.  unpause the DAGs
+8.  unpause the historical DAGs
+9.  unpause the incremental DAGs
 ```
-
-Steps 3–6 are the once-only part.
-
 ---
 
 ## 6. A day in the life
