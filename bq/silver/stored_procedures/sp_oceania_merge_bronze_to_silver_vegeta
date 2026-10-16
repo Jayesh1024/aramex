@@ -1,0 +1,295 @@
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.sp_oceania_merge_bronze_to_silver_vegeta`(source_table STRING, target_table STRING, max_batch_ts TIMESTAMP)
+OPTIONS (strict_mode=false)
+BEGIN
+ 
+-- ============================================================
+-- DECLARATIONS
+-- ============================================================
+DECLARE primary_key       STRING;
+DECLARE column_list       STRING;
+DECLARE update_list       STRING;
+DECLARE insert_values     STRING;
+DECLARE merge_sql         STRING;
+DECLARE merge_on_condition STRING;
+DECLARE partition_list    STRING;
+ 
+DECLARE last_read_ts      TIMESTAMP;   -- replaces last_lsn
+DECLARE last_job          STRING;
+ 
+DECLARE rows_inserted     INT64;
+DECLARE rows_updated      INT64;
+DECLARE rows_deleted      INT64;
+DECLARE rows_affected     INT64;
+
+DECLARE v_is_transformation BOOL;
+DECLARE v_transformation     JSON;
+ 
+-- ============================================================
+-- STEP 1 — fetch primary key from config 
+-- ============================================================
+SET (primary_key, v_is_transformation, v_transformation) = (
+  SELECT AS STRUCT
+    primary_key,
+    IFNULL(is_transformation, FALSE),
+    transformation
+  FROM `${PROJECT_ID}.${CONFIG_DATASET_ID}.bq_tb_oceania_incremental_table_metadata`
+  WHERE CONCAT(bronze_bq_dataset_name, '.', bronze_bq_table_name)
+      = SPLIT(source_table, '.')[OFFSET(1)] || '.' || SPLIT(source_table, '.')[OFFSET(2)]
+  LIMIT 1
+);
+ 
+-- ============================================================
+-- STEP 2 — build PARTITION BY list for dedup window
+--          (same struct-aware logic as OG SP)
+-- ============================================================
+SET partition_list = (
+    SELECT STRING_AGG(
+        CASE
+            WHEN EXISTS (
+                SELECT 1
+                FROM `${PROJECT_ID}.${VEGETA_BRONZE_DATASET_ID}.INFORMATION_SCHEMA.COLUMN_FIELD_PATHS`
+                WHERE table_name  = SPLIT(source_table, '.')[OFFSET(2)]
+                AND   field_path  = CONCAT('payload.', TRIM(pk_col))
+                AND   data_type  LIKE 'STRUCT<date INT64, time INT64>%'
+            )
+            THEN CONCAT(
+                "CAST(CAST(TIMESTAMP_ADD(TIMESTAMP(DATE_FROM_UNIX_DATE(`", TRIM(pk_col), "`.date)), ",
+                "INTERVAL CAST(`", TRIM(pk_col), "`.time AS INT64) MICROSECOND) AS DATETIME) AS STRING)"
+            )
+            ELSE CONCAT('CAST(`', TRIM(pk_col), '` AS STRING)')
+        END
+    , ', ')
+    FROM UNNEST(SPLIT(primary_key, ',')) AS pk_col
+);
+ 
+-- ============================================================
+-- STEP 3 — build ON condition for MERGE
+--          (struct-aware, mirrors silver column types)
+-- ============================================================
+SET merge_on_condition = (
+    SELECT STRING_AGG(
+        CASE
+            WHEN col.data_type = 'DATETIME' THEN CONCAT(
+                "T.`", TRIM(pk_col), "` = CAST(TIMESTAMP_ADD(",
+                "TIMESTAMP(DATE_FROM_UNIX_DATE(S.`", TRIM(pk_col), "`.date)), ",
+                "INTERVAL CAST(S.`", TRIM(pk_col), "`.time AS INT64) MICROSECOND) AS DATETIME)"
+            )
+            ELSE CONCAT("T.`", TRIM(pk_col), "` = S.`", TRIM(pk_col), "`")
+        END
+    , ' AND ')
+    FROM UNNEST(SPLIT(primary_key, ',')) AS pk_col
+    JOIN `${PROJECT_ID}.${VEGETA_SILVER_DATASET_ID}.INFORMATION_SCHEMA.COLUMNS` col
+        ON  UPPER(col.column_name) = UPPER(TRIM(pk_col))
+        AND col.table_name  = SPLIT(target_table, '.')[OFFSET(2)]
+);
+ 
+-- ============================================================
+-- STEP 4 — fetch watermark (last successfully processed read_timestamp)
+--          NULL on first run → treated as TIMESTAMP('1900-01-01 UTC')
+-- ============================================================
+SET last_read_ts = (
+    SELECT TIMESTAMP_SUB(
+        IFNULL(
+        last_processed_read_timestamp,
+        TIMESTAMP('1900-01-01 00:00:00 UTC')
+    ),
+    INTERVAL 3 HOUR
+    )
+    FROM `${PROJECT_ID}.${CONFIG_DATASET_ID}.bq_tb_oceania_incremental_table_metadata`
+    WHERE CONCAT(bronze_bq_dataset_name, '.', bronze_bq_table_name)
+        = SPLIT(source_table, '.')[OFFSET(1)] || '.' || SPLIT(source_table, '.')[OFFSET(2)]
+    LIMIT 1
+);
+ 
+-- ============================================================
+-- STEP 5 — column list for INSERT (excludes ingestion_time)
+-- ============================================================
+SET column_list = (
+    SELECT STRING_AGG(CONCAT('`', column_name, '`'), ',' ORDER BY ordinal_position)
+    FROM `${PROJECT_ID}.${VEGETA_SILVER_DATASET_ID}.INFORMATION_SCHEMA.COLUMNS`
+    WHERE table_name  = SPLIT(target_table, '.')[OFFSET(2)]
+    AND   column_name != 'ingestion_time'
+);
+ 
+-- ============================================================
+-- STEP 6 — UPDATE SET list (excludes PK and ingestion_time)
+-- ============================================================
+SET update_list = (
+    SELECT STRING_AGG(
+        CASE
+            WHEN v_is_transformation = TRUE AND EXISTS (
+                SELECT 1 FROM UNNEST(JSON_QUERY_ARRAY(v_transformation)) item
+                WHERE JSON_VALUE(item, '$.column_name') = column_name
+            )
+            THEN (
+                SELECT CONCAT('`', column_name, '` = ', JSON_VALUE(item, '$.expression'))
+                FROM UNNEST(JSON_QUERY_ARRAY(v_transformation)) item
+                WHERE JSON_VALUE(item, '$.column_name') = column_name
+                LIMIT 1
+            )
+            WHEN data_type = 'DATETIME' THEN CONCAT(
+                '`', column_name, '`',
+                " = CAST(TIMESTAMP_ADD(",
+                "TIMESTAMP(DATE_FROM_UNIX_DATE(S.`", column_name, "`.date)),",
+                "INTERVAL CAST(S.`", column_name, "`.time AS INT64) MICROSECOND) AS DATETIME)"
+            )
+            WHEN data_type = 'STRING' THEN
+                CONCAT('`', column_name, '`', ' = TRIM(CAST(S.`', column_name, '` AS STRING))')
+            WHEN data_type = 'DATE' THEN
+                CONCAT('`', column_name, '`', ' = DATE_FROM_UNIX_DATE(S.`', column_name, '`)')
+            ELSE
+                CONCAT('`', column_name, '`', ' = S.`', column_name, '`')
+        END
+    )
+    FROM `${PROJECT_ID}.${VEGETA_SILVER_DATASET_ID}.INFORMATION_SCHEMA.COLUMNS`
+    WHERE table_name  = SPLIT(target_table, '.')[OFFSET(2)]
+    AND   column_name NOT IN UNNEST(SPLIT(TRIM(primary_key), ','))
+    AND   column_name != 'ingestion_time'
+);
+ 
+-- ============================================================
+-- STEP 7 — INSERT VALUES list (excludes ingestion_time)
+-- ============================================================
+SET insert_values = (
+    SELECT STRING_AGG(
+        CASE
+            WHEN v_is_transformation = TRUE AND EXISTS (
+                SELECT 1 FROM UNNEST(JSON_QUERY_ARRAY(v_transformation)) item
+                WHERE JSON_VALUE(item, '$.column_name') = column_name
+            )
+            THEN (
+                SELECT JSON_VALUE(item, '$.expression')
+                FROM UNNEST(JSON_QUERY_ARRAY(v_transformation)) item
+                WHERE JSON_VALUE(item, '$.column_name') = column_name
+                LIMIT 1
+            )
+            WHEN data_type = 'DATETIME' THEN CONCAT(
+                "CAST(TIMESTAMP_ADD(",
+                "TIMESTAMP(DATE_FROM_UNIX_DATE(S.`", column_name, "`.date)),",
+                "INTERVAL CAST(S.`", column_name, "`.time AS INT64) MICROSECOND) AS DATETIME)"
+            )
+            WHEN data_type = 'STRING' THEN
+                CONCAT('TRIM(CAST(S.`', column_name, '` AS STRING))')
+            WHEN data_type = 'DATE' THEN
+                CONCAT('DATE_FROM_UNIX_DATE(S.`', column_name, '`)')
+            ELSE
+                CONCAT('S.`', column_name, '`')
+        END
+    )
+    FROM `${PROJECT_ID}.${VEGETA_SILVER_DATASET_ID}.INFORMATION_SCHEMA.COLUMNS`
+    WHERE table_name  = SPLIT(target_table, '.')[OFFSET(2)]
+    AND   column_name != 'ingestion_time'
+);
+ 
+-- ============================================================
+-- STEP 8 — build MERGE SQL
+--
+--  Key changes vs OG SP:
+--    • filtered CTE filters on TIMESTAMP_MILLIS(read_timestamp) > last_read_ts
+--      instead of source_metadata.lsn > last_lsn
+--    • dedup ORDER BY: read_ts DESC first, then lsn DESC as tie-breaker,
+--      then is_deleted ASC (keeps DELETE over INSERT on same record same ms)
+-- ============================================================
+SET merge_sql = FORMAT("""
+ 
+MERGE `%s` T
+USING (
+ 
+  WITH filtered AS (
+    SELECT
+      payload.*,
+      source_metadata.change_type,
+      source_metadata.lsn,
+      source_metadata.replication_index,
+      source_metadata.is_deleted,
+      sort_keys,
+      source_timestamp,
+      TIMESTAMP_MILLIS(read_timestamp) AS read_ts   
+    FROM `%s`
+    WHERE TIMESTAMP_MILLIS(read_timestamp) > TIMESTAMP('%s')  
+    AND TIMESTAMP_MILLIS(read_timestamp) <= TIMESTAMP('%s')
+  ),
+ 
+  deduped AS (
+    SELECT * EXCEPT(row_num)
+    FROM (
+      SELECT *,
+        ROW_NUMBER() OVER(
+          PARTITION BY %s
+            ORDER BY
+            read_ts   DESC NULLS LAST,
+            lsn       DESC NULLS LAST,
+            sort_keys[OFFSET(0)].long_value DESC,
+            sort_keys[OFFSET(1)].long_value DESC,
+            sort_keys[OFFSET(2)].long_value DESC,
+            sort_keys[OFFSET(3)].long_value DESC,
+            sort_keys[OFFSET(4)].long_value DESC
+        ) AS row_num
+      FROM filtered
+    )
+    WHERE row_num = 1
+  )
+ 
+  SELECT * FROM deduped
+ 
+) S
+ON %s
+ 
+WHEN MATCHED AND S.change_type IN ('DELETE', 'UPDATE-DELETE','INSERT-DELETE')
+  THEN DELETE
+ 
+WHEN MATCHED AND S.change_type IN ('UPDATE', 'UPDATE-INSERT', 'INSERT')
+  THEN UPDATE SET
+    %s,
+    ingestion_time = CURRENT_TIMESTAMP()
+ 
+WHEN NOT MATCHED AND S.change_type IN ('INSERT', 'UPDATE-INSERT', 'UPDATE')
+  THEN INSERT (%s, ingestion_time)
+  VALUES (%s, CURRENT_TIMESTAMP())
+ 
+""",
+  target_table,                       -- %s 1
+  source_table,                       -- %s 2
+  CAST(last_read_ts AS STRING),       -- %s 3  (lower bound)
+  CAST(max_batch_ts AS STRING),       -- %s 4  (upper bound)
+  partition_list,                     -- %s 5
+  merge_on_condition,                 -- %s 6
+  update_list,                        -- %s 7
+  column_list,                        -- %s 8
+  insert_values                       -- %s 9
+);
+ 
+-- debug: uncomment to inspect generated SQL before executing
+-- SELECT merge_sql;
+ 
+EXECUTE IMMEDIATE merge_sql;
+ 
+-- ============================================================
+-- STEP 9 — capture row counts from INFORMATION_SCHEMA
+-- ============================================================
+SET last_job = @@last_job_id;
+ 
+EXECUTE IMMEDIATE FORMAT("""
+    SELECT
+        dml_statistics.inserted_row_count,
+        dml_statistics.updated_row_count,
+        dml_statistics.deleted_row_count,
+        (dml_statistics.inserted_row_count
+         + dml_statistics.updated_row_count
+         + dml_statistics.deleted_row_count)
+    FROM `region-europe-west2`.INFORMATION_SCHEMA.JOBS_BY_PROJECT
+    WHERE job_id    = '%s'
+    AND   project_id = '${PROJECT_ID}'
+""", last_job)
+INTO rows_inserted, rows_updated, rows_deleted, rows_affected;
+ 
+-- ============================================================
+-- STEP 10 — return stats (same shape as OG SP — Python reads this)
+-- ============================================================
+SELECT
+    rows_inserted  AS inserted,
+    rows_updated   AS updated,
+    rows_deleted   AS deleted,
+    rows_affected  AS affected_rows;
+ 
+END;

@@ -1,4 +1,4 @@
-CREATE MATERIALIZED VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_FL_ServiceZoneOverride`
+CREATE MATERIALIZED VIEW IF NOT EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_FL_ServiceZoneOverride`
 OPTIONS(
   allow_non_incremental_definition = true,
   max_staleness = INTERVAL "30" MINUTE

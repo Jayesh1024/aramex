@@ -1,0 +1,9 @@
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.Fastway_dbo_KPIExcludedDates`
+(
+  Country FLOAT64 NOT NULL,
+  Franchise STRING NOT NULL,
+  Date DATETIME NOT NULL,
+  Comment STRING,
+  ingestion_time TIMESTAMP
+)
+PARTITION BY DATE(Date);
