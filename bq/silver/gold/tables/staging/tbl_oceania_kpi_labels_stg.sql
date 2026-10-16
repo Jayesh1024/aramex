@@ -1,9 +1,0 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_KPI_Labels_Stg`
-(
-  ID STRING,
-  LabelNo STRING,
-  Loaded DATETIME,
-  ProcessId INT64
-)
-PARTITION BY DATE(Loaded)
-CLUSTER BY ID, LabelNo;

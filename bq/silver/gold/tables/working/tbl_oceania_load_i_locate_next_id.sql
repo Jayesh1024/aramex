@@ -1,4 +1,0 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_Load_iLocate_NextID`
-(
-  LastID INT64 NOT NULL
-);

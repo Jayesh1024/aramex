@@ -1,0 +1,6 @@
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_Load_iLocate_Stg`
+(
+  ID INT64,
+  iLocate STRING
+)
+CLUSTER BY ID;
