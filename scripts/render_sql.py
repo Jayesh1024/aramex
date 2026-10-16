@@ -57,7 +57,7 @@ def main() -> None:
             sys.exit(f"Source directory not found: {d}")
 
     def out_path(path: Path, src: Path) -> Path:
-        base = ROOT if src.is_relative_to(ROOT) else src.parent
+        base = ROOT if ROOT in (src, *src.parents) else src.parent
         return out / path.relative_to(base)
 
     missing: dict[str, set[str]] = {}
