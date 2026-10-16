@@ -1,0 +1,50 @@
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.sp_load_Staging_fl_ConItemSrv_Stg_Interim`(
+  startDate DATETIME
+)
+BEGIN
+  DECLARE startDate2 DATETIME;
+
+  SET startDate2 = DATETIME(DATE_SUB(CURRENT_DATE(), INTERVAL 1 DAY), TIME '23:59:59.999');
+
+  INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_fl_ConItemSrv_Stg_Interim`
+  SELECT ci.Label
+        ,cis.ConId
+        ,cis.ConItemId
+        ,ci.LineNo
+        ,ci.CountryId
+        ,cis.ProductId
+        ,cis.ServiceItemId
+        ,con.CreatedOn
+        ,cis.FMSInvoiceNo
+        ,cis.FMSInvoiceDate
+        ,CAST(cis.Price AS NUMERIC) AS Price
+        ,CAST(cis.Tax AS NUMERIC) AS Tax
+        ,CAST(cis.Total AS NUMERIC) AS Total
+        ,CAST(cis.PickUpPrice AS NUMERIC) AS PickUpPrice
+        ,CAST(cis.DeliveryPrice AS NUMERIC) AS DeliveryPrice
+        ,cis.DLBSBatchId
+        ,cis.DLBSInvoiceNo
+        ,cis.DLBSInvoiceDate
+        ,CAST(cis.DLBSPrice AS NUMERIC) AS DLBSPrice
+        ,CAST(cis.DLBSTax AS NUMERIC) AS DLBSTax
+        ,CAST(cis.DLBSTotal AS NUMERIC) AS DLBSTotal
+        ,cis.PLBSBatchId
+        ,cis.PLBSInvoiceNo
+        ,cis.PLBSInvoiceDate
+        ,CAST(cis.PLBSPrice AS NUMERIC) AS PLBSPrice
+        ,CAST(cis.PLBSTax AS NUMERIC) AS PLBSTax
+        ,CAST(cis.PLBSTotal AS NUMERIC) AS PLBSTotal
+        ,cis.BareProfileId
+        ,CAST(cis.ServicePrice AS NUMERIC) AS ServicePrice
+        ,CAST(cis.ServicePriceComm AS NUMERIC) AS ServicePriceComm
+        ,CAST(cis.ServicePriceCommPercent AS NUMERIC) AS ServicePriceCommPercent
+        ,CAST(cis.ServicePriceDiscountFixed AS NUMERIC) AS ServicePriceDiscountFixed
+        ,CAST(cis.ServicePriceDiscountPercent AS NUMERIC) AS ServicePriceDiscountPercent
+        ,cis.UpdatedOn
+    FROM `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.FWFastlabel_dbo_fl_ConItemSrv` cis
+    INNER JOIN `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.FWFastlabel_dbo_fl_Con` con on con.ConId = cis.ConId
+    INNER JOIN `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.FWFastlabel_dbo_fl_ConItem` ci on ci.ConId = cis.ConId AND ci.ConItemId = cis.ConItemId
+  WHERE con.CreatedOn > startDate2
+  ;
+
+END;

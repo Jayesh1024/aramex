@@ -1,0 +1,120 @@
+CREATE OR REPLACE PROCEDURE `${PROJECT_ID}.${SP_DATASET_ID}.dv_Load_SAT_ZEN_Ticket`(
+    IN ProcessID    INT64,
+    IN RecordSource STRING
+)
+BEGIN
+
+    DECLARE Loaded    DATETIME DEFAULT CURRENT_DATETIME();
+
+    DECLARE Component    STRING DEFAULT 'dv.Load_SAT_ZEN_Ticket';
+    DECLARE Started      DATETIME DEFAULT CURRENT_DATETIME();
+    DECLARE Ended        DATETIME;
+    DECLARE Result       STRING;
+    DECLARE ErrorMessage STRING;
+    DECLARE Updated      INT64 DEFAULT 0;
+    DECLARE Inserted     INT64 DEFAULT 0;
+
+    BEGIN
+
+        -- -----------------------------------------------------------------------
+        -- STEP 1: Insert new rows (ZenDeskTicketId not yet in target)
+        -- -----------------------------------------------------------------------
+        INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_ZEN_Ticket`
+        SELECT
+            `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(CAST(ZenDeskTicketId AS STRING),'^') AS ZenTicket_HSK,
+            ZenDeskTicketId,
+            TRIM(LabelNo)   AS LabelNo,
+            Subject,
+            CreatedDate,
+            CreatedTime,
+            TicketType,
+            Issue,
+            Solved,
+            Started         AS Loaded,
+            ProcessID       AS ProcessID,
+            RecordSource,
+            SysLastUpdatedUtc
+        FROM (
+            SELECT DISTINCT
+                Src.ZenDeskTicketId,
+                TRIM(Src.LabelNo)       AS LabelNo,
+                Src.Subject,
+                Src.CreatedDate,
+                Src.CreatedTime,
+                Src.TicketType,
+                Src.Issue,
+                Src.Solved,
+                Src.SysLastUpdatedUtc
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_ZEN_Ticket_Stg` AS Src
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_ZEN_Ticket` AS Dest
+                WHERE Dest.ZenDeskTicketId = Src.ZenDeskTicketId
+            )
+        );
+
+        SET Inserted = @@ROW_COUNT;
+        SET Result   = 'Success';
+
+        -- -----------------------------------------------------------------------
+        -- STEP 2: Update existing rows (ZenDeskTicketId already in target)
+        -- Replaces UPDATE ... FROM using MERGE
+        -- -----------------------------------------------------------------------
+        MERGE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_ZEN_Ticket` AS Tgt
+        USING (
+            SELECT DISTINCT
+                Src.ZenDeskTicketId,
+                TRIM(Src.LabelNo)       AS LabelNo,
+                Src.Subject,
+                Src.CreatedDate,
+                Src.CreatedTime,
+                Src.TicketType,
+                Src.Issue,
+                Src.Solved,
+                Src.SysLastUpdatedUtc
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_ZEN_Ticket_Stg` AS Src
+            WHERE EXISTS (
+                SELECT 1
+                FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_ZEN_Ticket` AS Dest
+                WHERE Dest.ZenDeskTicketId = Src.ZenDeskTicketId
+            )
+        ) AS Src
+        ON Tgt.ZenDeskTicketId = Src.ZenDeskTicketId
+        WHEN MATCHED THEN UPDATE SET
+            Tgt.LabelNo           = Src.LabelNo,
+            Tgt.Subject           = Src.Subject,
+            Tgt.CreatedDate       = Src.CreatedDate,
+            Tgt.CreatedTime       = Src.CreatedTime,
+            Tgt.TicketType        = Src.TicketType,
+            Tgt.Issue             = Src.Issue,
+            Tgt.Solved            = Src.Solved,
+            Tgt.Loaded            = Started,
+            Tgt.ProcessID         = ProcessID,
+            Tgt.RecordSource      = RecordSource,
+            Tgt.SysLastUpdatedUtc = Src.SysLastUpdatedUtc;
+
+        SET Updated = @@ROW_COUNT;
+        SET Result  = 'Success';
+
+    EXCEPTION WHEN ERROR THEN
+        SET Result       = 'Failed';
+        SET ErrorMessage = @@error.message;
+
+    END;
+
+    -- Record load metrics in log
+    SET Result = 'Success';
+    SET Ended  = CURRENT_DATETIME();
+    CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
+        Component,
+        ProcessID,
+        Started,
+        Ended,
+        Result,
+        ErrorMessage,
+        Inserted,
+        Updated,
+        -1
+    );
+
+END;
