@@ -1,6 +1,6 @@
 -- Materialized view backing RFBatchingInvoiceLog DAG final step (SELECT * FROM dv_LNK_RFBatchingInvoiceLog).
 -- CTE mirrors the SELECT body of sp_load_Staging_RFBatchingInvoiceLog_Stg (MV definitions cannot CALL procedures).
-CREATE MATERIALIZED VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_RFBatchingInvoiceLog`
+CREATE MATERIALIZED VIEW IF NOT EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_RFBatchingInvoiceLog`
 OPTIONS (
   allow_non_incremental_definition = true,
   max_staleness = INTERVAL "30" MINUTE
