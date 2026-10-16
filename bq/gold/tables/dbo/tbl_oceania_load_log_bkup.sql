@@ -11,4 +11,4 @@ CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_LoadLog_BKUP`
   Updated INT64,
   Errors INT64
 );
------
+-------
