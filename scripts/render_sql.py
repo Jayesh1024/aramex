@@ -8,8 +8,9 @@ source files are never modified. Without --src, bq/gold and bq/silver are render
     python scripts/render_sql.py dev  --out build/dev
     python scripts/render_sql.py dev  --out build/dev --src bq/gold/views --src /path/to/other/sql
 
-Output keeps the layout of each source directory: paths inside the repo keep their
-repo-relative path (bq/gold/views/...), paths outside it go under <dirname>/....
+Only the files directly inside each source directory are rendered (no recursion), and
+they are written straight into the output directory, without recreating the source path.
+Fails if two source files would be written to the same output file.
 
 Fails if a placeholder has no value in the env file.
 """
@@ -56,21 +57,21 @@ def main() -> None:
         if not d.is_dir():
             sys.exit(f"Source directory not found: {d}")
 
-    def out_path(path: Path, src: Path) -> Path:
-        base = ROOT if ROOT in (src, *src.parents) else src.parent
-        return out / path.relative_to(base)
-
+    written: dict[Path, Path] = {}
     missing: dict[str, set[str]] = {}
     rendered = 0
     for src in src_dirs:
-        for path in sorted(src.rglob("*")):
+        for path in sorted(src.glob("*")):
             if not path.is_file() or path.name == ".gitkeep":
                 continue
             text = path.read_text(encoding="utf-8")
             for name in set(PLACEHOLDER.findall(text)) - values.keys():
                 missing.setdefault(name, set()).add(str(path))
-            target = out_path(path, src)
-            target.parent.mkdir(parents=True, exist_ok=True)
+            target = out / path.name
+            if target in written:
+                sys.exit(f"{path} and {written[target]} would both be written to {target}")
+            written[target] = path
+            out.mkdir(parents=True, exist_ok=True)
             target.write_text(PLACEHOLDER.sub(lambda m: values.get(m.group(1), m.group(0)), text), encoding="utf-8")
             rendered += 1
 
