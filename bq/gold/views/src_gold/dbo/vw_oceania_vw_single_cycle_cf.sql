@@ -1,0 +1,11 @@
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_vwSingleCycleCF` as
+SELECT DISTINCT h.Country, h.RFCode, d.CFCode
+FROM
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIGroupHead` h
+LEFT JOIN
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIGroupDet` d
+  ON h.GroupID = d.GroupID
+WHERE
+  UPPER(h.GroupName) LIKE '%SINGLE CYCLE%'
+  OR UPPER(h.GroupName) LIKE '%SINGLE%'
+  OR UPPER(h.GroupName) LIKE '%ONCE A DAY%'
