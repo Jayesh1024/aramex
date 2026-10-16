@@ -215,4 +215,4 @@ def insert_audit_records(status, batch_id, project_id,audit_dataset,audit_table,
     errors = bq.insert_rows_json(f"{audit_dataset}.{audit_table}", audit_rows)
     print("Insert errors:", errors)
     if errors:
-        raise Exception(errors)
+        raise Exception(errors)# dummy change
