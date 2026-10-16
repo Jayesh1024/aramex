@@ -22,10 +22,10 @@ default_args = {
     "retry_delay": timedelta(minutes=2)
 }
 
-# ---- SOURCE -----
+# ---- SOURCE --------
 SOURCE          = "vegeta"
 
-# ----- DAG Vars -----
+# ----- DAG Vars -------
 DAG_FREQ        = "hourly"
 DAG_NAME        = f"{DAG_FREQ}_dag_oceania_{SOURCE}_incremental_upsert"
 DAG_DESCRIPTION = f"Oceania E2E Incremental Pipeline for Source - {SOURCE}"
