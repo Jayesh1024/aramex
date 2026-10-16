@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_API_RF_AdHocLabel_AllocationHistory`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_API_RF_AdHocLabel_AllocationHistory`;
+CREATE TABLE `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_API_RF_AdHocLabel_AllocationHistory`
 (
   HistoryID INT64 NOT NULL,
   SystemID INT64,

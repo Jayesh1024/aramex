@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${VEGETA_SILVER_DATASET_ID}.FastwayReports_dbo_Assura_EventDetail`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${VEGETA_SILVER_DATASET_ID}.FastwayReports_dbo_Assura_EventDetail`;
+CREATE TABLE `${PROJECT_ID}.${VEGETA_SILVER_DATASET_ID}.FastwayReports_dbo_Assura_EventDetail`
 (
   ObjectID INT64 NOT NULL,
   LoggedInMyAramexBy STRING,

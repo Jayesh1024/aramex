@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_LocalKPIMatrix`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_LocalKPIMatrix`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_LocalKPIMatrix`
 (
   CountryCode INT64 OPTIONS(description="Standardized numeric country identifier key."),
   Franchise STRING OPTIONS(description="Regional Franchisee (RF) depot terminal code handling localized delivery."),

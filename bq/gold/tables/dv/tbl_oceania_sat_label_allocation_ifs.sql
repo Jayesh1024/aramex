@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_IFS`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_IFS`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_IFS`
 (
   LabelNo_HSK BYTES OPTIONS(description="Cryptographic hash key generated from the primary barcode for indexing/lookup."),
   LabelNo STRING OPTIONS(description="Natural physical tracking barcode number printed on or assigned to the item."),

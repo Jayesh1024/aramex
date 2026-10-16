@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${VEGETA_SILVER_DATASET_ID}.Fastway_ReplicaTables_dbo_Replica_Fastway_status`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${VEGETA_SILVER_DATASET_ID}.Fastway_ReplicaTables_dbo_Replica_Fastway_status`;
+CREATE TABLE `${PROJECT_ID}.${VEGETA_SILVER_DATASET_ID}.Fastway_ReplicaTables_dbo_Replica_Fastway_status`
 (
   CountryCode INT64 NOT NULL,
   Code STRING NOT NULL,

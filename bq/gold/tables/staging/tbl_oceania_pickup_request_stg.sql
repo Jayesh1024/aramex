@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_PickupRequest_Stg`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_PickupRequest_Stg`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_PickupRequest_Stg`
 (
   ID INT64,
   CreateDateUtc DATETIME,

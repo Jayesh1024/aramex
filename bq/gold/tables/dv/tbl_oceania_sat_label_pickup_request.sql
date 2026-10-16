@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_PickupRequest`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_PickupRequest`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_PickupRequest`
 (
   PickupRequest_HSK BYTES OPTIONS(description="Hash surrogate key representing the unique pickup request entity."),
   LabelNo_HSK BYTES OPTIONS(description="Hash surrogate key joining to the core label/consignment item table."),

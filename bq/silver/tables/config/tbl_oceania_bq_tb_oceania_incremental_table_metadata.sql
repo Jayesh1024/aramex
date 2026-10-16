@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_config_tables.bq_tb_oceania_incremental_table_metadata`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${AUDIT_DATASET_ID}.bq_tb_oceania_incremental_table_metadata`;
+CREATE TABLE `${PROJECT_ID}.${AUDIT_DATASET_ID}.bq_tb_oceania_incremental_table_metadata`
 (
   source_server_name STRING OPTIONS(description="Name of the source server"),
   source_database_name STRING OPTIONS(description="Source database name"),

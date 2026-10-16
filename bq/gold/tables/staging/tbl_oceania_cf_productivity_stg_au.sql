@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CF_Productivity_Stg_AU`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CF_Productivity_Stg_AU`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CF_Productivity_Stg_AU`
 (
   WorkDate DATE,
   CountryCode INT64,

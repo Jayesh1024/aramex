@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Label`
 (
   LabelNo STRING OPTIONS(description="Unique physical tracking label barcode number printed on the parcel."),
   CountryCode INT64 OPTIONS(description="Standardized numeric country identifier key."),

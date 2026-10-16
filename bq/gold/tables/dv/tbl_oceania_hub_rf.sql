@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_RF`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_RF`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_RF`
 (
   FranchiseeCode_HSK BYTES OPTIONS(description="Hashed surrogate key uniquely identifying the Regional Franchisee depot entity."),
   FranchiseeCode STRING OPTIONS(description="Regional Franchisee (RF) depot terminal short-code identifier "),

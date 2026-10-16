@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_Address`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_Address`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_Address`
 (
   Address_HSK BYTES OPTIONS(description="Cryptographic hash key serving as the primary surrogate key for a unique address entity."),
   AddressKey STRING OPTIONS(description="Natural business identifier or normalized string representation of the address used to generate the hash."),

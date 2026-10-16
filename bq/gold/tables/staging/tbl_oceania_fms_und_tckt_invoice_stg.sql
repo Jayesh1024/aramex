@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_FMS_UndTcktInvoice_Stg`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_FMS_UndTcktInvoice_Stg`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_FMS_UndTcktInvoice_Stg`
 (
   UnderTickId INT64,
   CountryId INT64,

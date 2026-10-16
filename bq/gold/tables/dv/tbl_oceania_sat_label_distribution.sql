@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Distribution`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Distribution`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Distribution`
 (
   LabelNo_HSK BYTES OPTIONS(description="Hashed surrogate key uniquely identifying the physical parcel tracking label."),
   LabelNo STRING OPTIONS(description="Unique physical barcode tracking label number printed on the parcel."),

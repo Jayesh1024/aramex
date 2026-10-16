@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_Fact_KPI_Daily-3Months_Old`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.working_Fact_KPI_Daily-3Months_Old`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_Fact_KPI_Daily-3Months_Old`
 (
   LabelNo STRING NOT NULL,
   CountryCode INT64 NOT NULL,

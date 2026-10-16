@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_BLKContainerManifestContents`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_BLKContainerManifestContents`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_BLKContainerManifestContents`
 (
   ContainerManifestContents_HSK BYTES OPTIONS(description="Hashed surrogate key uniquely identifying the bulk container manifest content item."),
   ContainerManifestId INT64 OPTIONS(description="Unique bulk container manifest batch identifier."),

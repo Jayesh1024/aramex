@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI_Daily_Priority`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI_Daily_Priority`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI_Daily_Priority`
 (
   LabelNo STRING OPTIONS(description="Unique barcode physical tracking label number printed on the parcel."),
   CountryCode INT64 OPTIONS(description="Numeric country code indicating operating division context."),

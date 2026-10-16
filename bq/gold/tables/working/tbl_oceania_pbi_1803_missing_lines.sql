@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_PBI-1803-missing-lines`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.working_PBI-1803-missing-lines`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_PBI-1803-missing-lines`
 (
   RFId STRING,
   InvoiceNumber STRING,

@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_tblTasman_Consignment_Stg`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_tblTasman_Consignment_Stg`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_tblTasman_Consignment_Stg`
 (
   TasmanID INT64 NOT NULL,
   OESCustomerID INT64 NOT NULL,

@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Address`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Address`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Address`
 (
   Address_HSK BYTES NOT NULL OPTIONS(description="Hashed surrogate key uniquely identifying the physical or postal address record."),
   AddressLine1 STRING OPTIONS(description="Primary street address line details (e.g., street name and house/unit number)."),

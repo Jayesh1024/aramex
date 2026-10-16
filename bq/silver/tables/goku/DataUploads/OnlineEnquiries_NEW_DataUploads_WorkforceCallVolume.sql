@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_DataUploads_WorkforceCallVolume`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_DataUploads_WorkforceCallVolume`;
+CREATE TABLE `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_DataUploads_WorkforceCallVolume`
 (
   Id INT64 NOT NULL,
   Lob STRING NOT NULL,

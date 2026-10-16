@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.FWFastlabel_dbo_fl_CustomerLabelAliasScannedNoCon`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.FWFastlabel_dbo_fl_CustomerLabelAliasScannedNoCon`;
+CREATE TABLE `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.FWFastlabel_dbo_fl_CustomerLabelAliasScannedNoCon`
 (
   CustomerLabelAliasScannedNoConId INT64 NOT NULL,
   CountryId INT64 NOT NULL,

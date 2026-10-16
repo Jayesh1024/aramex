@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPICodes`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPICodes`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPICodes`
 (
   CountryCode INT64 OPTIONS(description="Standardized numeric country code context."),
   KPIGroup STRING OPTIONS(description="Primary operational classification grouping for Service Level Agreement KPI milestones."),

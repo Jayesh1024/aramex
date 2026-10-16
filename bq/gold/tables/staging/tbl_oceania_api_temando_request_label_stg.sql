@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_API_Temando_RequestLabel_Stg`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_API_Temando_RequestLabel_Stg`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_API_Temando_RequestLabel_Stg`
 (
   globalRequestID INT64 NOT NULL,
   createDateLocal DATETIME,

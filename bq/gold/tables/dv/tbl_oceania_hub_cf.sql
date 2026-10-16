@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_CF`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_CF`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_CF`
 (
   Courier_HSK BYTES OPTIONS(description="Cryptographic hash key serving as the primary surrogate key for a unique courier identity."),
   RFCode STRING OPTIONS(description="Code of the regional depot or franchise, acting as part of the composite business key for the courier."),

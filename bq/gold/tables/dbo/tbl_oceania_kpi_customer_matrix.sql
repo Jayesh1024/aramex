@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPICustomerMatrix`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPICustomerMatrix`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPICustomerMatrix`
 (
   `Pickup RF` STRING OPTIONS(description="Origin Regional Franchisee (RF) depot short-code."),
   `Delivery RF` STRING OPTIONS(description="Destination Regional Franchisee (RF) depot short-code."),

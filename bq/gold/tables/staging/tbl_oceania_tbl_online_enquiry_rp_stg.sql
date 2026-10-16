@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_tblOnlineEnquiry_RP_Stg`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_tblOnlineEnquiry_RP_Stg`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_tblOnlineEnquiry_RP_Stg`
 (
   RPID INT64,
   CreateDateUTC DATETIME,

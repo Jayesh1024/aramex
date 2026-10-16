@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_Label_Interbranch`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_Label_Interbranch`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_Label_Interbranch`
 (
   Label_InterBranch_HSK BYTES OPTIONS(description="Cryptographic hash key generated for unique inter-branch settlement record identification."),
   LabelNo STRING OPTIONS(description="Natural physical tracking barcode number representing the parcel being settled."),

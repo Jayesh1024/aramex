@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_InvoiceLine`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_InvoiceLine`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_InvoiceLine`
 (
   InvoiceLine_HSK BYTES OPTIONS(description="Primary surrogate hash key for unique identification of the invoice line item."),
   Invoice_HSK BYTES OPTIONS(description="Foreign key hash linking to the master invoice header record."),

@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Scan_SignatureAI`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Scan_SignatureAI`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Scan_SignatureAI`
 (
   TrackAndTraceId INT64 NOT NULL OPTIONS(description="Unique tracking and trace identifier linked to the signature AI validation record."),
   AILabel STRING OPTIONS(description="Automated classification label assigned by the signature AI evaluation model."),

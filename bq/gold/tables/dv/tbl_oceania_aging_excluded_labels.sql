@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_AgingExcludedLabels`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_AgingExcludedLabels`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_AgingExcludedLabels`
 (
   LabelNo STRING
 )

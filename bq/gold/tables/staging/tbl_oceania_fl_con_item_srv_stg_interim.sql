@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_fl_ConItemSrv_Stg_Interim`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_fl_ConItemSrv_Stg_Interim`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_fl_ConItemSrv_Stg_Interim`
 (
   Label STRING,
   ConId INT64,

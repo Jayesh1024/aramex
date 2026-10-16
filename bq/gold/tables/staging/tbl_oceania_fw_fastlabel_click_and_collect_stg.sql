@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_FWFastlabel_ClickAndCollect_Stg`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_FWFastlabel_ClickAndCollect_Stg`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_FWFastlabel_ClickAndCollect_Stg`
 (
   Id INT64,
   Label STRING,

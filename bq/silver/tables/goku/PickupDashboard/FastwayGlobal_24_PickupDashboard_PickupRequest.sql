@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.FastwayGlobal_24_PickupDashboard_PickupRequest`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.FastwayGlobal_24_PickupDashboard_PickupRequest`;
+CREATE TABLE `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.FastwayGlobal_24_PickupDashboard_PickupRequest`
 (
   Id INT64 NOT NULL,
   CreateDateUtc DATETIME,

@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Product_ServiceItem_Stg`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Product_ServiceItem_Stg`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Product_ServiceItem_Stg`
 (
   Label_Product_ServiceItem_HSK BYTES,
   LabelNo_HSK BYTES,

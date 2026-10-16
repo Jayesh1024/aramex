@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_Product`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_Product`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_Product`
 (
   Product_HSK BYTES OPTIONS(description="Cryptographic hash key serving as the primary surrogate key for the product record."),
   Country STRING OPTIONS(description="The country or geographic market where this product is offered."),

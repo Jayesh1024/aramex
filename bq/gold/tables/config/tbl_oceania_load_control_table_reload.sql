@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_LoadControl_TableReload`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_LoadControl_TableReload`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_LoadControl_TableReload`
 (
   TargetName STRING NOT NULL,
   LastValue STRING NOT NULL,

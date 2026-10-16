@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_Label`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_Label`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_Label`
 (
   LabelNo_HSK BYTES OPTIONS(description="Cryptographic hash key serving as the primary surrogate key for a unique parcel label identity."),
   LabelNo STRING OPTIONS(description="Natural physical tracking barcode number printed on or assigned to the parcel."),

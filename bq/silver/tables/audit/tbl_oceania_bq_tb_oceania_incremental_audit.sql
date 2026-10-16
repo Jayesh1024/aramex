@@ -1,4 +1,5 @@
-CREATE OR REPLACE TABLE `prj-drgfly-prod-sp-01.bq_ds_prod_euw2_audit_tables.bq_tb_oceania_incremental_audit`
+DROP TABLE IF EXISTS `${PROJECT_ID}.${AUDIT_DATASET_ID}.bq_tb_oceania_incremental_audit`;
+CREATE TABLE `${PROJECT_ID}.${AUDIT_DATASET_ID}.bq_tb_oceania_incremental_audit`
 (
   run_id STRING OPTIONS(description="Unique ID for the specific pipeline run (e.g., Airflow Run ID)"),
   dag_id STRING OPTIONS(description="Name of the Airflow DAG"),
