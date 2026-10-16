@@ -1,0 +1,66 @@
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.working_Fact_KPI_Daily_3Months`
+AS
+SELECT
+  K.LabelNo,
+  K.CountryCode,
+  Category,
+  RealisedDate,
+  ServiceType,
+  SLA,
+  KPIPickup,
+  KPILEA,
+  KPIDelivery,
+  KPIPickupImpact,
+  KPILEAImpact,
+  KPIDeliveryImpact,
+  DueDate,
+  IF(UPPER(Category) = 'INTERBRANCH', K2.DueDate2, k.DueDate) AS NewDueDate,
+  KPIDepartureDate,
+  KPIArrivalDate,
+  KPIAttemptedDate,
+  KPIAttemptedDateAdjust,
+  ActualDepartureDate,
+  ActualDepartureRF,
+  ActualDepartureCF,
+  ActualDepartureType,
+  ActualDepartureStatus,
+  ActualFirstArrivalDate,
+  ActualFirstArrivalRF,
+  ActualFirstArrivalCF,
+  ActualFirstArrivalType,
+  ActualFirstArrivalStatus,
+  ActualArrivalDate,
+  ActualArrivalRF,
+  ActualArrivalCF,
+  ActualArrivalType,
+  ActualArrivalStatus,
+  ActualAttemptedDate,
+  ActualAttemptedRF,
+  ActualAttemptedCF,
+  ActualAttemptedType,
+  ActualAttemptedStatus,
+  ActualDeliveryScanDate,
+  ActualDeliveryRF,
+  ActualDeliveryCF,
+  ActualDeliveryType,
+  ActualDeliveryStatus,
+  LastScanDate,
+  LastScanRF,
+  LastScanCF,
+  LastScanType,
+  LastScanStatus,
+  MISScanDate,
+  MISRF,
+  LastUpdated,
+  ProcessID,
+  CreatedOn,
+  OLD_KPIDelivery,
+  OnTimeDelivery
+FROM
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.working_Fact_KPI_Daily-3Months`
+    K
+JOIN
+  `${PROJECT_ID}.${TARGET_DATASET_ID}.working_Fact_KPI_Daily-3Months-NewDueDate`
+    K2
+  ON K2.LabelNo = K.LabelNo
+WHERE K.CountryCode = 1

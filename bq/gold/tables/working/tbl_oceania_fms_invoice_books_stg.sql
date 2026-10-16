@@ -1,0 +1,12 @@
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.working_FMS_InvoiceBooks_Stg`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_FMS_InvoiceBooks_Stg`
+(
+  RFCode STRING NOT NULL,
+  InvoiceNumber INT64 NOT NULL,
+  ProductId INT64 NOT NULL,
+  IssueOrReceipt STRING NOT NULL,
+  Label STRING NOT NULL,
+  CustomerId FLOAT64 NOT NULL,
+  CourierId STRING NOT NULL,
+  NMId INT64 NOT NULL
+);

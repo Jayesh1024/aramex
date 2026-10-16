@@ -1,0 +1,43 @@
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_ScanStatus`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_ScanStatus`
+(
+  ScanStatus_HSK BYTES OPTIONS(description="System-generated hash surrogate key representing the unique scan status code and version for SCD2 tracking."),
+  CountryName STRING OPTIONS(description="Name of the country where this scan status definition applies."),
+  ScanStatus STRING OPTIONS(description="Short operational code or acronym representing a tracking event (e.g., N41, 148, Y64)."),
+  Description STRING OPTIONS(description="Standard human-readable name of the tracking status shown in operational reports."),
+  ExtendedDescription STRING OPTIONS(description="Detailed narrative explanation of what this scan event means operationally."),
+  ShowToCustomer INT64 OPTIONS(description="Flag (1=Yes, 0=No) indicating if this tracking status is visible on customer-facing portals."),
+  Misdirected INT64 OPTIONS(description="Flag (1=Yes, 0=No) indicating the parcel was scanned at an incorrect depot or route."),
+  LeftByCF INT64 OPTIONS(description="Left By Consolidation Facility Flag"),
+  Undeliverable INT64 OPTIONS(description="Flag (1=Yes, 0=No) indicating the parcel cannot be delivered to the destination address."),
+  CageScan INT64 OPTIONS(description="Flag (1=Yes, 0=No) indicating this is a bulk scan applied to an entire freight cage or container."),
+  BBForceToTScan INT64 OPTIONS(description="BB Force To T Scan Flag"),
+  DontSendToBB INT64 OPTIONS(description="Suppress BB Transmission Flag"),
+  CanSelectInRunsheetScanning INT64 OPTIONS(description="Flag (1=Yes, 0=No) allowing drivers to manually select this status during runsheet scanning."),
+  HeaderGroup STRING OPTIONS(description="High-level grouping used to categorize statuses for UI dropdowns or reporting summaries."),
+  CFBayScan INT64 OPTIONS(description="Consolidation Facility Bay Scan Flag"),
+  ContainerScan INT64 OPTIONS(description="Flag (1=Yes, 0=No) indicating this scan applies to a sea, rail, or air container unit."),
+  Active INT64 OPTIONS(description="Flag (1=Yes, 0=No) denoting whether this scan status is actively usable in operations."),
+  Loaded DATETIME OPTIONS(description="ETL metadata timestamp indicating when this row was written to BigQuery."),
+  ProcessId INT64 OPTIONS(description="Internal identifier of the data pipeline or job that loaded this record."),
+  RecordSource STRING OPTIONS(description="Identifier of the source system providing this scan status reference data."),
+  ValidFrom DATETIME OPTIONS(description="Start timestamp for which this status configuration rule became active."),
+  ValidTo DATETIME OPTIONS(description="End timestamp for which this configuration state is active (9999-12-31 if current)."),
+  IsCurrent INT64 OPTIONS(description="Flag (1=Yes, 0=No) indicating if this is the active operational definition row."),
+  ForcedScanType STRING OPTIONS(description="System override rule that reclassifies this scan into a specific downstream event type."),
+  ExcludeFromMFYBilling INT64 OPTIONS(description="Exclude From Billing Flag"),
+  ImpactStatus INT64 OPTIONS(description="Numeric severity or operational impact rating associated with this status event."),
+  Pickup INT64 OPTIONS(description="Flag (1=Yes, 0=No) marking this scan as a customer pickup event."),
+  PickupRF INT64 OPTIONS(description="Is Pickup Route Facility Flag"),
+  DeliveryRF INT64 OPTIONS(description="Is Delivery Route Facility Flag"),
+  Delivered INT64 OPTIONS(description="Flag (1=Yes, 0=No) signaling that this scan represents final successful delivery."),
+  PrePickup INT64 OPTIONS(description="Flag (1=Yes, 0=No) for events occurring prior to physical collection (e.g., manifest created)."),
+  Problem INT64 OPTIONS(description="Flag (1=Yes, 0=No) classifying this scan as an exception or operational problem."),
+  AttemptedDelivery INT64 OPTIONS(description="Flag (1=Yes, 0=No) indicating a delivery attempt was made but not completed."),
+  CollectionRequired INT64 OPTIONS(description="Flag (1=Yes, 0=No) indicating the recipient must pick up the parcel from a depot/locker."),
+  Onforward INT64 OPTIONS(description="Flag (1=Yes, 0=No) indicating the parcel was handed to a 3rd-party agent for final delivery."),
+  Delayed INT64 OPTIONS(description="Flag (1=Yes, 0=No) indicating this scan status causes a delay in transit SLA calculation."),
+  ReadyToCollect INT64 OPTIONS(description="Flag (1=Yes, 0=No) signaling the parcel is awaiting pickup at a depot or collection point.")
+)
+PARTITION BY DATETIME_TRUNC(ValidFrom, MONTH)
+CLUSTER BY CountryName, IsCurrent, ScanStatus;

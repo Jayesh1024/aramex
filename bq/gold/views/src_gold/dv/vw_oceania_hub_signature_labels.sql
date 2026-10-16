@@ -1,0 +1,9 @@
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_Signature_Labels`
+AS
+
+
+SELECT LabelNo, COUNT(*) as Cntr
+FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_Label_Product_ServiceItem` AS s
+WHERE IsCurrent = 1
+AND ProductCode IN ( 'MYFSGR','MYFWSGR', 'MYFWSIGBUS','MYFWSIGRES')
+GROUP BY LabelNo

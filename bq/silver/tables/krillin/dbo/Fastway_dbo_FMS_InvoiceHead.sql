@@ -1,0 +1,36 @@
+DROP TABLE IF EXISTS `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.Fastway_dbo_FMS_InvoiceHead`;
+CREATE TABLE `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.Fastway_dbo_FMS_InvoiceHead`
+(
+  RFCode STRING NOT NULL,
+  InvoiceNumber INT64 NOT NULL,
+  EnteredDate DATETIME,
+  EnterTime INT64,
+  CourierInvoiceBelongsTo STRING,
+  CustomerId INT64,
+  CourierIdCommisionPaidTo STRING,
+  InvoiceTotalAmount FLOAT64,
+  TaxAmount FLOAT64,
+  AmountPaid FLOAT64,
+  Balance FLOAT64,
+  PaidOnEntry BOOL,
+  InsuranceAmount FLOAT64,
+  DissectionLines INT64,
+  CourierFloatIssuesGoTo STRING,
+  FullyPaid BOOL,
+  Committed BOOL,
+  NMId INT64,
+  InvoiceCopyDate DATETIME,
+  BatchId INT64,
+  SystemDate DATETIME,
+  CreditedAmount FLOAT64,
+  CreditedTax FLOAT64,
+  PurchaseOrderNumber STRING,
+  Comments STRING,
+  ExcludedFromBaseRate BOOL,
+  ExtractedToSAP BOOL,
+  Credit BOOL,
+  ParentRFSAP STRING,
+  ParentRFInvoiceNo INT64,
+  ingestion_time TIMESTAMP
+)
+PARTITION BY DATETIME_TRUNC(EnteredDate, MONTH);
