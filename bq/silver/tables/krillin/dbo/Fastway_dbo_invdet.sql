@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.Fastway_dbo_invdet`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.Fastway_dbo_invdet`
 (
   CountryCode INT64 NOT NULL,
   DeliveryFranchisee STRING NOT NULL,

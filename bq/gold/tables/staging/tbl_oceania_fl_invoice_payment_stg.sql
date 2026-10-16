@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_fl_InvoicePayment_Stg`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_fl_InvoicePayment_Stg`
 (
   InvoicePaymentId INT64,
   CountryId INT64,

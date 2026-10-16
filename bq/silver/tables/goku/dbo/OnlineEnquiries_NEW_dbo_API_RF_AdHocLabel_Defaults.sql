@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_API_RF_AdHocLabel_Defaults`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_API_RF_AdHocLabel_Defaults`
 (
   SystemID INT64 NOT NULL,
   Colour STRING NOT NULL,

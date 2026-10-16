@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.FWFastlabel_del_fl_Shipment`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.FWFastlabel_del_fl_Shipment`
 (
   ShipmentId INT64 NOT NULL,
   CountryId INT64,

@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_fl_ConSrv_Stg`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_fl_ConSrv_Stg`
 (
   ConId INT64,
   CountryId INT64,

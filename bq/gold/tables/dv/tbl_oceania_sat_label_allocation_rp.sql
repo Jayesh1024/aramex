@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_RP`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_RP`
 (
   LabelNo_HSK BYTES OPTIONS(description="System-generated hash key representing the unique label number and version for SCD2 tracking."),
   LabelNo STRING OPTIONS(description="Primary physical tracking barcode string printed on the parcel/satchel."),

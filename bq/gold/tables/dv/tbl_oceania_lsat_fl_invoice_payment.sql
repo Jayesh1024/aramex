@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_FL_InvoicePayment`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_FL_InvoicePayment`
 (
   InvoicePaymentId INT64 OPTIONS(description="Primary key for this specific payment application record."),
   CountryId INT64 OPTIONS(description="Numeric international country identifier for the payment entity."),

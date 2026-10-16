@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Interbranch_Stg`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Interbranch_Stg`
 (
   LabelNo STRING,
   Country STRING,

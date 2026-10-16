@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_Missing_DScans`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_Missing_DScans`
 (
   LabelNo STRING NOT NULL,
   CountryCode INT64 NOT NULL,

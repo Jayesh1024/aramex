@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.Fastway_dbo_tsections`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${KRILLIN_SILVER_DATASET_ID}.Fastway_dbo_tsections`
 (
   TSLabelNo STRING,
   TSFranchise STRING,

@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_Delete_AH_PricesWhichHaveChanged_240705`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_Delete_AH_PricesWhichHaveChanged_240705`
 (
   HistoryID INT64 NOT NULL,
   SystemID INT64 NOT NULL,

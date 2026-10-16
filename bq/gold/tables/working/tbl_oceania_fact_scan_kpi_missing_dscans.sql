@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_FactScanKPI_MissingDscans`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_FactScanKPI_MissingDscans`
 (
   LabelNo STRING NOT NULL,
   FirstScanDate DATETIME,

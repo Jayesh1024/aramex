@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_Fastway_Labels`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_Fastway_Labels`
 (
   LabelNo STRING,
   BatchId INT64,

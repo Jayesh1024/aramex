@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CustomerLinks_Stg`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CustomerLinks_Stg`
 (
   CustomerKey STRING,
   CustomerName STRING,

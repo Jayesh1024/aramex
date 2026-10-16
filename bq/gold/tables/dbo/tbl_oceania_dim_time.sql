@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Time`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Time`
 (
   Date_Key INT64 OPTIONS(description="Primary numeric surrogate key formatted as YYYYMMDD identifying the calendar date."),
   Calendar_Date DATETIME OPTIONS(description="Official calendar tracking date timestamp formatted as YYYY-MM-DD."),

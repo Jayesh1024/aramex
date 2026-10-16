@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIBulkLocalCustomer`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIBulkLocalCustomer`
 (
   CustomerKey STRING OPTIONS(description="Primary unique alphanumeric business key mapping the customer account."),
   FMSCustomerId INT64 OPTIONS(description="Customer account identifier mapped within the central Freight Management System (FMS)."),

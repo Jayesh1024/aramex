@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_Label_Product_ServiceItem`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_Label_Product_ServiceItem`
 (
   Label_Product_ServiceItem_HSK BYTES OPTIONS(description="Cryptographic hash key generated for unique line-item record identification."),
   LabelNo STRING OPTIONS(description="Tracking barcode string for the specific physical parcel or satchel item."),

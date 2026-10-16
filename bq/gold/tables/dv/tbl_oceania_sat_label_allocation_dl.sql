@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_DL`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_DL`
 (
   LabelNo_HSK BYTES OPTIONS(description="Surrogate hash of the label barcode for optimized indexing."),
   LabelNo STRING OPTIONS(description="Physical tracking barcode string."),

@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_fl_ServiceItem_Stg`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_fl_ServiceItem_Stg`
 (
   ServiceItemId INT64,
   ServiceId INT64,

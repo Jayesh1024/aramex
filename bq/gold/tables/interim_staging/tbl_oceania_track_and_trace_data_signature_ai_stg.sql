@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.InterimStaging_TrackAndTraceData_SignatureAI_Stg`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.InterimStaging_TrackAndTraceData_SignatureAI_Stg`
 (
   TrackAndTraceId INT64,
   AILabel STRING,

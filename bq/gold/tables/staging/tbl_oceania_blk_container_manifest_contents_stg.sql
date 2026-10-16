@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_BLK_ContainerManifestContents_Stg`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_BLK_ContainerManifestContents_Stg`
 (
   ContainerManifestId INT64,
   LabelNo STRING,

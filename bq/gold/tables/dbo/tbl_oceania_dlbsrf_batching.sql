@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_DLBSRFBatching`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_DLBSRFBatching`
 (
   BatchId INT64 OPTIONS(description="Primary unique numeric identifier assigned to the delivery label billing system batch run."),
   Date DATETIME OPTIONS(description="Operational calendar date when the batch billing run was created."),

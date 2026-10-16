@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${VEGETA_SILVER_DATASET_ID}.FastwayReports_dbo_TrackAndTraceDataP`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${VEGETA_SILVER_DATASET_ID}.FastwayReports_dbo_TrackAndTraceDataP`
 (
   ID INT64 NOT NULL,
   RecordID INT64,

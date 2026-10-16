@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_tblEbay_Consignments_Items_Labels`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_tblEbay_Consignments_Items_Labels`
 (
   ID INT64 NOT NULL,
   EbayConsignmentItemID INT64,

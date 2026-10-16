@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_FMS_UndTcktInvoice`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_FMS_UndTcktInvoice`
 (
   UnderTickId INT64 OPTIONS(description="Primary surrogate key identifying the underticket (under-declared parcel dimensions/weight) record."),
   CountryId INT64 OPTIONS(description="Standardized numeric country identifier key."),

@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_ControlTarget`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_ControlTarget`
 (
   Depot STRING OPTIONS(description="The unique Regional Franchisee (RF) code or central warehouse node identifier (e.g., 'BRI' for Brisbane, 'MKY' for Mackay) acting as the geographic anchor for this operational control targets definition sheet."),
   CF_Run_Number STRING OPTIONS(description="The specific localized Courier Franchisee (CF) run number, driver territory, or delivery route identifier code (e.g., '00D', 'P45') mapped to the parent depot tier."),

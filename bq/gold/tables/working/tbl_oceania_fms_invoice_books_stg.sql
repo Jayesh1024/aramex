@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_FMS_InvoiceBooks_Stg`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_FMS_InvoiceBooks_Stg`
 (
   RFCode STRING NOT NULL,
   InvoiceNumber INT64 NOT NULL,

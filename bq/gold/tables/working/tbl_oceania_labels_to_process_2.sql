@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_LabelsToProcess2`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_LabelsToProcess2`
 (
   LabelNo_HSK BYTES,
   LabelNo STRING,

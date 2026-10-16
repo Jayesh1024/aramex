@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_SubDepot_Grouping`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_SubDepot_Grouping`
 (
   CF STRING OPTIONS(description="Primary Consolidation Facility (CF) hub code at the top of the regional sorting hierarchy."),
   `Group` STRING OPTIONS(description="Regional or operational hub grouping code used to aggregate multiple depots."),

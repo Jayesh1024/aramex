@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Invoice_Label`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Invoice_Label`
 (
   Invoice_Label_HSK BYTES OPTIONS(description="Cryptographic hash key serving as the primary surrogate key for this unique bridge record."),
   Invoice_HSK BYTES OPTIONS(description="Foreign key hash linking to the Invoice Hub/Dimension table."),

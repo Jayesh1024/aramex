@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI_Delivery_Performance`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI_Delivery_Performance`
 (
   CountryCode INT64 OPTIONS(description="Numeric country code indicating operating division context."),
   PickupRF STRING OPTIONS(description="Regional Franchisee code of the origin depot handling parcel pickup collection."),

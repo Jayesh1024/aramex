@@ -1,4 +1,4 @@
-CREATE VIEW `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_vw_ebay_labels`
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_vw_ebay_labels`
 AS SELECT  
     c.ID, c.AccountId, c.EbayUserID, c.CreatedDateUTC, c.EmailAddress, 
     c.FirstName, c.LastName, c.B_CompanyName, c.B_Address1, c.B_Address2,

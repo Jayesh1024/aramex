@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${VEGETA_SILVER_DATASET_ID}.FastwayReports_dbo_DeliveryManagement_OLD`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${VEGETA_SILVER_DATASET_ID}.FastwayReports_dbo_DeliveryManagement_OLD`
 (
   id INT64 NOT NULL,
   CountryCode INT64 NOT NULL,

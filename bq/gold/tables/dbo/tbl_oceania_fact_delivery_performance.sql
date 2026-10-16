@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Delivery_Performance`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_Delivery_Performance`
 (
   ReceivedRF STRING OPTIONS(description="Regional Franchisee (RF) depot short-code where the freight parcel was initially received."),
   DeliveryRF STRING OPTIONS(description="Destination Regional Franchisee (RF) depot short-code handling final delivery."),

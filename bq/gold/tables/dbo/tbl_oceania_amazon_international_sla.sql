@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_AmazonInternationalSLA`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_AmazonInternationalSLA`
 (
   `From` STRING,
   Suburb STRING OPTIONS(description="The clear human-readable geographic locality or suburb name where the final delivery address is situated (e.g., 'KINGS CROSS', 'WATERLOO'). Mapped by the system to dictate destination courier splits."),

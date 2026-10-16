@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_CF_Productivity_AU`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_CF_Productivity_AU`
 (
   WorkDate DATE OPTIONS(description="The operational calendar tracking date (formatted as YYYY-MM-DD) for which the courier driver's daily run productivity metrics are compiled."),
   CountryCode INT64 OPTIONS(description="A standardized numeric business key indicating the operating national division or domestic branch territory context."),

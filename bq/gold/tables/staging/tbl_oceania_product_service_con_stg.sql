@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Product_ServiceCon_Stg`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Product_ServiceCon_Stg`
 (
   Product_ServiceCon_HSK BYTES,
   Product_HSK BYTES,

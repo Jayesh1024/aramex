@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Product`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Product`
 (
   Product_HSK BYTES OPTIONS(description="System-generated hash surrogate key representing the unique product code and version for SCD2 tracking."),
   Country STRING NOT NULL OPTIONS(description="Primary country market where this shipping product offering is available and priced."),

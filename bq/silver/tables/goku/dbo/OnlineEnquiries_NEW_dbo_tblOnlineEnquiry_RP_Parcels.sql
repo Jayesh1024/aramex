@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_tblOnlineEnquiry_RP_Parcels`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_tblOnlineEnquiry_RP_Parcels`
 (
   id INT64 NOT NULL,
   rpid INT64,

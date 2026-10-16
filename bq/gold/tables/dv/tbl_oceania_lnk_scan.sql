@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Scan`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Scan`
 (
   Scan_HSK BYTES OPTIONS(description="Hashed surrogate key uniquely identifying the scan event."),
   FranchiseeCode_HSK BYTES OPTIONS(description="Hashed surrogate key representing the Regional Franchisee depot code."),

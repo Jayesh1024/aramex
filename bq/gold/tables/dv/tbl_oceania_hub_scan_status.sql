@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_ScanStatus`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_ScanStatus`
 (
   ScanStatus_HSK BYTES OPTIONS(description="Cryptographic hash key serving as the primary surrogate key for a unique scan status entity."),
   CountryName STRING OPTIONS(description="The country or geographic market where this specific scan status nomenclature is used."),

@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_Product_ServiceCon`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_Product_ServiceCon`
 (
   Product_ServiceCon_HSK BYTES OPTIONS(description="Cryptographic hash key generated for unique consignment-service record identification."),
   Product_HSK BYTES OPTIONS(description="Cryptographic hash key referencing the parent product catalog item."),

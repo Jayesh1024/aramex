@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_FL_InvoiceHeader`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LSAT_FL_InvoiceHeader`
 (
   InvoiceHeaderId INT64 OPTIONS(description="Primary surrogate key for the invoice header record."),
   BatchId INT64 OPTIONS(description="Foreign key linking the invoice to a specific automated billing processing run."),

@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Label_Address`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Label_Address`
 (
   LabelNo_HSK BYTES OPTIONS(description="Cryptographic hash key generated from the label barcode, serving as the primary surrogate key."),
   Pickup_Address_HSK BYTES OPTIONS(description="Foreign key hash linking the label to its origin/collection address in the Address Dimension."),

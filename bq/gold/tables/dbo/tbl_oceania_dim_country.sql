@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country`
 (
   CountryCode INT64 OPTIONS(description="Standard numeric or ISO code identifying the country context."),
   CountryName STRING OPTIONS(description="Official localized name of the country entity."),

@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_tblFastLabel_Consignment_Items`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_tblFastLabel_Consignment_Items`
 (
   ItemID INT64 NOT NULL,
   ConsignmentID INT64,

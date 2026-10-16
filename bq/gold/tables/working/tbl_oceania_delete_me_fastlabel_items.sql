@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_DeleteMe_FastlabelItems`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_DeleteMe_FastlabelItems`
 (
   LabelNo STRING,
   CountryCode INT64,

@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_PBI-1803-missing-rows`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_PBI-1803-missing-rows`
 (
   RFCode STRING,
   InvoiceNumber STRING,

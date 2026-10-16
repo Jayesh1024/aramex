@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_FWFastlabel_ClickAndCollect`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_FWFastlabel_ClickAndCollect`
 (
   Id INT64 NOT NULL,
   Label STRING,

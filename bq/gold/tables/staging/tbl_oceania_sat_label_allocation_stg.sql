@@ -1,4 +1,4 @@
-CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_SAT_Label_Allocation_Stg`
+CREATE OR REPLACE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_SAT_Label_Allocation_Stg`
 (
   LabelNo_HSK BYTES,
   LabelNo STRING,
