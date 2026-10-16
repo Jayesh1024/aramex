@@ -229,3 +229,4 @@ def get_yesterday_eod_iso() -> str:
     """SSIS equivalent: `CONVERT(varchar(10), DATEADD(DAY, -1, GETDATE()), 120) + 'T23:59:59.999'`."""
     d = datetime.utcnow().date() - timedelta(days=1)
     return f"{d.isoformat()}T23:59:59.999"
+# dummy change
