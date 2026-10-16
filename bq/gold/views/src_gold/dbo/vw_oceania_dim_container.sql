@@ -1,0 +1,4 @@
+CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Container` AS(
+SELECT Container
+  FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_HUB_Container`
+ )
