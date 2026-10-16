@@ -24,7 +24,7 @@ BEGIN
         INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_KPI_Src_Stg` (
             LabelNo, CountryCode, ScanDateTime, ScanType, ScanStatus, FranchiseeCode, 
             CourierNumber, ScanDate, CreatedOn, FromRf, FromCf, ToRf, ToCf, 
-            ToLocality, ToPostalCode, RealisedDate, Zone, CustomerId
+            ToLocality, ToPostalCode, RealisedDate, Zone, CustomerId, TrackAndTraceID
         )
         SELECT 
             MF.LabelNo,
