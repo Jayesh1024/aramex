@@ -1,0 +1,13 @@
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_LoadLog_BKUP`
+(
+  ID STRING DEFAULT GENERATE_UUID() NOT NULL,
+  Component STRING NOT NULL,
+  ProcessID INT64 NOT NULL,
+  Started DATETIME NOT NULL,
+  Ended DATETIME,
+  Result STRING,
+  ErrorMessage STRING,
+  Inserted INT64,
+  Updated INT64,
+  Errors INT64
+);
