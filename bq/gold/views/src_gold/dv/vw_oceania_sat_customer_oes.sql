@@ -1,5 +1,0 @@
-CREATE OR REPLACE VIEW `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Customer_OES`
-AS
-SELECT 
-    *
-FROM `${PROJECT_ID}.${GOKU_SILVER_DATASET_ID}.OnlineEnquiries_NEW_dbo_tblCustomer`
