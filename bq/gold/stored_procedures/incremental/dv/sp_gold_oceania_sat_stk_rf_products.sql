@@ -67,6 +67,19 @@ BEGIN
         -- Catch any system errors and log the failure
         SET v_Result = 'Failed';
         SET v_ErrorMessage = @@error.message;
+        SET v_Ended = CURRENT_DATETIME();
+        CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
+            v_Component,
+            -1,                 
+            v_Started,
+            v_Ended,
+            v_Result,
+            v_ErrorMessage,
+            v_Inserted,         
+            -1,
+            -1
+        );
+        RAISE USING MESSAGE = v_ErrorMessage;
     END;
 
     -- OPTION 2: Changed from CURRENT_TIMESTAMP() to CURRENT_DATETIME()

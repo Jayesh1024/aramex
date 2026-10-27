@@ -123,6 +123,19 @@ BEGIN
     SET v_Result       = CONCAT('Failed - Last ID = ', CAST(v_LastId AS STRING));
     SET v_ErrorMessage = @@error.message;
 
+    SET v_Ended = CURRENT_DATETIME();
+    CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
+      v_Component,
+      p_ProcessId,
+      v_Started,
+      v_Ended,
+      v_Result,
+      v_ErrorMessage,
+      v_Inserted,
+      -1,
+      -1
+    );
+    RAISE USING MESSAGE = CONCAT(v_Result, ': ', v_ErrorMessage);
   END;
 
   -- Record load metrics in log

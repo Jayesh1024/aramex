@@ -425,16 +425,12 @@ BEGIN
             p_ProcessID, v_Started, v_Ended, v_Result, v_ErrorMessage,
             v_Inserted, v_Updated, -1
         );
-        RETURN;
+        RAISE USING MESSAGE = CONCAT(v_Result, ': ', v_ErrorMessage);
     END;
 
     -- -----------------------------------------------------------------------
-    -- Step 4: Inserts (skipped if updates failed)
+    -- Step 4: Inserts (not reached if updates failed - the Updates handler raises)
     -- -----------------------------------------------------------------------
-    IF v_Result != 'Success' THEN
-        RETURN;
-    END IF;
-
     SET v_Step = 'Inserts';
     SET v_Started = CURRENT_DATETIME();
     SET v_Loaded = CURRENT_DATETIME();
@@ -544,7 +540,7 @@ BEGIN
             p_ProcessID, v_Started, v_Ended, v_Result, v_ErrorMessage,
             v_Inserted, v_Updated, -1
         );
-        RETURN;
+        RAISE USING MESSAGE = CONCAT(v_Result, ': ', v_ErrorMessage);
     END;
 
     DROP TABLE IF EXISTS LabelsToProcess;

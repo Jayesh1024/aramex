@@ -271,6 +271,20 @@ DECLARE v_Component     STRING DEFAULT 'dbo_Load_Fact_KPI_Priority';
     SET v_Result       = CONCAT('Failed (', v_Step, ')');
     SET v_ErrorMessage = @@error.message;
 
+    SET v_Ended        = CURRENT_DATETIME();
+    SET v_SubComponent = CONCAT(v_Component, ' (', v_Step, ')');
+    CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
+      v_SubComponent,
+      p_ProcessId,
+      v_Started,
+      v_Ended,
+      v_Result,
+      v_ErrorMessage,
+      v_Inserted,
+      v_Updated,
+      -1
+    );
+    RAISE USING MESSAGE = CONCAT(v_Result, ': ', v_ErrorMessage);
   END;
 
   -- -----------------------------------------------------------------------

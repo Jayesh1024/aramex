@@ -78,6 +78,19 @@ BEGIN
         ROLLBACK TRANSACTION;
         SET Result       = 'Failed';
         SET ErrorMessage = @@error.message;
+        SET Ended = CURRENT_DATETIME();
+        CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
+            Component,
+            p_ProcessID,
+            Started,
+            Ended,
+            Result,
+            ErrorMessage,
+            Inserted,
+            Updated,
+            -1
+        );
+        RAISE USING MESSAGE = ErrorMessage;
     END;
 
     -- Record load metrics in log (Clean exit, safely tracking Failure or Success states)

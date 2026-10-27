@@ -614,6 +614,19 @@ BEGIN
     EXCEPTION WHEN ERROR THEN
         SET v_Result = CONCAT('Failed - loading ', v_Step, ' data');
         SET v_ErrorMessage = @@error.message;
+        SET v_Ended = CURRENT_DATETIME();
+        CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
+            v_Component,
+            p_ProcessID,
+            v_Started,
+            v_Ended,
+            v_Result,
+            v_ErrorMessage,
+            v_Inserted,
+            0,
+            -1
+        );
+        RAISE USING MESSAGE = CONCAT(v_Result, ': ', v_ErrorMessage);
     END;
 
     -- Final Master Logging
