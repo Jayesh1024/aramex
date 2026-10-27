@@ -27,6 +27,7 @@ DAGS_TO_UNPAUSE = [
     "load_cf_productivity_au",
     "ssis_skeleton_hub_label_mf_only",
     "ssis_skeleton_dls_manual_pricing",
+    "ssis_skeleton_fact_kpi"
 ]
 
 
