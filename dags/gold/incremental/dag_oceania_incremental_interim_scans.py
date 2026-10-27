@@ -1,11 +1,13 @@
 from airflow import DAG
 from airflow.operators.trigger_dagrun import TriggerDagRunOperator
 import pendulum
+from Oceania.utils.callbacks import on_task_failure
 
 default_args = {
     'owner': 'airflow',
      # <-- Tells tasks to wait for their previous run to succeed
     'retries': 3,
+    'on_failure_callback': on_task_failure,
 }
 
 with DAG(

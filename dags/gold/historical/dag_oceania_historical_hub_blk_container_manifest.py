@@ -8,6 +8,7 @@ from airflow.operators.python import PythonOperator
 from airflow.providers.google.cloud.operators.bigquery import BigQueryInsertJobOperator
 from airflow.utils.task_group import TaskGroup
 from Oceania.utils.getValue import allocate_negative_sentinel_processid, get_last_value
+from Oceania.utils.callbacks import on_task_failure
 
 GCP_PROJECT_ID = Variable.get("PROJECT_ID")
 SP_DATASET_ID = Variable.get("SP_DATASET_ID")
@@ -19,7 +20,12 @@ _TASK_ID_GET_PROCESS_ID = "package_get_processid"
 _TASK_ID_GET_LAST_SCAN = "tg_package_staging.package_staging_get_last_containercontents_lastscandate"
 
 
+default_args = {
+    "on_failure_callback": on_task_failure,
+}
+
 with DAG(
+    default_args=default_args,
     dag_id="ssis_skeleton_hub_blkcontainermanifest_Hist",
     start_date=datetime(2024, 1, 1),
     schedule=None,

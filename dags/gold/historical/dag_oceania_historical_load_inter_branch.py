@@ -6,8 +6,14 @@ from airflow.operators.trigger_dagrun import TriggerDagRunOperator
 from airflow.providers.google.cloud.operators.bigquery import BigQueryInsertJobOperator
 from airflow.utils.task_group import TaskGroup
 import pendulum
+from Oceania.utils.callbacks import on_task_failure
+
+default_args = {
+    "on_failure_callback": on_task_failure,
+}
 
 with DAG(
+    default_args=default_args,
     dag_id="load_interbranch_hist",
     start_date=pendulum.datetime(2026, 4, 1, tz="Pacific/Auckland"),
     schedule_interval=None,

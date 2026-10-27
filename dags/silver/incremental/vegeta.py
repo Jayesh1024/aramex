@@ -14,12 +14,14 @@ from Oceania.utils.utils_slv_inc import (
     update_silver_audit,
     check_and_create_external_table
 )
+from Oceania.utils.callbacks import on_task_failure
 
 default_args = {
     "owner": "data-eng",
     "start_date": datetime(2025, 1, 1),
     "retries": 2,
-    "retry_delay": timedelta(minutes=2)
+    "retry_delay": timedelta(minutes=2),
+    "on_failure_callback": on_task_failure,
 }
 
 # ---- SOURCE -----

@@ -17,6 +17,7 @@ from airflow.utils.task_group import TaskGroup
 from airflow.operators.python import PythonOperator
 from airflow.providers.google.cloud.operators.bigquery import BigQueryInsertJobOperator
 from Oceania.utils.getValue import get_last_value
+from Oceania.utils.callbacks import on_task_failure
 
 GCP_PROJECT_ID = Variable.get("PROJECT_ID")
 SP_DATASET_ID = Variable.get("SP_DATASET_ID")
@@ -32,7 +33,8 @@ _TASK_IDS_LASTDATE_FMS_INVOICE = "tg_package_staging.package_staging_get_lastdat
 
 default_args = {
     'owner': 'airflow',
-    'retries': 3
+    'retries': 3,
+    'on_failure_callback': on_task_failure,
 }
 
 with DAG(

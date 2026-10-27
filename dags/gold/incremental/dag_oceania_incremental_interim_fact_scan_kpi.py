@@ -21,6 +21,7 @@ from airflow.operators.python import PythonOperator
 from airflow.providers.google.cloud.operators.bigquery import BigQueryInsertJobOperator
 from airflow.utils.task_group import TaskGroup
 from Oceania.utils.getValue import allocate_negative_sentinel_processid
+from Oceania.utils.callbacks import on_task_failure
 
 GCP_PROJECT_ID = Variable.get("PROJECT_ID")
 SP_DATASET_ID = Variable.get("SP_DATASET_ID")
@@ -34,7 +35,8 @@ _TASK_ID_GET_PROCESS_ID = "tg_package_staging.package_staging_get_processid"
 
 default_args = {
     'owner': 'airflow',
-    'retries': 3
+    'retries': 3,
+    'on_failure_callback': on_task_failure,
 }
 
 with DAG(

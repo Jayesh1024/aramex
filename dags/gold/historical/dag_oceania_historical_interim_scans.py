@@ -1,8 +1,14 @@
 from airflow import DAG
 from airflow.operators.trigger_dagrun import TriggerDagRunOperator
 import pendulum
+from Oceania.utils.callbacks import on_task_failure
+
+default_args = {
+    "on_failure_callback": on_task_failure,
+}
 
 with DAG(
+    default_args=default_args,
     dag_id="ssis_skeleton_interim_scans_Hist",
     start_date=pendulum.datetime(2026, 4, 1, tz="Pacific/Auckland"),
     schedule_interval=None,

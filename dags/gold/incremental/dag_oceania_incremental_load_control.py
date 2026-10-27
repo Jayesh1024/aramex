@@ -40,6 +40,7 @@ from airflow.utils.task_group import TaskGroup
 import pendulum
 
 from Oceania.utils.getValue import get_next_process_id
+from Oceania.utils.callbacks import on_task_failure
 
 GCP_PROJECT_ID = Variable.get("PROJECT_ID")
 SP_DATASET_ID = Variable.get("SP_DATASET_ID")
@@ -55,7 +56,8 @@ _GET_PROCESSID_XCOM = (
 
 default_args = {
     'owner': 'airflow',
-    'retries': 3
+    'retries': 3,
+    'on_failure_callback': on_task_failure,
 }
 
 with DAG(

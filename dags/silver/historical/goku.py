@@ -11,6 +11,7 @@ from airflow.utils.trigger_rule import TriggerRule
 from airflow.providers.google.cloud.transfers.gcs_to_bigquery import GCSToBigQueryOperator
 from airflow.operators.empty import EmptyOperator
 from Oceania.utils.utils_slv_hist import fetch_config, create_ext_tables, ctas_silver_from_ext,insert_audit_records, fail_dag
+from Oceania.utils.callbacks import on_task_failure
 
 
 
@@ -41,6 +42,7 @@ lower_SOURCE = SOURCE.lower()
 
 default_args = {
     "start_date": datetime(2026, 3, 1),
+    "on_failure_callback": on_task_failure,
 }
 
 dag = DAG(

@@ -11,6 +11,7 @@ from airflow import DAG
 from airflow.models import Variable
 from airflow.providers.google.cloud.operators.bigquery import BigQueryInsertJobOperator
 from airflow.utils.task_group import TaskGroup
+from Oceania.utils.callbacks import on_task_failure
 
 GCP_PROJECT_ID = Variable.get("PROJECT_ID")
 SP_DATASET_ID = Variable.get("SP_DATASET_ID")
@@ -22,7 +23,8 @@ GCP_CONN_ID = Variable.get("GCP_CONN_ID")
 
 default_args = {
     'owner': 'airflow',
-    'retries': 3
+    'retries': 3,
+    'on_failure_callback': on_task_failure,
 }
 
 with DAG(
