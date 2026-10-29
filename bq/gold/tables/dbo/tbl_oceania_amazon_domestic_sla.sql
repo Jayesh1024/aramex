@@ -9,3 +9,4 @@ CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_AmazonDomesticSLA`
   From_BRI STRING OPTIONS(description="The formal operational transit duration baseline standard or target Service Level Agreement (SLA) window (measured in net business days or hours) required to distribute packages from the primary Brisbane (BRI) distribution hub warehouse node to this destination suburb.")
 )
 CLUSTER BY Suburb, SuburbPostcode, Postcode;
+----
