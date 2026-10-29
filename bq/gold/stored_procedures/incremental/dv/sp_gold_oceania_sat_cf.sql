@@ -8,6 +8,12 @@ BEGIN
     DECLARE DefaultValidTo   DATETIME DEFAULT DATETIME '9999-12-31 00:00:00';
     DECLARE Loaded           DATETIME DEFAULT CURRENT_DATETIME();
 
+    DECLARE Component    STRING DEFAULT 'dv_Load_SAT_CF';
+    DECLARE Started      DATETIME DEFAULT CURRENT_DATETIME();
+    DECLARE Ended        DATETIME;
+    DECLARE Result       STRING;
+    DECLARE ErrorMessage STRING;
+
     BEGIN
 
         -- -----------------------------------------------------------------------
@@ -169,7 +175,21 @@ BEGIN
         );
 
     EXCEPTION WHEN ERROR THEN
-        RAISE USING MESSAGE = 'dv_Load_SAT_CF failed: ' || @@error.message;
+        SET Result       = 'Failed';
+        SET ErrorMessage = @@error.message;
+        SET Ended        = CURRENT_DATETIME();
+        CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
+            Component,
+            p_ProcessID,
+            Started,
+            Ended,
+            Result,
+            ErrorMessage,
+            0,
+            0,
+            -1
+        );
+        RAISE USING MESSAGE = 'dv_Load_SAT_CF failed: ' || ErrorMessage;
     END;
 
 END;

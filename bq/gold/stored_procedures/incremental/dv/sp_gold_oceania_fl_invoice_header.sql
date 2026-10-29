@@ -109,6 +109,19 @@ BEGIN
   EXCEPTION WHEN ERROR THEN
     SET v_Result = 'Failed';
     SET v_ErrorMessage = @@error.message;
+    SET v_Ended = CURRENT_DATETIME();
+    CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
+      v_Component,
+      p_ProcessId,
+      v_Started,
+      v_Ended,
+      v_Result,
+      v_ErrorMessage,
+      v_Inserted,
+      v_Updated,
+      -1
+    );
+    RAISE USING MESSAGE = v_ErrorMessage;
   END;
 
   -- Logging Rule: Every translated SP MUST end with CALL Staging_SaveLog covering success and failure

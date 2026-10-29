@@ -157,6 +157,19 @@ SET v_Result = CONCAT('Failed (', v_Step, ')');
 
 SET v_ErrorMessage = @@error.message;
 
+    SET v_Ended = CURRENT_DATETIME();
+    CALL
+      `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
+        v_Component,
+        p_ProcessID,
+        v_Started,
+        v_Ended,
+        v_Result,
+        v_ErrorMessage,
+        v_Inserted,
+        v_Updated,
+        -1);
+    RAISE USING MESSAGE = CONCAT(v_Result, ': ', v_ErrorMessage);
 END;
 
 SET v_Ended = CURRENT_DATETIME();

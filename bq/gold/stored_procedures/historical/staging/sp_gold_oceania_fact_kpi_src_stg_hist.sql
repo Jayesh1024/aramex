@@ -85,5 +85,6 @@ BEGIN
             -1,
             -1
         );
+        RAISE USING MESSAGE = v_ErrorMessage;
     END;
 END;

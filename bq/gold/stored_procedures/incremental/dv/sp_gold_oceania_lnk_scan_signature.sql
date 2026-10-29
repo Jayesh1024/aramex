@@ -52,7 +52,19 @@ BEGIN
     EXCEPTION WHEN ERROR THEN
         SET Result       = 'Failed';
         SET ErrorMessage = @@error.message;
-
+        SET Ended        = CURRENT_DATETIME();
+        CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
+            Component,
+            ProcessID,
+            Started,
+            Ended,
+            Result,
+            ErrorMessage,
+            Inserted,
+            -1,
+            -1
+        );
+        RAISE USING MESSAGE = ErrorMessage;
     END;
 
     -- Record load metrics in log

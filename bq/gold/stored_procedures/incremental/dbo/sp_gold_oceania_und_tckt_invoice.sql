@@ -118,6 +118,19 @@ BEGIN
     EXCEPTION WHEN ERROR THEN
         SET v_Result = FORMAT('Failed (%s)', v_Step);
         SET v_ErrorMessage = @@error.message;
+        SET v_Ended = CURRENT_DATETIME();
+        CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
+            v_Component,
+            p_ProcessID,
+            v_Started,      -- Now a DATETIME
+            v_Ended,        -- Now a DATETIME
+            v_Result,
+            v_ErrorMessage,
+            -1,              
+            v_AffectedRows, 
+            -1
+        );
+        RAISE USING MESSAGE = CONCAT(v_Result, ': ', v_ErrorMessage);
     END;
 
     -- OPTION 2: Changed from CURRENT_TIMESTAMP() to CURRENT_DATETIME()

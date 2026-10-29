@@ -110,6 +110,10 @@ BEGIN
     EXCEPTION WHEN ERROR THEN
         SET Result       = 'Failed (' || Step || ')';
         SET ErrorMessage = @@error.message;
+        CALL `${PROJECT_ID}.${SP_DATASET_ID}.SaveLog`(
+            Component || ' (Final)', ProcessID, Started, CURRENT_DATETIME(), Result, ErrorMessage, Inserted, Updated
+        );
+        RAISE USING MESSAGE = CONCAT(Result, ': ', ErrorMessage);
     END;
 
     -------------------------
@@ -165,6 +169,10 @@ BEGIN
     EXCEPTION WHEN ERROR THEN
         SET Result       = 'Failed (' || Step || ')';
         SET ErrorMessage = @@error.message;
+        CALL `${PROJECT_ID}.${SP_DATASET_ID}.SaveLog`(
+            Component || ' (Final)', ProcessID, Started, CURRENT_DATETIME(), Result, ErrorMessage, Inserted, Updated
+        );
+        RAISE USING MESSAGE = CONCAT(Result, ': ', ErrorMessage);
     END;
 
     -- Final Log

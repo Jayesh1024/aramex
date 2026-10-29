@@ -21,6 +21,7 @@ from airflow.operators.python import PythonOperator
 from airflow.providers.google.cloud.operators.bigquery import BigQueryInsertJobOperator
 from airflow.utils.task_group import TaskGroup
 from Oceania.utils.getValue import get_last_value
+from Oceania.utils.callbacks import on_task_failure
 
 # --- Project Configuration ---
 GCP_PROJECT_ID = Variable.get("PROJECT_ID")
@@ -32,7 +33,8 @@ _TASK_ID_GET_LAST_ID = "tg_package_source2_dynamiclabel_dl.package_source2_dynam
 
 default_args = {
     'owner': 'airflow',
-    'retries': 3
+    'retries': 3,
+    'on_failure_callback': on_task_failure,
 }
 
 with DAG(

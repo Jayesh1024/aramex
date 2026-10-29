@@ -9,6 +9,7 @@ from airflow.providers.google.cloud.operators.bigquery import BigQueryInsertJobO
 from airflow.utils.task_group import TaskGroup
 
 from Oceania.utils.getValue import get_last_value
+from Oceania.utils.callbacks import on_task_failure
 
 # Defaults align with `airflowBQDags/config/template_config.env` when env is unset.
 GCP_PROJECT_ID = Variable.get("PROJECT_ID")
@@ -53,7 +54,12 @@ _COUNTRY_BRANCHES: tuple[dict[str, Any], ...] = (
 _COPY_COUNTRY_TO_SHARED_SP = "Staging_Copy_PickupRequest_Country_To_Stg"
 
 
+default_args = {
+    "on_failure_callback": on_task_failure,
+}
+
 with DAG(
+    default_args=default_args,
     dag_id="ssis_skeleton_loadpickuprequests_Hist",
     start_date=datetime(2024, 1, 1),
     schedule=None,

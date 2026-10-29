@@ -2,12 +2,18 @@ from airflow import DAG
 from airflow.models import Variable
 from airflow.providers.google.cloud.operators.bigquery import BigQueryInsertJobOperator
 import pendulum
+from Oceania.utils.callbacks import on_task_failure
 
 GCP_PROJECT_ID = Variable.get("PROJECT_ID")
 SP_DATASET_ID = Variable.get("SP_DATASET_ID")
 GCP_CONN_ID = Variable.get("GCP_CONN_ID")
 
+default_args = {
+    "on_failure_callback": on_task_failure,
+}
+
 with DAG(
+    default_args=default_args,
     dag_id="load_cf_productivity_nz_Hist",
     start_date=pendulum.datetime(2026, 4, 1, tz="Pacific/Auckland"),
     schedule=None,

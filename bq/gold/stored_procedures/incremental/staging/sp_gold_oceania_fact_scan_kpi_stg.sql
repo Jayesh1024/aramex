@@ -242,6 +242,19 @@ BEGIN
     EXCEPTION WHEN ERROR THEN
         SET v_Result = 'Failed';
         SET v_ErrorMessage = @@error.message;
+        SET v_Ended = CURRENT_DATETIME();
+        CALL `${PROJECT_ID}.${SP_DATASET_ID}.Staging_SaveLog`(
+            v_Component,
+            p_ProcessID,
+            v_Started,
+            v_Ended,
+            v_Result,
+            v_ErrorMessage,
+            v_Inserted,
+            -1,
+            -1
+        );
+        RAISE USING MESSAGE = v_ErrorMessage;
     END;
 
     -- OPTION 2: Logging logic

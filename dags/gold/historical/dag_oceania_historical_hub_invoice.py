@@ -15,13 +15,19 @@ from airflow.models import Variable
 from airflow import DAG
 from airflow.utils.task_group import TaskGroup
 from airflow.providers.google.cloud.operators.bigquery import BigQueryInsertJobOperator
+from Oceania.utils.callbacks import on_task_failure
 
 GCP_PROJECT_ID = Variable.get("PROJECT_ID")
 SP_DATASET_ID = Variable.get("SP_DATASET_ID")
 TARGET_DATASET_ID = Variable.get("TARGET_DATASET_ID")
 GCP_CONN_ID = Variable.get("GCP_CONN_ID")
 
+default_args = {
+    "on_failure_callback": on_task_failure,
+}
+
 with DAG(
+    default_args=default_args,
     dag_id="ssis_skeleton_hub_invoice_Hist",
     start_date=datetime(2024, 1, 1),
     schedule=None,

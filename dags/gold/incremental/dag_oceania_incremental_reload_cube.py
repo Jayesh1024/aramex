@@ -11,6 +11,7 @@ import json
 import subprocess
 import requests
 from Oceania.utils.run_sql_bq import main
+from Oceania.utils.callbacks import on_task_failure
 
 WEBSERVER_URL = Variable.get("COMPOSER_WEBSERVER_URL")
 
@@ -27,6 +28,7 @@ DAGS_TO_UNPAUSE = [
     "load_cf_productivity_au",
     "ssis_skeleton_hub_label_mf_only",
     "ssis_skeleton_dls_manual_pricing",
+    "ssis_skeleton_fact_kpi"
 ]
 
 
@@ -55,6 +57,7 @@ default_args = {
     "email_on_retry": False,
     "retries": 2,
     "retry_delay": timedelta(minutes=5),
+    "on_failure_callback": on_task_failure,
 }
 
 # Arguments required by run_sql_bq.py

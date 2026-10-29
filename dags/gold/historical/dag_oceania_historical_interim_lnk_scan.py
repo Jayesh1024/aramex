@@ -20,6 +20,7 @@ from airflow.operators.python import PythonOperator
 from airflow.providers.google.cloud.operators.bigquery import BigQueryInsertJobOperator
 from airflow.utils.task_group import TaskGroup
 from Oceania.utils.getValue import allocate_negative_sentinel_processid
+from Oceania.utils.callbacks import on_task_failure
 
 GCP_PROJECT_ID = Variable.get("PROJECT_ID")
 SP_DATASET_ID = Variable.get("SP_DATASET_ID")
@@ -30,7 +31,12 @@ GCP_CONN_ID = Variable.get("GCP_CONN_ID")
 _TASK_ID_GET_PROCESS_ID = "tg_package_staging.package_staging_get_processid"
 
 
+default_args = {
+    "on_failure_callback": on_task_failure,
+}
+
 with DAG(
+    default_args=default_args,
     dag_id="ssis_skeleton_interim_lnk_scan_Hist",
     start_date=datetime(2024, 1, 1),
     schedule=None,
