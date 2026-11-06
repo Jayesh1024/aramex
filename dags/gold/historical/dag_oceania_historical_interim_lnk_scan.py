@@ -1,0 +1,257 @@
+"""
+Completed DAG for SSIS package: Interim_LNK_Scan
+Migration: SSIS -> BigQuery
+
+Combines the InterimStaging variant of LNK_Scan loading and the SignatureAI
+sub-branch. Uses the negative-sentinel ProcessID scheme and two separate
+LoadControl RecordSources (RecordSource1=SignatureAI, RecordSource3=TrackAndTrace).
+
+See DAG_COMPLETION_NOTES.md §Interim_LNK_Scan for SP-name inferences on
+the TrackAndTrace and SignatureAI pipelines (the BQ layer uses
+`InterimStaging_load_<TableName>` — mirrors HUB_Invoice conventions).
+"""
+from __future__ import annotations
+
+from datetime import datetime
+
+from airflow import DAG
+from airflow.models import Variable
+from airflow.operators.python import PythonOperator
+from airflow.providers.google.cloud.operators.bigquery import BigQueryInsertJobOperator
+from airflow.utils.task_group import TaskGroup
+from Oceania.utils.getValue import allocate_negative_sentinel_processid
+from Oceania.utils.callbacks import on_task_failure
+
+GCP_PROJECT_ID = Variable.get("PROJECT_ID")
+SP_DATASET_ID = Variable.get("SP_DATASET_ID")
+TARGET_DATASET_ID = Variable.get("TARGET_DATASET_ID")
+GCP_CONN_ID = Variable.get("GCP_CONN_ID")
+
+
+_TASK_ID_GET_PROCESS_ID = "tg_package_staging.package_staging_get_processid"
+
+
+default_args = {
+    "on_failure_callback": on_task_failure,
+}
+
+with DAG(
+    default_args=default_args,
+    dag_id="ssis_skeleton_interim_lnk_scan_Hist",
+    start_date=datetime(2024, 1, 1),
+    schedule=None,
+    catchup=False,
+    tags=["ssis", "skeleton", "interim_lnk_scan", "Historical"],
+    params={
+        "DisableFinal": 0,
+        "DisableStaging": 0,
+        "process_id": -50000,
+        "RecordSource1": 'TrackAndTraceData_SignatureAI',
+        "RecordSourceLNKScanSignatureAI": 'TTSignatureAI',
+        "RecordSource3": 'TrackAndTraceID',
+    },
+) as dag:
+
+    _xcom_processid = f"{{{{ ti.xcom_pull(task_ids='{_TASK_ID_GET_PROCESS_ID}') }}}}"
+
+    with TaskGroup(group_id="tg_package_staging") as tg_staging:
+        # STOCK:SEQUENCE — ref_id: Package\Staging
+
+        # ref_id: Package\Staging\Get ProcessID — negative sentinel (< -99999)
+        op_18 = PythonOperator(
+            task_id="package_staging_get_processid",
+            python_callable=allocate_negative_sentinel_processid,
+            op_kwargs={
+                "project_id": GCP_PROJECT_ID,
+                "dataset_id": TARGET_DATASET_ID,
+            },
+        )
+
+        # ref_id: Package\Staging\Truncate Staging tables
+        op_21 = BigQueryInsertJobOperator(
+            task_id="package_staging_truncate_staging_tables",
+            gcp_conn_id=GCP_CONN_ID,
+            location="europe-west2",
+            configuration={
+                "query": {
+                    "query": (
+                        f"TRUNCATE TABLE `{TARGET_DATASET_ID}.InterimStaging_TrackAndTrace_Stg`;\n"
+                        f"TRUNCATE TABLE `{TARGET_DATASET_ID}.InterimStaging_TrackAndTraceData_SignatureAI_Stg`;"
+                    ),
+                    "useLegacySql": False,
+                }
+            },
+            job_id="bq_gold_transformation_oceania",
+        )
+
+        # ref_id: Package\Staging\Load TrackAndTrace SignatureAI — historical full load (no watermark)
+        op_19 = BigQueryInsertJobOperator(
+            task_id="package_staging_load_trackandtrace_signatureai",
+            gcp_conn_id=GCP_CONN_ID,
+            location="europe-west2",
+            configuration={
+                "query": {
+                    "query": (
+                        f"CALL `{SP_DATASET_ID}.sp_load_InterimStaging_TrackAndTraceData_SignatureAI_Stg_Hist`();"
+                    ),
+                    "useLegacySql": False,
+                }
+            },
+            job_id="bq_gold_transformation_oceania",
+        )
+
+        # ref_id: Package\Staging\Load TrackAndTrace_Stg — historical full load (no watermark)
+        op_20 = BigQueryInsertJobOperator(
+            task_id="package_staging_load_trackandtrace_stg",
+            gcp_conn_id=GCP_CONN_ID,
+            location="europe-west2",
+            configuration={
+                "query": {
+                    "query": (
+                        f"CALL `{SP_DATASET_ID}.sp_load_InterimStaging_TrackAndTrace_Stg_Hist`();"
+                    ),
+                    "useLegacySql": False,
+                }
+            },
+            job_id="bq_gold_transformation_oceania",
+        )
+
+        op_18 >> op_21 >> [op_19, op_20]
+
+    with TaskGroup(group_id="tg_package_final") as tg_final:
+        # STOCK:SEQUENCE — ref_id: Package\Final
+
+        with TaskGroup(group_id="tg_package_final_load_lnk") as tg_lnk:
+            # STOCK:SEQUENCE — ref_id: Package\Final\Load LNK
+
+            # ref_id: Package\Final\Load LNK\Truncate Staging Tables
+            op_10 = BigQueryInsertJobOperator(
+                task_id="package_final_load_lnk_truncate_staging_tables",
+                gcp_conn_id=GCP_CONN_ID,
+                location="europe-west2",
+                configuration={
+                    "query": {
+                        "query": (
+                            f"TRUNCATE TABLE `{TARGET_DATASET_ID}.Staging_Scans_Stg`;\n"
+                            f"TRUNCATE TABLE `{TARGET_DATASET_ID}.Staging_LNK_Scan_Stg`;"
+                        ),
+                        "useLegacySql": False,
+                    }
+                },
+                job_id="bq_gold_transformation_oceania",
+            )
+
+            # ref_id: Package\Final\Load LNK\Interim Load_Scans_Stg — interimStaging_Interim_Load_Scans_Stg(ProcessId)
+            op_5 = BigQueryInsertJobOperator(
+                task_id="package_final_load_lnk_interim_load_scans_stg",
+                gcp_conn_id=GCP_CONN_ID,
+                location="europe-west2",
+                configuration={
+                    "query": {
+                        "query": (
+                            f"CALL `{SP_DATASET_ID}.interimStaging_Interim_Load_Scans_Stg`("
+                            f"{_xcom_processid});"
+                        ),
+                        "useLegacySql": False,
+                    }
+                },
+                job_id="bq_gold_transformation_oceania",
+            )
+
+            # ref_id: Package\Final\Load LNK\Load LNK_Scan_Stg — Staging_Load_LNK_Scan_Stg(ProcessId)
+            op_8 = BigQueryInsertJobOperator(
+                task_id="package_final_load_lnk_load_lnk_scan_stg",
+                gcp_conn_id=GCP_CONN_ID,
+                location="europe-west2",
+                configuration={
+                    "query": {
+                        "query": (
+                            f"CALL `{SP_DATASET_ID}.Staging_Load_LNK_Scan_Stg_Hist`("
+                            f"{_xcom_processid});"
+                        ),
+                        "useLegacySql": False,
+                    }
+                },
+                job_id="bq_gold_transformation_oceania",
+            )
+
+            # ref_id: Package\Final\Load LNK\Load LNK_Scan — dv_Load_LNK_Scan(ProcessId)
+            op_6 = BigQueryInsertJobOperator(
+                task_id="package_final_load_lnk_load_lnk_scan",
+                gcp_conn_id=GCP_CONN_ID,
+                location="europe-west2",
+                configuration={
+                    "query": {
+                        "query": (
+                            f"CALL `{SP_DATASET_ID}.dv_Load_LNK_Scan`("
+                            f"{_xcom_processid});"
+                        ),
+                        "useLegacySql": False,
+                    }
+                },
+                job_id="bq_gold_transformation_oceania",
+            )
+
+            # ref_id: Package\Final\Load LNK\Load LNK_Scan_Signatures — dv_Load_LNK_Scan_Signature(ProcessId)
+            op_7 = BigQueryInsertJobOperator(
+                task_id="package_final_load_lnk_load_lnk_scan_signatures",
+                gcp_conn_id=GCP_CONN_ID,
+                location="europe-west2",
+                configuration={
+                    "query": {
+                        "query": (
+                            f"CALL `{SP_DATASET_ID}.dv_Load_LNK_Scan_Signature`("
+                            f"{_xcom_processid});"
+                        ),
+                        "useLegacySql": False,
+                    }
+                },
+                job_id="bq_gold_transformation_oceania",
+            )
+
+
+            op_10 >> op_5 >> op_8 >> op_6
+            op_6 >> op_7
+
+        with TaskGroup(group_id="tg_package_final_load_signatureai") as tg_sigai:
+            # STOCK:SEQUENCE — ref_id: Package\Final\Load SignatureAI
+
+            # ref_id: Package\Final\Load SignatureAI\Load LNK_SignatureAI — dv_Load_LNK_Scan_SignatureAI(ProcessId)
+            op_12 = BigQueryInsertJobOperator(
+                task_id="package_final_load_signatureai_load_lnk_signatureai",
+                gcp_conn_id=GCP_CONN_ID,
+                location="europe-west2",
+                configuration={
+                    "query": {
+                        "query": (
+                            f"CALL `{SP_DATASET_ID}.dv_Load_LNK_Scan_SignatureAI`("
+                            f"{_xcom_processid}, '{{{{ params.RecordSourceLNKScanSignatureAI }}}}');"
+                        ),
+                        "useLegacySql": False,
+                    }
+                },
+                job_id="bq_gold_transformation_oceania",
+            )
+
+            # ref_id: Package\Final\Load SignatureAI\Set Last ID (SignatureAI) — Interim_Set_LastValue(RecordSource1, NULL, NULL, 0)
+            op_13 = BigQueryInsertJobOperator(
+                task_id="package_final_load_signatureai_set_last_id_signatureai",
+                gcp_conn_id=GCP_CONN_ID,
+                location="europe-west2",
+                configuration={
+                    "query": {
+                        "query": (
+                            f"CALL `{SP_DATASET_ID}.interimStaging_Set_LastValue`("
+                            f"'{{{{ params.RecordSource1 }}}}', NULL, NULL, FALSE);"
+                        ),
+                        "useLegacySql": False,
+                    }
+                },
+                job_id="bq_gold_transformation_oceania",
+            )
+
+            op_12 >> op_13
+
+        tg_lnk >> tg_sigai
+
+    tg_staging >> tg_final

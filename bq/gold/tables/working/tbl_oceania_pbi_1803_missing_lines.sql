@@ -1,0 +1,32 @@
+DROP TABLE IF EXISTS `${PROJECT_ID}.${TARGET_DATASET_ID}.working_PBI-1803-missing-lines`;
+CREATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.working_PBI-1803-missing-lines`
+(
+  RFId STRING,
+  InvoiceNumber STRING,
+  ProductId STRING,
+  Qty STRING,
+  Price STRING,
+  Commission STRING,
+  PayCommission STRING,
+  DontPayCommissionReason STRING,
+  RecieptLabelsScanned STRING,
+  ReceiptLabelssUnknown STRING,
+  IssueTotalLabelsScanned STRING,
+  IssuesLabelsOwedAtEntry STRING,
+  IssueOwedOnThisInvoice STRING,
+  QtyToIssue STRING,
+  SaleType STRING,
+  InvoiceDateInvLine STRING,
+  InvoiceDateTime STRING,
+  PriceDiscounted STRING,
+  GSTAmount STRING,
+  NMId STRING,
+  BatchId STRING,
+  SystemDate STRING,
+  CreditedQty STRING,
+  CreditedPrice STRING,
+  CreditedTax STRING,
+  LineType STRING,
+  BatchingProgram STRING,
+  BatchingArguments STRING
+);
