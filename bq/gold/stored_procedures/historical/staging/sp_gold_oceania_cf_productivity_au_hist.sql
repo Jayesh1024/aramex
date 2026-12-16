@@ -228,8 +228,6 @@ BEGIN
     -- -----------------------------------------------------------------------
     -- Final load: aggregate Staging into CF_Productivity_AU
     -- -----------------------------------------------------------------------
-    DELETE FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_CF_Productivity_AU` WHERE TRUE;
-
     INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_CF_Productivity_AU`
     (
       WorkDate, CountryCode, RF, CF, TerritoryNumber, OwnershipType,

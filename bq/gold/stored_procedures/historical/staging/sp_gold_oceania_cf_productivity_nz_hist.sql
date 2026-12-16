@@ -210,8 +210,6 @@ BEGIN
     -- -----------------------------------------------------------------------
     -- Final load: aggregate Staging into CF_Productivity_NZ
     -- -----------------------------------------------------------------------
-    DELETE FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_CF_Productivity_NZ` WHERE TRUE;
-
     INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_CF_Productivity_NZ`
     (
       WorkDate, CountryCode, RF, CF, DeliveriesForDay, PickupsForDday, ActiveCustomers, FirstScanTime,
