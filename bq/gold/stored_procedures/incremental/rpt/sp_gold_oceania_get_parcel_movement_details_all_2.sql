@@ -209,4 +209,7 @@ BEGIN
       AND IsCurrent = 1
       AND (SAFE_CAST(DLBSBatchId AS INT64) > 0 OR SAFE_CAST(PLBSBatchId AS INT64) > 0)
   );
+
+SELECT * FROM Results;
+
 END;

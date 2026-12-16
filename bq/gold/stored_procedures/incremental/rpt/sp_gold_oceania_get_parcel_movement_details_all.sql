@@ -227,4 +227,6 @@ BEGIN
   );
   -- AND InvoiceFromRF = p_InvoiceFromRF AND InvoiceToRF = p_InvoiceToRF
 
+SELECT * FROM Results;
+
 END;
