@@ -203,4 +203,6 @@ GROUP BY
     OESCustomerID,
     Type;
 
+SELECT * FROM Results;
+
 END;
