@@ -63,7 +63,7 @@ default_args = {
 with DAG(
     dag_id="ssis_skeleton_loadcontrol",
     start_date=pendulum.datetime(2026, 4, 1, tz="Pacific/Auckland"),
-    schedule_interval="0 1 * * *",
+    schedule_interval="0 1,4 * * *",
     catchup=False,
     default_args=default_args,
     max_active_runs=1,
