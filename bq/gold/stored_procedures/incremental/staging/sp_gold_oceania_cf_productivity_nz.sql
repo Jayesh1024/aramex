@@ -155,7 +155,7 @@ BEGIN
       (WorkDate, CountryCode, RF, CF, AvergeTimeBetweenStopsMinutes)
       SELECT
         day_rec.day_date, v_CountryCode, FranchiseeCode, CourierNumber,
-        AVG(DATETIME_DIFF(NextScanTime, ScanDateTime, MINUTE))
+        CAST(TRUNC(AVG(DATETIME_DIFF(NextScanTime, ScanDateTime, MINUTE))) AS INT64)
       FROM (
         SELECT FranchiseeCode, CourierNumber, ScanDateTime,
           LEAD(ScanDateTime) OVER (PARTITION BY s.FranchiseeCode, s.CourierNumber ORDER BY s.ScanDateTime) AS NextScanTime
