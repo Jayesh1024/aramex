@@ -26,7 +26,7 @@ BEGIN
   TRUNCATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_Scan_Stg2_NZ`;
 
   SET v_Loaded = CURRENT_DATETIME();
-  SET v_EndDate = DATETIME_TRUNC(CURRENT_DATETIME(), DAY);
+  SET v_EndDate = DATETIME_TRUNC(CURRENT_DATETIME('Pacific/Auckland'), DAY);
 
   BEGIN
 
@@ -48,7 +48,7 @@ BEGIN
       FranchiseeCode, CourierNumber,
       CountryName, Latitude, Longitude
     FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Scan`
-    WHERE UPPER(CountryName) = UPPER(v_CountryName);
+    WHERE UPPER(CountryName) = UPPER(v_CountryName) AND ScanDate < v_EndDate;
 
     -- -----------------------------------------------------------------------
     -- 1. Deliveries for Day (all work dates in one pass)
@@ -134,7 +134,7 @@ BEGIN
     (WorkDate, CountryCode, RF, CF, AvergeTimeBetweenStopsMinutes)
     SELECT
       ScanDate, v_CountryCode, FranchiseeCode, CourierNumber,
-      CAST(AVG(DATETIME_DIFF(NextScanTime, ScanDateTime, MINUTE)) AS INT64)
+      CAST(TRUNC(AVG(DATETIME_DIFF(NextScanTime, ScanDateTime, MINUTE))) AS INT64)
     FROM (
       SELECT s.ScanDate, FranchiseeCode, CourierNumber, ScanDateTime,
         LEAD(ScanDateTime) OVER (
@@ -147,6 +147,27 @@ BEGIN
       WHERE UPPER(s.CountryName) = UPPER(v_CountryName) AND UPPER(s.ScanType) IN ('P', 'D') AND ex.LabelPrefix IS NULL
     ) s
     WHERE DATETIME_DIFF(NextScanTime, ScanDateTime, MINUTE) BETWEEN 1 AND 29
+    GROUP BY ScanDate, FranchiseeCode, CourierNumber;
+
+    -- -----------------------------------------------------------------------
+    -- 5b. Average time between stops, ALL pickup/delivery gaps
+    -- -----------------------------------------------------------------------
+    INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CF_Productivity_Stg_NZ`
+    (WorkDate, CountryCode, RF, CF, AvergeTimeBetweenStopsMinutes)
+    SELECT
+      ScanDate, v_CountryCode, FranchiseeCode, CourierNumber,
+      CAST(TRUNC(AVG(DATETIME_DIFF(NextScanTime, ScanDateTime, MINUTE))) AS INT64)
+    FROM (
+      SELECT s.ScanDate, FranchiseeCode, CourierNumber, ScanDateTime,
+        LEAD(ScanDateTime) OVER (
+          PARTITION BY s.FranchiseeCode, s.CourierNumber, s.ScanDate
+          ORDER BY s.ScanDateTime
+        ) AS NextScanTime
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_Scan_Stg2_NZ` s
+      LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIExcludedLabels` ex
+        ON SUBSTR(s.LabelNo, 1, 2) = ex.LabelPrefix AND ex.CountryName = s.CountryName
+      WHERE UPPER(s.CountryName) = UPPER(v_CountryName) AND UPPER(s.ScanType) IN ('P', 'D') AND ex.LabelPrefix IS NULL
+    ) s
     GROUP BY ScanDate, FranchiseeCode, CourierNumber;
 
     -- -----------------------------------------------------------------------
@@ -189,6 +210,8 @@ BEGIN
     -- -----------------------------------------------------------------------
     -- Final load: aggregate Staging into CF_Productivity_NZ
     -- -----------------------------------------------------------------------
+    DELETE FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_CF_Productivity_NZ` WHERE TRUE;
+
     INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_CF_Productivity_NZ`
     (
       WorkDate, CountryCode, RF, CF, DeliveriesForDay, PickupsForDday, ActiveCustomers, FirstScanTime,
@@ -203,7 +226,7 @@ BEGIN
       MAX(DeliveriesForDay), MAX(PickupsForDday), MAX(ActiveCustomers), MIN(FirstScanTime),
       MAX(ArrivalTime_AM), MAX(ArrivalTime_PM), MAX(ArrivalTime_TW), MAX(DepartureTime_AM), MAX(DepartureTime_PM), MAX(DepartureTime_TW),
       MIN(FirstDeliveryTime), MIN(FirstPickupTime), MAX(LastPickupTime), MAX(LastDeliveryTime),
-      MAX(InDepotScan_StartTime), MAX(InDepotScan_FinishTime), MAX(AvergeTimeBetweenStopsMinutes), MAX(BreakStops),
+      MAX(InDepotScan_StartTime), MAX(InDepotScan_FinishTime), MIN(AvergeTimeBetweenStopsMinutes), MAX(BreakStops),
       MAX(FirstDelivery_Latitude), MAX(FirstDelivery_Longitude), MAX(LastDelivery_Latitude), MAX(LastDelivery_Longitude),
       MAX(FirstPickup_Latitude), MAX(FirstPickup_Longitude), MAX(LastPickup_Latitude), MAX(LastPickup_Longitude)
     FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CF_Productivity_Stg_NZ`
