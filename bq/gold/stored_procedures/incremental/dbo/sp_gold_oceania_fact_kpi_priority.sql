@@ -92,22 +92,7 @@ DECLARE v_Component     STRING DEFAULT 'dbo_Load_Fact_KPI_Priority';
       ToLocality,
       ToPostalCode
     )
-    WITH BusinessDayArrays AS (
-      -- -----------------------------------------------------------------------
-      -- Build an array of valid business days per franchise,
-      -- excluding dates in dbo_KPIExcludedDates for that franchise.
-      -- -----------------------------------------------------------------------
-      SELECT
-        ex.Franchise,
-        ARRAY_AGG(dt.Calendar_Date ORDER BY dt.Calendar_Date) AS CalendarDates
-      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Time` dt
-      LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIExcludedDates` ex
-        ON  dt.Calendar_Date = ex.Date
-        AND ex.Comment       IS NULL
-      WHERE (UPPER(dt.week_day_flag) = 'Y')
-      GROUP BY ex.Franchise
-    ),
-    Base AS (
+    WITH Base AS (
       SELECT
         K.LabelNo,
         K.CountryCode,
@@ -168,14 +153,35 @@ DECLARE v_Component     STRING DEFAULT 'dbo_Load_Fact_KPI_Priority';
         CAST(COALESCE(K.KPILEA, 0) AS INT64)                               AS lea_offset,
         CAST(COALESCE(K.KPIDelivery, 0) AS INT64)                          AS del_offset,
         CAST(COALESCE(K.KPILEA, 0) + COALESCE(K.KPIDelivery, 0) AS INT64) AS lea_del_offset,
-        CAST(K.ActualDepartureDate AS DATE)                                AS dep_date,
-        CAST(K.ActualArrivalDate AS DATE)                                  AS arr_date
+        DATETIME_TRUNC(K.ActualDepartureDate, DAY)                         AS dep_date,  -- same type as Dim_Time.Calendar_Date
+        DATETIME_TRUNC(K.ActualArrivalDate, DAY)                           AS arr_date
       FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI_Daily` K
       LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_MF` MF
         ON  MF.LabelNo     = K.LabelNo
         AND MF.IsCurrent   = 1
         AND MF.CountryCode = K.CountryCode
       WHERE (UPPER(K.ServiceType) = 'P')
+    ),
+      
+    BusinessDayArrays AS (
+      -- -----------------------------------------------------------------------
+      -- One weekday calendar per destination RF (Base.ToRf), minus the dates in
+      -- dbo_KPIExcludedDates for that RF. Port of SQL Server lines 137-156:
+      --   LEFT JOIN KPIExcludedDates ON Calendar_Date = Date AND Franchise = MF.ToRf
+      --   WHERE week_day_flag = 'Y' AND Comment IS NULL   (= anti-join; Comment is NOT NULL)
+      -- A NULL ToRf (key '') gets the plain weekday calendar, as in SQL Server.
+      -- -----------------------------------------------------------------------
+      SELECT
+        f.Franchise,
+        ARRAY_AGG(dt.Calendar_Date ORDER BY dt.Calendar_Date) AS CalendarDates
+      FROM (SELECT DISTINCT IFNULL(ToRf, '') AS Franchise FROM Base) f
+      CROSS JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Time` dt
+      LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIExcludedDates` ex
+        ON  ex.Date      = dt.Calendar_Date
+        AND ex.Franchise = f.Franchise
+      WHERE UPPER(dt.week_day_flag) = 'Y'
+        AND ex.Franchise IS NULL            -- anti-join: drop excluded dates
+      GROUP BY f.Franchise
     )
     SELECT
       B.LabelNo,
@@ -194,20 +200,23 @@ DECLARE v_Component     STRING DEFAULT 'dbo_Load_Fact_KPI_Priority';
       B.DueDate,
       B.KPIDepartureDate,
 
-      -- KPIArrivalDate: nth business day >= ActualDepartureDate, offset by KPILEA
-      BD_dep.CalendarDates[SAFE_OFFSET(
-        CAST((SELECT COUNT(*) FROM UNNEST(BD_dep.CalendarDates) AS d WHERE d < B.dep_date) + B.lea_offset AS INT64)
-      )]                                            AS KPIArrivalDate,
+      -- KPIArrivalDate: KPILEA-th business day on/after ActualDepartureDate (SQL Server 137-142)
+      IF(B.dep_date IS NULL, NULL,
+        BD.CalendarDates[SAFE_OFFSET(
+          (SELECT COUNT(*) FROM UNNEST(BD.CalendarDates) AS d WHERE d < B.dep_date) + B.lea_offset
+        )])                                         AS KPIArrivalDate,
 
-      -- KPIAttemptedDate: nth business day >= ActualArrivalDate, offset by KPIDelivery
-      BD_arr.CalendarDates[SAFE_OFFSET(
-        CAST((SELECT COUNT(*) FROM UNNEST(BD_arr.CalendarDates) AS d WHERE d < B.arr_date) + B.del_offset AS INT64)
-      )]                                            AS KPIAttemptedDate,
+      -- KPIAttemptedDate: KPIDelivery-th business day on/after ActualArrivalDate (SQL Server 144-149)
+      IF(B.arr_date IS NULL, NULL,
+        BD.CalendarDates[SAFE_OFFSET(
+          (SELECT COUNT(*) FROM UNNEST(BD.CalendarDates) AS d WHERE d < B.arr_date) + B.del_offset
+        )])                                         AS KPIAttemptedDate,
 
-      -- KPIAttemptedDateAdjust: nth business day >= ActualDepartureDate, offset by KPILEA + KPIDelivery
-      BD_dep.CalendarDates[SAFE_OFFSET(
-        CAST((SELECT COUNT(*) FROM UNNEST(BD_dep.CalendarDates) AS d WHERE d < B.dep_date) + B.lea_del_offset AS INT64)
-      )]                                            AS KPIAttemptedDateAdjust,
+      -- KPIAttemptedDateAdjust: (KPILEA + KPIDelivery)-th business day on/after ActualDepartureDate (SQL Server 151-156)
+      IF(B.dep_date IS NULL, NULL,
+        BD.CalendarDates[SAFE_OFFSET(
+          (SELECT COUNT(*) FROM UNNEST(BD.CalendarDates) AS d WHERE d < B.dep_date) + B.lea_del_offset
+        )])                                         AS KPIAttemptedDateAdjust,
 
       B.ActualDepartureDate,
       B.ActualDepartureRF,
@@ -251,10 +260,8 @@ DECLARE v_Component     STRING DEFAULT 'dbo_Load_Fact_KPI_Priority';
       B.ToLocality,
       B.ToPostalCode
     FROM Base B
-    LEFT JOIN BusinessDayArrays BD_dep
-      ON BD_dep.Franchise = B.ToRf
-    LEFT JOIN BusinessDayArrays BD_arr
-      ON BD_arr.Franchise = B.ToRf;
+    LEFT JOIN BusinessDayArrays BD
+      ON BD.Franchise = IFNULL(B.ToRf, '');
 
     -- -----------------------------------------------------------------------
     -- Capture inserted row count scoped to this process
