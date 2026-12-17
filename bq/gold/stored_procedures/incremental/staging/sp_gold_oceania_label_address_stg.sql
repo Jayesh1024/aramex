@@ -44,7 +44,7 @@ BEGIN
         SELECT 
             LabelNo, FromTo, Address_HSK, AddressLine1, AddressLine2, Town, State, Postcode, 
             CountryCode, CountryName, AddressKey, AddressLen,
-            ROW_NUMBER() OVER (PARTITION BY Address_HSK ORDER BY LabelNo) AS AddressSeq,
+            IFNULL(prev.StagedCnt, 0) + ROW_NUMBER() OVER (PARTITION BY Address_HSK ORDER BY LabelNo) AS AddressSeq,
             RecordSource
         FROM (
             SELECT 
@@ -88,7 +88,12 @@ BEGIN
             ) AS a
             LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` AS c ON c.CountryCode = a.CountryCode
         ) AS h
-        WHERE NOT EXISTS (SELECT 1 FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg` AS s WHERE s.Address_HSK = h.Address_HSK)
+        LEFT JOIN (
+            SELECT Address_HSK AS Staged_HSK, COUNT(*) AS StagedCnt
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg`
+            GROUP BY Address_HSK
+        ) AS prev ON prev.Staged_HSK = h.Address_HSK
+        WHERE NOT EXISTS (SELECT 1 FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg` AS s WHERE s.LabelNo = h.LabelNo AND s.FromTo = h.FromTo)
         ORDER BY Address_HSK;
 
         SET v_InsertedSrc = @@row_count;
@@ -109,7 +114,7 @@ BEGIN
         SELECT          
             LabelNo, FromTo, Address_HSK, AddressLine1, AddressLine2, Town, State, Postcode, 
             CountryCode, CountryName, AddressKey, AddressLen,
-            ROW_NUMBER() OVER (PARTITION BY Address_HSK ORDER BY LabelNo) AS AddressSeq, 
+            IFNULL(prev.StagedCnt, 0) + ROW_NUMBER() OVER (PARTITION BY Address_HSK ORDER BY LabelNo) AS AddressSeq, 
             RecordSource
         FROM (
             SELECT 
@@ -161,7 +166,12 @@ BEGIN
             ) AS a
             LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` AS c ON c.CountryCode = a.CountryCode
         ) AS h
-        WHERE NOT EXISTS (SELECT 1 FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg` AS s WHERE s.Address_HSK = h.Address_HSK)
+        LEFT JOIN (
+            SELECT Address_HSK AS Staged_HSK, COUNT(*) AS StagedCnt
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg`
+            GROUP BY Address_HSK
+        ) AS prev ON prev.Staged_HSK = h.Address_HSK
+        WHERE NOT EXISTS (SELECT 1 FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg` AS s WHERE s.LabelNo = h.LabelNo AND s.FromTo = h.FromTo)
         ORDER BY Address_HSK; 
 
         SET v_InsertedSrc = @@row_count;
@@ -182,7 +192,7 @@ BEGIN
         SELECT          
             LabelNo, FromTo, Address_HSK, AddressLine1, AddressLine2, Town, State, Postcode, 
             CountryCode, CountryName, AddressKey, AddressLen,
-            ROW_NUMBER() OVER (PARTITION BY Address_HSK ORDER BY LabelNo) AS AddressSeq, 
+            IFNULL(prev.StagedCnt, 0) + ROW_NUMBER() OVER (PARTITION BY Address_HSK ORDER BY LabelNo) AS AddressSeq, 
             RecordSource
         FROM (
             SELECT 
@@ -234,7 +244,12 @@ BEGIN
             ) AS a
             LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` AS c ON c.CountryCode = a.CountryCode
         ) AS h
-        WHERE NOT EXISTS (SELECT 1 FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg` AS s WHERE s.Address_HSK = h.Address_HSK)
+        LEFT JOIN (
+            SELECT Address_HSK AS Staged_HSK, COUNT(*) AS StagedCnt
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg`
+            GROUP BY Address_HSK
+        ) AS prev ON prev.Staged_HSK = h.Address_HSK
+        WHERE NOT EXISTS (SELECT 1 FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg` AS s WHERE s.LabelNo = h.LabelNo AND s.FromTo = h.FromTo)
         ORDER BY Address_HSK; 
 
         SET v_InsertedSrc = @@row_count;
@@ -255,7 +270,7 @@ BEGIN
         SELECT  
             LabelNo, FromTo, Address_HSK, AddressLine1, AddressLine2, Town, State, Postcode, 
             CountryCode, CountryName, AddressKey, AddressLen,
-            ROW_NUMBER() OVER (PARTITION BY Address_HSK ORDER BY LabelNo) AS AddressSeq,
+            IFNULL(prev.StagedCnt, 0) + ROW_NUMBER() OVER (PARTITION BY Address_HSK ORDER BY LabelNo) AS AddressSeq,
             RecordSource
         FROM (
             SELECT 
@@ -297,7 +312,16 @@ BEGIN
             ) AS a
             LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` AS c ON c.CountryCode = a.CountryCode
         ) AS h
+<<<<<<< HEAD
         WHERE NOT EXISTS (SELECT 1 FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg` AS s WHERE s.Address_HSK = h.Address_HSK)
+=======
+        LEFT JOIN (
+            SELECT Address_HSK AS Staged_HSK, COUNT(*) AS StagedCnt
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg`
+            GROUP BY Address_HSK
+        ) AS prev ON prev.Staged_HSK = h.Address_HSK
+        WHERE NOT EXISTS (SELECT 1 FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg` AS s WHERE s.LabelNo = h.LabelNo AND s.FromTo = h.FromTo)
+>>>>>>> dev
         ORDER BY Address_HSK;
 
         SET v_InsertedSrc = @@row_count;
@@ -318,7 +342,11 @@ BEGIN
         SELECT 
             LabelNo, FromTo, Address_HSK, AddressLine1, AddressLine2, Town, State, Postcode, 
             CountryCode, CountryName, AddressKey, AddressLen,
+<<<<<<< HEAD
             ROW_NUMBER() OVER (PARTITION BY Address_HSK ORDER BY LabelNo) AS AddressSeq,
+=======
+            IFNULL(prev.StagedCnt, 0) + ROW_NUMBER() OVER (PARTITION BY Address_HSK ORDER BY LabelNo) AS AddressSeq,
+>>>>>>> dev
             RecordSource 
         FROM (
             SELECT 
@@ -371,7 +399,16 @@ BEGIN
             ) AS a
             LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` AS c ON c.CountryCode = a.CountryCode
         ) AS h
+<<<<<<< HEAD
         WHERE NOT EXISTS (SELECT 1 FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg` AS s WHERE s.Address_HSK = h.Address_HSK)
+=======
+        LEFT JOIN (
+            SELECT Address_HSK AS Staged_HSK, COUNT(*) AS StagedCnt
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg`
+            GROUP BY Address_HSK
+        ) AS prev ON prev.Staged_HSK = h.Address_HSK
+        WHERE NOT EXISTS (SELECT 1 FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg` AS s WHERE s.LabelNo = h.LabelNo AND s.FromTo = h.FromTo)
+>>>>>>> dev
         ORDER BY Address_HSK;
 
         SET v_InsertedSrc = @@row_count;
@@ -392,7 +429,11 @@ BEGIN
         SELECT 
             LabelNo, FromTo, Address_HSK, AddressLine1, AddressLine2, Town, State, Postcode, 
             CountryCode, CountryName, AddressKey, AddressLen,
+<<<<<<< HEAD
             ROW_NUMBER() OVER (PARTITION BY Address_HSK ORDER BY LabelNo) AS AddressSeq,
+=======
+            IFNULL(prev.StagedCnt, 0) + ROW_NUMBER() OVER (PARTITION BY Address_HSK ORDER BY LabelNo) AS AddressSeq,
+>>>>>>> dev
             RecordSource
         FROM (
             SELECT 
@@ -454,7 +495,16 @@ BEGIN
             ) AS a
             LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` AS c ON c.CountryCode = a.CountryCode
         ) AS h
+<<<<<<< HEAD
         WHERE NOT EXISTS (SELECT 1 FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg` AS s WHERE s.Address_HSK = h.Address_HSK)
+=======
+        LEFT JOIN (
+            SELECT Address_HSK AS Staged_HSK, COUNT(*) AS StagedCnt
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg`
+            GROUP BY Address_HSK
+        ) AS prev ON prev.Staged_HSK = h.Address_HSK
+        WHERE NOT EXISTS (SELECT 1 FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg` AS s WHERE s.LabelNo = h.LabelNo AND s.FromTo = h.FromTo)
+>>>>>>> dev
         ORDER BY Address_HSK;
 
         SET v_InsertedSrc = @@row_count;
@@ -475,7 +525,11 @@ BEGIN
         SELECT  
             LabelNo, FromTo, Address_HSK, AddressLine1, AddressLine2, Town, State, Postcode, 
             CountryCode, CountryName, AddressKey, AddressLen,
+<<<<<<< HEAD
             ROW_NUMBER() OVER (PARTITION BY Address_HSK ORDER BY LabelNo) AS AddressSeq,
+=======
+            IFNULL(prev.StagedCnt, 0) + ROW_NUMBER() OVER (PARTITION BY Address_HSK ORDER BY LabelNo) AS AddressSeq,
+>>>>>>> dev
             RecordSource
         FROM (
             SELECT
@@ -527,7 +581,16 @@ BEGIN
             ) AS a
             LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` AS c ON c.CountryCode = a.CountryCode
         ) AS h
+<<<<<<< HEAD
         WHERE NOT EXISTS (SELECT 1 FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg` AS s WHERE s.Address_HSK = h.Address_HSK)
+=======
+        LEFT JOIN (
+            SELECT Address_HSK AS Staged_HSK, COUNT(*) AS StagedCnt
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg`
+            GROUP BY Address_HSK
+        ) AS prev ON prev.Staged_HSK = h.Address_HSK
+        WHERE NOT EXISTS (SELECT 1 FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg` AS s WHERE s.LabelNo = h.LabelNo AND s.FromTo = h.FromTo)
+>>>>>>> dev
         ORDER BY Address_HSK;
 
         SET v_InsertedSrc = @@row_count;
@@ -548,7 +611,11 @@ BEGIN
         SELECT  
             LabelNo, FromTo, Address_HSK, AddressLine1, AddressLine2, Town, State, Postcode, 
             CountryCode, CountryName, AddressKey, AddressLen,
+<<<<<<< HEAD
             ROW_NUMBER() OVER (PARTITION BY Address_HSK ORDER BY LabelNo) AS AddressSeq,
+=======
+            IFNULL(prev.StagedCnt, 0) + ROW_NUMBER() OVER (PARTITION BY Address_HSK ORDER BY LabelNo) AS AddressSeq,
+>>>>>>> dev
             RecordSource
         FROM (
             SELECT
@@ -600,7 +667,16 @@ BEGIN
             ) AS a
             LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` AS c ON c.CountryCode = a.CountryCode
         ) AS h
+<<<<<<< HEAD
         WHERE NOT EXISTS (SELECT 1 FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg` AS s WHERE s.Address_HSK = h.Address_HSK)
+=======
+        LEFT JOIN (
+            SELECT Address_HSK AS Staged_HSK, COUNT(*) AS StagedCnt
+            FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg`
+            GROUP BY Address_HSK
+        ) AS prev ON prev.Staged_HSK = h.Address_HSK
+        WHERE NOT EXISTS (SELECT 1 FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Label_Address_Stg` AS s WHERE s.LabelNo = h.LabelNo AND s.FromTo = h.FromTo)
+>>>>>>> dev
         ORDER BY Address_HSK;
 
         SET v_InsertedSrc = @@row_count;

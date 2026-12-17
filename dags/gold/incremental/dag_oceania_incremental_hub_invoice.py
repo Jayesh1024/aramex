@@ -172,6 +172,7 @@ with DAG(
             job_id="bq_gold_transformation_oceania",
         )
 
+<<<<<<< HEAD
         # ref_id: Package\\Final\\Load_FMS_Book_Labels — SSIS: EXEC dv.Load_FMS_Book_Labels ?, ?; BQ: dv_Load_FMS_Book_Labels(p_ProcessID, p_Start_Date, p_End_Date)
         op_11 = BigQueryInsertJobOperator(
             task_id="package_final_load_fms_book_labels",
@@ -192,6 +193,8 @@ with DAG(
         )
 
 
+=======
+>>>>>>> dev
         # ref_id: Package\\Final\\Set LastDate (FMS_Invoice) — SSIS: Exec [Staging].[Set_LastValue]; BQ: Staging_Set_LastValue(p_RecordSource, p_ColumnName, p_LastValue, p_Force)
         op_10 = BigQueryInsertJobOperator(
             task_id="package_final_set_lastdate_fms_invoice",
@@ -389,8 +392,12 @@ with DAG(
     op_6 >> op_7
     op_5 >> op_8
     op_8 >> op_10
+<<<<<<< HEAD
     op_9 >> op_11
     op_11 >> op_10
+=======
+    op_9 >> op_10
+>>>>>>> dev
     op_2 >> op_3
     op_20 >> op_16
     op_16 >> op_17

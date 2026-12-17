@@ -1,5 +1,10 @@
+<<<<<<< HEAD
 DECLARE year_start INT64 DEFAULT 2010;
 DECLARE year_end INT64 DEFAULT 2034;
+=======
+DECLARE year_start INT64 DEFAULT 2000;
+DECLARE year_end INT64 DEFAULT 2030;
+>>>>>>> dev
 DECLARE curr_year INT64;
 
 SET curr_year = year_start;

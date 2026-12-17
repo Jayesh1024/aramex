@@ -28,6 +28,7 @@ BEGIN
   DECLARE v_DefaultValidTo DATETIME DEFAULT DATETIME('9999-12-31 23:59:59');
 
   BEGIN
+<<<<<<< HEAD
   DECLARE v_Started DATETIME DEFAULT CURRENT_DATETIME();
   DECLARE v_Loaded DATETIME DEFAULT CURRENT_DATETIME();
   DECLARE v_Status STRING DEFAULT 'Success';
@@ -40,6 +41,8 @@ BEGIN
   DECLARE v_DefaultValidTo DATETIME DEFAULT DATETIME('9999-12-31 23:59:59');
 
   BEGIN
+=======
+>>>>>>> dev
     BEGIN TRANSACTION;
 
       -- 1. Identify Changes (Delta Logic)
@@ -181,4 +184,8 @@ BEGIN
     RAISE USING MESSAGE = v_Error_Msg;
   END IF;
 
+<<<<<<< HEAD
 END
+=======
+END;
+>>>>>>> dev

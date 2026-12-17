@@ -186,8 +186,13 @@ with DAG(
 
     with TaskGroup(group_id = 'load_cube_2') as load_cube_2:
         trigger_fact_delivery_performance = TriggerDagRunOperator(
+<<<<<<< HEAD
             task_id="trigger_fact_delivery_performance_Hist",
             trigger_dag_id="ssis_skeleton_fact_delivery_performance_Hist",
+=======
+            task_id="trigger_fact_delivery_performance",
+            trigger_dag_id="ssis_skeleton_fact_delivery_performance",
+>>>>>>> dev
             wait_for_completion=True,
             doc="""
                 Trigger the fact_delivery_performance DAG.
