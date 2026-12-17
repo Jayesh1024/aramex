@@ -245,7 +245,7 @@ with DAG(
                     "query": (
                         f"CALL `{SP_DATASET_ID}.dbo_Load_Dim_Label`("
                         f"{_GET_PROCESSID_XCOM}, "
-                        f"SAFE_CAST('{{{{ data_interval_start }}}}' AS DATETIME));"
+                        f"DATETIME(TIMESTAMP('{{{{ dag_run.start_date }}}}'));"
                     ),
                     "useLegacySql": False,
                 }
