@@ -1,0 +1,42 @@
+{
+  "name": "Historical Ingestion",
+  "description": "CloudSQL to GCS Parquet ingestion using BQ config",
+  "parameters": [
+    {
+      "name": "batch_id",
+      "label": "Batch ID",
+      "helpText": "Batch ID from BQ config table",
+      "isOptional": false
+    },
+    {
+      "name": "server_ip",
+      "label": "SQL Server IP",
+      "helpText": "Private IP of SQL Server",
+      "isOptional": false
+    },
+    {
+      "name": "db_name",
+      "label": "Database Name",
+      "helpText": "SQL Server database name",
+      "isOptional": false
+    },
+    {
+      "name": "username",
+      "label": "SQL Username",
+      "helpText": "SQL Server username",
+      "isOptional": false
+    },
+    {
+      "name": "secret_name",
+      "label": "Secret Name",
+      "helpText": "Secret Manager password secret name",
+      "isOptional": false
+    },
+    {
+      "name": "image_name",
+      "label": "Docker Image Name",
+      "helpText": "Name of the Docker image for the worker",
+      "isOptional": false
+    }
+  ]
+}

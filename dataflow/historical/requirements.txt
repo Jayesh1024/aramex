@@ -1,0 +1,6 @@
+apache-beam[gcp]==2.71.0
+pymssql
+pyarrow
+google-cloud-secret-manager
+google-cloud-bigquery
+google-cloud-storage
