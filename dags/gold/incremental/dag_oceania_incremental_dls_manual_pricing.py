@@ -111,8 +111,14 @@ with DAG(
             configuration={
                 "query": {
                     "query": (
-                        f"CALL `{SP_DATASET_ID}.sp_load_Staging_API_RF_AdHocLabel_AllocationHistory_Stg`("
-                        f"{{{{ ti.xcom_pull(task_ids='{_TASK_ID_GET_LAST_ID}') | int }}}});"
+                        f"TRUNCATE TABLE `{TARGET_DATASET_ID}.Staging_API_RF_AdHocLabel_AllocationHistory_Stg`; "
+                        f"INSERT INTO `{TARGET_DATASET_ID}.Staging_API_RF_AdHocLabel_AllocationHistory_Stg` "
+                        f"SELECT H.* "
+                        f"FROM `{TARGET_DATASET_ID}.Staging_API_RF_AdHocLabel_AllocationHistory_Stg_Weekly` H "
+                        f"JOIN `{TARGET_DATASET_ID}.dv_SAT_Label_Allocation_DL` DL "
+                        f"ON H.HistoryID = DL.RecordSourceId AND DL.IsCurrent = 1 "
+                        f"WHERE DL.Price != H.PriceSoldAtExGST "
+                        f"OR IFNULL(DL.FMSInvoiceID, 0) != IFNULL(H.FMSInvoiceID, 0);"
                     ),
                     "useLegacySql": False,
                 }
