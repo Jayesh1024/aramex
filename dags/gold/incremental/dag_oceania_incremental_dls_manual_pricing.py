@@ -20,7 +20,7 @@ from airflow.models import Variable
 from airflow.operators.python import PythonOperator
 from airflow.providers.google.cloud.operators.bigquery import BigQueryInsertJobOperator
 from airflow.utils.task_group import TaskGroup
-from Oceania.utils.getValue import get_last_value
+from Oceania.utils.getValue import get_last_value, get_next_process_id
 from Oceania.utils.callbacks import on_task_failure
 
 # --- Project Configuration ---
@@ -29,6 +29,7 @@ SP_DATASET_ID = Variable.get("SP_DATASET_ID")
 TARGET_DATASET_ID = Variable.get("TARGET_DATASET_ID")
 GCP_CONN_ID = Variable.get("GCP_CONN_ID")
 _TASK_ID_GET_LAST_ID = "tg_package_source2_dynamiclabel_dl.package_source2_dynamiclabel_dl_get_lastid_dynamiclabel"
+_PROCESS_ID = "{{ ti.xcom_pull(task_ids='tg_package_source2_dynamiclabel_dl.package_source2_dynamiclabel_dl_get_next_processid') | int }}"
 
 
 default_args = {
@@ -127,20 +128,13 @@ with DAG(
         )
 
         # ref_id: …\Get Next ProcessID — metadata inline DECLARE/SELECT from Staging.LoadLog
-        op_5 = BigQueryInsertJobOperator(
+        op_5 = PythonOperator(
             task_id="package_source2_dynamiclabel_dl_get_next_processid",
-            gcp_conn_id=GCP_CONN_ID,
-            location="europe-west2",
-            configuration={
-                "query": {
-                    "query": (
-                        f"SELECT COALESCE(MAX(ProcessId), 0) + 1 AS NextProcessId "
-                        f"FROM `{TARGET_DATASET_ID}.Staging_LoadLog`;"
-                    ),
-                    "useLegacySql": False,
-                }
+            python_callable=get_next_process_id,
+            op_kwargs={
+                "project_id": GCP_PROJECT_ID,
+                "dataset_id": TARGET_DATASET_ID,
             },
-            job_id="bq_gold_transformation_oceania",
         )
 
         # ref_id: …\Load Lastest Priced Invoices — Exec [dv].[Load_SAT_Label_Allocation_DL] ?,? (ProcessId, RecordSource2)
@@ -151,7 +145,7 @@ with DAG(
             configuration={
                 "query": {
                     "query": (
-                        f"CALL `{SP_DATASET_ID}.dv_Load_SAT_Label_Allocation_DL`({{{{ dag_run.conf.get('process_id', params.process_id) }}}}, '{{{{ params.RecordSource2 }}}}');"
+                        f"CALL `{SP_DATASET_ID}.dv_Load_SAT_Label_Allocation_DL`({_PROCESS_ID}, '{{{{ params.RecordSource2 }}}}');"
                     ),
                     "useLegacySql": False,
                 }
@@ -167,10 +161,14 @@ with DAG(
             configuration={
                 "query": {
                     "query": (
-                        f"CALL `{SP_DATASET_ID}.dbo_Load_Dim_Label`("
-                        f"{{{{ dag_run.conf.get('process_id', params.process_id) }}}}, "
-                        f"DATETIME('{{{{ params.ChangedSince }}}}') "
-                        f");"
+                        f"UPDATE `{TARGET_DATASET_ID}.dbo_Dim_Label` D "
+                        f"SET FMSInvoiceID = A.FMSInvoiceID, Price = A.Price, "
+                        f"ProcessId = {_PROCESS_ID}, Updated = CURRENT_DATETIME() "
+                        f"FROM (SELECT LabelNo, FMSInvoiceID, Price "
+                        f"FROM `{TARGET_DATASET_ID}.dv_SAT_Label_Allocation_DL` "
+                        f"WHERE IsCurrent = 1 AND ProcessId = {_PROCESS_ID} "
+                        f"QUALIFY ROW_NUMBER() OVER (PARTITION BY LabelNo ORDER BY RecordSourceId DESC) = 1) A "
+                        f"WHERE A.LabelNo = D.LabelNo;"
                     ),
                     "useLegacySql": False,
                 }
