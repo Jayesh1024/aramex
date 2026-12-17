@@ -28,21 +28,6 @@ BEGIN
   DECLARE v_DefaultValidTo DATETIME DEFAULT DATETIME('9999-12-31 23:59:59');
 
   BEGIN
-<<<<<<< HEAD
-  DECLARE v_Started DATETIME DEFAULT CURRENT_DATETIME();
-  DECLARE v_Loaded DATETIME DEFAULT CURRENT_DATETIME();
-  DECLARE v_Status STRING DEFAULT 'Success';
-  DECLARE v_Error_Msg STRING DEFAULT NULL;
-  DECLARE v_Inserted_Count INT64 DEFAULT 0;
-  DECLARE v_Updated_Count INT64 DEFAULT 0;
-
-  -- Constants for SCD Type 2
-  DECLARE v_DefaultValidFrom DATETIME DEFAULT DATETIME('1900-01-01 00:00:00');
-  DECLARE v_DefaultValidTo DATETIME DEFAULT DATETIME('9999-12-31 23:59:59');
-
-  BEGIN
-=======
->>>>>>> dev
     BEGIN TRANSACTION;
 
       -- 1. Identify Changes (Delta Logic)
@@ -184,8 +169,4 @@ BEGIN
     RAISE USING MESSAGE = v_Error_Msg;
   END IF;
 
-<<<<<<< HEAD
-END
-=======
 END;
->>>>>>> dev

@@ -15,7 +15,6 @@ BEGIN
     WHERE SAFE_CAST(CreateDateUtc AS TIMESTAMP) < TIMESTAMP(DATE_SUB(CURRENT_DATE(), INTERVAL 60 DAY))
       AND CountryCode = 1;
 
-<<<<<<< HEAD
     UPDATE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_PickupRequest` AS Tgt
     SET
         PickupRequest_HSK = Src.PickupRequest_HSK,
@@ -156,8 +155,6 @@ BEGIN
     ) AS Src
     WHERE Tgt.LabelNo = Src.LabelNumber;
 
-=======
->>>>>>> dev
     INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_PickupRequest` (
         PickupRequest_HSK,
         LabelNo_HSK,
