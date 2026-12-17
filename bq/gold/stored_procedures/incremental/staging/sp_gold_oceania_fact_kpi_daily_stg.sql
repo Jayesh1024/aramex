@@ -79,8 +79,8 @@ BEGIN
                 MIN(FromRf) as FromRf,
                 MIN(ToRf) as ToRf,
                 -- SLA Logic
-                CAST(COALESCE(MIN(CASE WHEN ServiceType = 'P' THEN kdays + PriorityDays + MaxDaysWithExceptionPriority
-                                    ELSE kdays + EconomyDays + MaxDaysWithExceptionEconomy END), 1) AS INT64) AS SLA,
+                CAST(MIN(CASE WHEN ServiceType = 'P' THEN kdays + PriorityDays + MaxDaysWithExceptionPriority
+                              ELSE kdays + EconomyDays + MaxDaysWithExceptionEconomy END) AS INT64) AS SLA,
                 0 as KPIPickup,
                 MIN(CASE WHEN FromRf = (CASE WHEN ToRf = '' THEN Zone ELSE ToRf END) THEN 0 ELSE kdays END) as KPILEA,
                 MIN(MaxDays + CASE WHEN ServiceType = 'P' THEN PriorityDays ELSE EconomyDays END) as KPIDelivery,
@@ -197,7 +197,7 @@ BEGIN
             src.MISScanDate, src.MISRF,
             src.CustomerId, src.FromCF, src.ToCf, src.ToPostalCode, src.ToLocality
         FROM AggregatedData src
-        LEFT JOIN DateRanking due ON src.LabelNo = due.LabelNo AND due.WorkingDayIndex = src.SLA
+        LEFT JOIN DateRanking due ON src.LabelNo = due.LabelNo AND due.WorkingDayIndex = COALESCE(src.SLA, 1)
         LEFT JOIN DepartureDate dep ON src.LabelNo = dep.LabelNo;
 
         SET v_Inserted = @@row_count;
