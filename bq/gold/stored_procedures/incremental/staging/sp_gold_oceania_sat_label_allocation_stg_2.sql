@@ -51,6 +51,7 @@ BEGIN
         OESCustomerID,
         FMSCustomerID,
         IFSCustomerCode,
+        DLSInvoiceID,
         FMSInvoiceID,
         FMSProductID,
         FKSource,
@@ -83,6 +84,7 @@ BEGIN
         COALESCE(CAST(stg.OESCustomerID AS INT64),       CAST(sat.OESCustomerID AS INT64)),
         COALESCE(CAST(stg.FMSCustomerID AS INT64),       CAST(sat.FMSCustomerID AS INT64)),
         COALESCE(CAST(stg.IFSCustomerCode AS STRING),    CAST(sat.IFSCustomerCode AS STRING)),
+        COALESCE(CAST(stg.DLSInvoiceID AS INT64),        CAST(sat.DLSInvoiceID AS INT64)),
         COALESCE(CAST(stg.FMSInvoiceID AS INT64),        CAST(sat.FMSInvoiceID AS INT64)),
         COALESCE(CAST(stg.FMSProductID AS INT64),        CAST(sat.FMSProductID AS INT64)),
         COALESCE(stg.FKSource,                           sat.FKSource),
@@ -104,7 +106,7 @@ BEGIN
             lbl.LabelNo,
             -- col = COALESCE(...) syntax → COALESCE(...) AS col
             COALESCE(CAST(stg1.CountryId AS INT64), CAST(stg2.CountryCode AS INT64), CAST(stg3.CountryCode AS INT64), CAST(stg4.CountryId AS INT64), CAST(stg5.CountryCode AS INT64), CAST(stg6.C_CountryCode AS INT64), CAST(stg7.CountryID AS INT64), SAFE_CAST(stg8.Receiver_CountryCode AS INT64), SAFE_CAST(stg9.originCountry AS INT64)) AS CountryCode,
-            COALESCE(CAST(stg1.FromRf AS STRING), CAST(stg2.Franchise AS STRING), CAST(stg5.CollectionRF AS STRING), CAST(stg6.C_RF AS STRING), CAST(stg7.Receiver_LocalRF AS STRING), CAST(stg8.Origin_FranchiseeCode AS STRING), CAST(stg9.originRF AS STRING)) AS PickupRF,
+            COALESCE(CAST(stg1.FromRf AS STRING), CAST(stg2.Franchise AS STRING), CAST(stg5.CollectionRF AS STRING), CAST(stg6.C_RF AS STRING), CAST(stg7.Sender_LocalRF AS STRING), CAST(stg8.Origin_FranchiseeCode AS STRING), CAST(stg9.originRF AS STRING)) AS PickupRF,
             COALESCE(CAST(stg1.FromCf AS STRING), CAST(stg7.PickupCourierNumber AS STRING)) AS PickupCF,
             COALESCE(CAST(stg1.ToRf AS STRING), CAST(stg3.destRF AS STRING), CAST(stg4.DestinationRF AS STRING), CAST(stg5.DeliveryRF AS STRING), CAST(stg6.DeliveryRF AS STRING), CAST(stg7.Receiver_LocalRF AS STRING), CAST(stg8.Receiver_FranchiseeCode AS STRING), CAST(stg9.destinationRF AS STRING)) AS DeliveryRF,
             CAST(stg1.ToCf AS STRING) AS DeliveryCF,
@@ -114,6 +116,7 @@ BEGIN
             COALESCE(SAFE_CAST(stg2.CustomerID AS INT64), SAFE_CAST(stg3.CustomerID AS INT64), SAFE_CAST(stg4.WebCustomerId AS INT64), SAFE_CAST(stg5.CustomerID AS INT64), SAFE_CAST(stg7.CustomerID AS INT64), SAFE_CAST(stg8.OESCustomerID AS INT64)) AS OESCustomerID,
             COALESCE(SAFE_CAST(stg1.CustomerID AS INT64), SAFE_CAST(stg4.CustomerId AS INT64)) AS FMSCustomerID,
             COALESCE(CAST(stg3.ClientID AS STRING), IF(SAFE_CAST(stg5.ClientId AS INT64) IS NOT NULL, CAST(stg5.ClientId AS STRING), NULL)) AS IFSCustomerCode,
+            SAFE_CAST(stg2.FMSInvoiceID AS INT64) AS DLSInvoiceID,
             COALESCE(SAFE_CAST(stg1.FMSInvoiceNo AS INT64), SAFE_CAST(stg2.FMSInvoiceID AS INT64), SAFE_CAST(stg4.InvoiceNo AS INT64)) AS FMSInvoiceID,
             COALESCE(SAFE_CAST(stg1.ProductID AS INT64), SAFE_CAST(stg2.FMSProductID AS INT64)) AS FMSProductID,
             CASE
@@ -167,6 +170,7 @@ BEGIN
                 COALESCE(CAST(stg.OESCustomerID AS STRING), CAST(sat.OESCustomerID AS STRING), '') <> COALESCE(CAST(sat.OESCustomerID AS STRING), '') OR
                 COALESCE(CAST(stg.FMSCustomerID AS STRING), CAST(sat.FMSCustomerID AS STRING), '') <> COALESCE(CAST(sat.FMSCustomerID AS STRING), '') OR
                 COALESCE(stg.IFSCustomerCode, sat.IFSCustomerCode, '') <> COALESCE(sat.IFSCustomerCode, '') OR
+                COALESCE(CAST(stg.DLSInvoiceID AS STRING), CAST(sat.DLSInvoiceID AS STRING), '') <> COALESCE(CAST(sat.DLSInvoiceID AS STRING), '') OR
                 COALESCE(CAST(stg.FMSInvoiceID AS STRING), CAST(sat.FMSInvoiceID AS STRING), '') <> COALESCE(CAST(sat.FMSInvoiceID AS STRING), '') OR
                 COALESCE(CAST(stg.FMSProductID AS STRING), CAST(sat.FMSProductID AS STRING), '') <> COALESCE(CAST(sat.FMSProductID AS STRING), '') OR
                 COALESCE(stg.FKSource, sat.FKSource, '')             <> COALESCE(sat.FKSource, '') OR
