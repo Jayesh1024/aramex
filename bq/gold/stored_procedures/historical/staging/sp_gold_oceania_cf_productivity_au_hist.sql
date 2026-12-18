@@ -26,7 +26,7 @@ BEGIN
   TRUNCATE TABLE `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_Scan_Stg2`;
 
   SET v_Loaded = CURRENT_DATETIME();
-  SET v_EndDate = DATETIME_TRUNC(CURRENT_DATETIME(), DAY);
+  SET v_EndDate = DATETIME_TRUNC(CURRENT_DATETIME('Pacific/Auckland'), DAY);
 
   BEGIN
 
@@ -42,7 +42,7 @@ BEGIN
       LabelNo, ScanDate, CAST(ScanDate AS DATE), ScanType, ScanStatus,
       FranchiseeCode, CourierNumber, CountryName, Latitude, Longitude
     FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Scan`
-    WHERE CountryName = v_CountryName;
+    WHERE CountryName = v_CountryName AND ScanDate < v_EndDate;
 
     -- -----------------------------------------------------------------------
     -- 1. Deliveries for Day (all work dates in one pass)
@@ -122,7 +122,7 @@ BEGIN
     -- -----------------------------------------------------------------------
     INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CF_Productivity_Stg_AU`
     (WorkDate, CountryCode, RF, CF, AvergeTimeBetweenStopsMinutes)
-    SELECT ScanDate, v_CountryCode, FranchiseeCode, CourierNumber, CAST(AVG(DATETIME_DIFF(NextScanTime, ScanDateTime, MINUTE)) AS INT64)
+    SELECT ScanDate, v_CountryCode, FranchiseeCode, CourierNumber, CAST(TRUNC(AVG(DATETIME_DIFF(NextScanTime, ScanDateTime, MINUTE))) AS INT64)
     FROM (
       SELECT s.ScanDate, FranchiseeCode, CourierNumber, ScanDateTime,
         LEAD(ScanDateTime) OVER (
@@ -135,6 +135,25 @@ BEGIN
       WHERE s.CountryName = v_CountryName AND UPPER(s.ScanType) IN ('P', 'D') AND ex.LabelPrefix IS NULL
     ) s
     WHERE DATETIME_DIFF(NextScanTime, ScanDateTime, MINUTE) > 0 AND DATETIME_DIFF(NextScanTime, ScanDateTime, MINUTE) < 30
+    GROUP BY ScanDate, FranchiseeCode, CourierNumber;
+
+    -- -----------------------------------------------------------------------
+    -- 5b. Average time between stops, ALL pickup/delivery gaps
+    -- -----------------------------------------------------------------------
+    INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CF_Productivity_Stg_AU`
+    (WorkDate, CountryCode, RF, CF, AvergeTimeBetweenStopsMinutes)
+    SELECT ScanDate, v_CountryCode, FranchiseeCode, CourierNumber, CAST(TRUNC(AVG(DATETIME_DIFF(NextScanTime, ScanDateTime, MINUTE))) AS INT64)
+    FROM (
+      SELECT s.ScanDate, FranchiseeCode, CourierNumber, ScanDateTime,
+        LEAD(ScanDateTime) OVER (
+          PARTITION BY s.FranchiseeCode, s.CourierNumber, s.ScanDate
+          ORDER BY s.ScanDateTime
+        ) AS NextScanTime
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_Scan_Stg2` s
+      LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIExcludedLabels` ex
+        ON SUBSTR(s.LabelNo, 1, 2) = ex.LabelPrefix AND ex.CountryName = s.CountryName
+      WHERE s.CountryName = v_CountryName AND UPPER(s.ScanType) IN ('P', 'D') AND ex.LabelPrefix IS NULL
+    ) s
     GROUP BY ScanDate, FranchiseeCode, CourierNumber;
 
     -- -----------------------------------------------------------------------
@@ -152,6 +171,42 @@ BEGIN
       WHERE s.CountryName = v_CountryName AND UPPER(ScanStatus) = 'BKS'
     ) s
     GROUP BY ScanDate, FranchiseeCode, CourierNumber, Cycle, ScanDateTime;
+
+    -- -----------------------------------------------------------------------
+    -- 6b. Break finish (BKF)
+    -- -----------------------------------------------------------------------
+    INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CF_Productivity_Stg_AU`
+    (WorkDate, CountryCode, RF, CF, BreakFinishTime_AM, BreakFinishTime_PM, BreakFinishTime_TW)
+    SELECT
+      ScanDate, v_CountryCode, FranchiseeCode, CourierNumber,
+      IF(UPPER(Cycle) = 'AM', ScanDateTime, NULL), IF(UPPER(Cycle) = 'PM', ScanDateTime, NULL), IF(UPPER(Cycle) = 'TW', ScanDateTime, NULL)
+    FROM (
+      SELECT s.ScanDate, FranchiseeCode, CourierNumber, ScanStatus, ScanDateTime,
+        CASE WHEN EXTRACT(HOUR FROM s.ScanDateTime) < 10 THEN 'AM' WHEN EXTRACT(HOUR FROM s.ScanDateTime) < 15 THEN 'PM' ELSE 'TW' END AS Cycle
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_Scan_Stg2` s
+      WHERE s.CountryName = v_CountryName AND UPPER(ScanStatus) = 'BKF'
+    ) s
+    GROUP BY ScanDate, FranchiseeCode, CourierNumber, Cycle, ScanDateTime;
+
+    -- -----------------------------------------------------------------------
+    -- 6c. Break stops (gaps > 30 minutes)
+    -- -----------------------------------------------------------------------
+    INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CF_Productivity_Stg_AU`
+    (WorkDate, CountryCode, RF, CF, BreakStops)
+    SELECT ScanDate, v_CountryCode, FranchiseeCode, CourierNumber, COUNT(*)
+    FROM (
+      SELECT s.ScanDate, FranchiseeCode, CourierNumber, ScanDateTime,
+        LEAD(ScanDateTime) OVER (
+          PARTITION BY s.FranchiseeCode, s.CourierNumber, s.ScanDate
+          ORDER BY s.ScanDateTime
+        ) AS NextScanTime
+      FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_Scan_Stg2` s
+      LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIExcludedLabels` ex
+        ON SUBSTR(s.LabelNo, 1, 2) = ex.LabelPrefix AND ex.CountryName = s.CountryName
+      WHERE s.CountryName = v_CountryName AND UPPER(s.ScanType) IN ('P', 'D') AND ex.LabelPrefix IS NULL
+    ) AS A
+    WHERE DATETIME_DIFF(NextScanTime, ScanDateTime, MINUTE) > 30
+    GROUP BY ScanDate, FranchiseeCode, CourierNumber;
 
     -- -----------------------------------------------------------------------
     -- 7. Pickups for Day
@@ -195,12 +250,12 @@ BEGIN
       MIN(FirstDeliveryTime), MIN(FirstPickupTime), MIN(LastPickupTime), MIN(LastDeliveryTime),
       MIN(InDepotScan_StartTime), MIN(InDepotScan_FinishTime),
       NULL, NULL,
-      MIN(AvergeTimeBetweenStopsMinutes), NULL,
+      MIN(AvergeTimeBetweenStopsMinutes), MIN(BreakStops),
       NULL, NULL,
       NULL, NULL, NULL, NULL,
       MIN(FirstDelivery_Latitude), MIN(FirstDelivery_Longitude), MIN(LastDelivery_Latitude), MIN(LastDelivery_Longitude),
       MIN(FirstPickup_Latitude), MIN(FirstPickup_Longitude), MIN(LastPickup_Latitude), MIN(LastPickup_Longitude),
-      MIN(BreakStartTime_AM), MIN(BreakStartTime_PM), MIN(BreakStartTime_TW), NULL, NULL, NULL
+      MIN(BreakStartTime_AM), MIN(BreakStartTime_PM), MIN(BreakStartTime_TW), MIN(BreakFinishTime_AM), MIN(BreakFinishTime_PM), MIN(BreakFinishTime_TW)
     FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CF_Productivity_Stg_AU`
     GROUP BY WorkDate, CountryCode, RF, CF;
 

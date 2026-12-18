@@ -155,7 +155,7 @@ BEGIN
       (WorkDate, CountryCode, RF, CF, AvergeTimeBetweenStopsMinutes)
       SELECT
         day_rec.day_date, v_CountryCode, FranchiseeCode, CourierNumber,
-        AVG(DATETIME_DIFF(NextScanTime, ScanDateTime, MINUTE))
+        CAST(TRUNC(AVG(DATETIME_DIFF(NextScanTime, ScanDateTime, MINUTE))) AS INT64)
       FROM (
         SELECT FranchiseeCode, CourierNumber, ScanDateTime,
           LEAD(ScanDateTime) OVER (PARTITION BY s.FranchiseeCode, s.CourierNumber ORDER BY s.ScanDateTime) AS NextScanTime
@@ -164,6 +164,20 @@ BEGIN
         WHERE s.ScanDate = day_rec.day_date AND s.CountryName = v_CountryName AND UPPER(s.ScanType) IN ('P', 'D') AND ex.LabelPrefix IS NULL
       ) s
       WHERE DATETIME_DIFF(NextScanTime, ScanDateTime, MINUTE) BETWEEN 1 AND 29
+      GROUP BY FranchiseeCode, CourierNumber;
+      -- 5b. Average time between stops, ALL pickup/delivery gaps
+      INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CF_Productivity_Stg_NZ`
+      (WorkDate, CountryCode, RF, CF, AvergeTimeBetweenStopsMinutes)
+      SELECT
+        day_rec.day_date, v_CountryCode, FranchiseeCode, CourierNumber,
+        CAST(TRUNC(AVG(DATETIME_DIFF(NextScanTime, ScanDateTime, MINUTE))) AS INT64)
+      FROM (
+        SELECT FranchiseeCode, CourierNumber, ScanDateTime,
+          LEAD(ScanDateTime) OVER (PARTITION BY s.FranchiseeCode, s.CourierNumber ORDER BY s.ScanDateTime) AS NextScanTime
+        FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Fact_Scan_Stg2_NZ` s
+        LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIExcludedLabels` ex ON SUBSTR(s.LabelNo, 1, 2) = ex.LabelPrefix AND ex.CountryName = s.CountryName
+        WHERE s.ScanDate = day_rec.day_date AND s.CountryName = v_CountryName AND UPPER(s.ScanType) IN ('P', 'D') AND ex.LabelPrefix IS NULL
+      ) s
       GROUP BY FranchiseeCode, CourierNumber;
       -- 6. Break stops (gaps > 30 minutes)
       INSERT INTO `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CF_Productivity_Stg_NZ`
@@ -208,7 +222,7 @@ BEGIN
       MAX(DeliveriesForDay), MAX(PickupsForDday), MAX(ActiveCustomers), MIN(FirstScanTime),
       MAX(ArrivalTime_AM), MAX(ArrivalTime_PM), MAX(ArrivalTime_TW), MAX(DepartureTime_AM), MAX(DepartureTime_PM), MAX(DepartureTime_TW),
       MIN(FirstDeliveryTime), MIN(FirstPickupTime), MAX(LastPickupTime), MAX(LastDeliveryTime),
-      MAX(InDepotScan_StartTime), MAX(InDepotScan_FinishTime), MAX(AvergeTimeBetweenStopsMinutes), MAX(BreakStops),
+      MAX(InDepotScan_StartTime), MAX(InDepotScan_FinishTime), MIN(AvergeTimeBetweenStopsMinutes), MAX(BreakStops),
       MAX(FirstDelivery_Latitude), MAX(FirstDelivery_Longitude), MAX(LastDelivery_Latitude), MAX(LastDelivery_Longitude),
       MAX(FirstPickup_Latitude), MAX(FirstPickup_Longitude), MAX(LastPickup_Latitude), MAX(LastPickup_Longitude)
     FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_CF_Productivity_Stg_NZ`
