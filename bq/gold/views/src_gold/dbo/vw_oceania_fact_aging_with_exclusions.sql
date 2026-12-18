@@ -117,29 +117,32 @@ FROM (
   LEFT OUTER JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_LNK_Label_Address` AS A2
     ON k.LabelNo = A2.LabelNo
   LEFT OUTER JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Address` AS d
-    ON d.Address_HSK = A2.Delivery_Address_HSK
+  ON d.Address_HSK = A2.Delivery_Address_HSK
+  #Added AND d.IsCurrent = 1 to the dv_SAT_Address join condition:
+  AND d.IsCurrent = 1
   LEFT OUTER JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Fact_KPI` AS fk
     ON k.LabelNo = fk.LabelNo
    AND fk.Category IN ('Interbranch', 'Local')
    AND fk.CountryCode = 1
+   #Deleted AND d.IsCurrent = 1 from all three WHERE branches (CountryCode = 1, CountryCode = 6, and CountryCode = 24).
   WHERE (
         k.FirstReceivedDate >= DATETIME_ADD(CURRENT_DATETIME('Pacific/Auckland'), INTERVAL -1 MONTH)
     AND k.FirstReceivedDate <= CURRENT_DATETIME('Pacific/Auckland')
-    AND d.IsCurrent = 1
+    -- AND d.IsCurrent = 1
     AND k.CountryCode = 1
     AND k.LabelPrefix2 <> '5A'
   )
   OR (
         k.FirstReceivedDate >= DATETIME_ADD(CURRENT_DATETIME('Pacific/Auckland'), INTERVAL -1 MONTH)
     AND k.FirstReceivedDate <= CURRENT_DATETIME('Pacific/Auckland')
-    AND d.IsCurrent = 1
+    -- AND d.IsCurrent = 1
     AND k.CountryCode = 6
     AND k.LabelPrefix1 <> '9'
   )
   OR (
         k.FirstReceivedDate >= DATETIME_ADD(CURRENT_DATETIME('Pacific/Auckland'), INTERVAL -1 MONTH)
     AND k.FirstReceivedDate <= CURRENT_DATETIME('Pacific/Auckland')
-    AND d.IsCurrent = 1
+    -- AND d.IsCurrent = 1
     AND k.CountryCode = 24
   )
 ) AS s
