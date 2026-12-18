@@ -33,9 +33,9 @@ BEGIN
             AND UPPER(LTRIM(l.DeliveryTown)) = RTRIM(p.Suburb) 
             AND p.CountryCode IN (1, 6) 
         WHERE 
-            k.FirstScanDate >= DATE_SUB(DATE(p_ReportDate), INTERVAL 3 MONTH) AND 
-            (DATE(k.FirstReceivedDate) >= DATE_SUB(DATE(p_ReportDate), INTERVAL 1 MONTH) AND DATE(k.FirstReceivedDate) < DATE(p_ReportDate)) 
-            AND (DATE(k.FirstStopDate) > DATE(p_ReportDate) OR k.FirstStopDate IS NULL) 
+            k.FirstScanDate >= DATETIME_SUB(p_ReportDate, INTERVAL 3 MONTH) 
+            AND (k.FirstReceivedDate >= DATETIME_SUB(p_ReportDate, INTERVAL 1 MONTH) AND k.FirstReceivedDate < p_ReportDate)
+            AND (k.FirstStopDate > p_ReportDate OR k.FirstStopDate IS NULL)
             AND (r.CountryCode = 6)              -- Filter for NZ
             AND (SUBSTR(k.LabelNo, 1, 1) <> '9') -- NZ specific Label prefix check
             AND UPPER(k.LastScanStatus) NOT IN ('ONF', 'RTS', 'FUT', 'RUD', 'N/A', 'CCP', 'BDS', 'O07')
@@ -78,7 +78,7 @@ BEGIN
     FROM calendar_ranking cr
     JOIN target_offsets t ON cr.LabelNo = t.LabelNo 
     WHERE cr.WorkingDayIndex = t.TargetOffset
-      AND cr.Calendar_Date < DATE(p_ReportDate)  -- Final filtering of overdue records
+      AND DATETIME(cr.Calendar_Date) < p_ReportDate  -- Final filtering of overdue records
     GROUP BY t.DestRF, t.DestCF, DueDate;
 
 END;
