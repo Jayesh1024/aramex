@@ -26,6 +26,8 @@ BEGIN
     DECLARE v_DefaultValidTo DATETIME DEFAULT DATETIME '9999-12-31';
 
     BEGIN
+        CREATE TEMP TABLE existing_keys_dv_SAT_Label_Allocation_EBAY AS
+        SELECT DISTINCT LabelNo_HSK AS k FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_EBAY`;
         -- Step 1: Identify and Expire existing records that have changed
         UPDATE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_EBAY` AS Tgt
         SET 
@@ -99,8 +101,9 @@ BEGIN
                     WHEN Sat.IsCurrent = 0 AND Sat.ValidTo = v_Loaded THEN TRUE 
                     ELSE FALSE 
                 END AS ShouldInsert,
-                CASE WHEN Sat.LabelNo_HSK IS NULL THEN TRUE ELSE FALSE END AS IsNewKey
+                ek.k IS NULL AS IsNewKey
             FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_Ebay_Labels_Stg` AS Stg
+            LEFT JOIN existing_keys_dv_SAT_Label_Allocation_EBAY AS ek ON ek.k = `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(Stg.LabelNumber, '^')
             LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` AS cty ON cty.CountryCode = Stg.B_CountryCode
             LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_EBAY` AS Sat 
                 ON Sat.LabelNo = Stg.LabelNumber AND Sat.IsCurrent = 1 

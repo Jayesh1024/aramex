@@ -25,6 +25,8 @@ BEGIN
     DECLARE v_DefaultValidTo DATETIME DEFAULT DATETIME '9999-12-31';
 
     BEGIN
+        CREATE TEMP TABLE existing_keys_dv_SAT_Label_Allocation_FL AS
+        SELECT DISTINCT LabelNo_HSK AS k FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_FL`;
         -- STEP 1: Identify and Expire current records that have changed attributes
         UPDATE `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_FL` AS Tgt
         SET 
@@ -96,13 +98,14 @@ BEGIN
             SELECT 
                 Stg.*,
                 IFNULL(cty.CountryName, 'Unknown') AS Country,
-                CASE WHEN Sat.LabelNo_HSK IS NULL THEN TRUE ELSE FALSE END AS IsNewKey,
+                ek.k IS NULL AS IsNewKey,
                 CASE 
                     WHEN Sat.LabelNo_HSK IS NULL THEN TRUE 
                     WHEN Sat.IsCurrent = 0 AND Sat.ValidTo = v_Loaded THEN TRUE 
                     ELSE FALSE 
                 END AS ShouldInsert
             FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.Staging_tblFastLabel_Consignment_Stg` AS Stg
+            LEFT JOIN existing_keys_dv_SAT_Label_Allocation_FL AS ek ON ek.k = `${PROJECT_ID}.${SP_DATASET_ID}.dbo_GetHashKey`(Stg.LabelNumber, '^')
             LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Country` AS cty ON cty.CountryCode = Stg.CountryCode
             LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_FL` AS Sat 
                 ON Sat.LabelNo = Stg.LabelNumber 

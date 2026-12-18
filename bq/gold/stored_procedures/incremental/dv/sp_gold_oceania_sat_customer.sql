@@ -22,6 +22,8 @@ DECLARE v_Updated INT64;
 
 BEGIN
 
+        CREATE TEMP TABLE existing_keys_dv_SAT_Customer AS
+        SELECT DISTINCT Customer_HSK AS k FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Customer`;
   -- -----------------------------------------------------------------------
   -- STEP 1: Expire changed current rows (IsCurrent=0, ValidTo=v_Loaded)
   -- -----------------------------------------------------------------------
@@ -228,7 +230,7 @@ SELECT
   p_ProcessID,
   p_RecordSource,
   Stg.CustomerID AS RecordSourceId,
-  v_DefaultValidFrom,
+  IF(Stg.Customer_HSK IN (SELECT k FROM existing_keys_dv_SAT_Customer), v_Loaded, v_DefaultValidFrom) AS ValidFrom,
   v_DefaultValidTo,
   1 AS IsCurrent
 FROM

@@ -6,7 +6,7 @@ BEGIN
 
     DECLARE DefaultValidFrom DATETIME DEFAULT DATETIME '1900-01-01 00:00:00';
     DECLARE DefaultValidTo   DATETIME DEFAULT DATETIME '9999-12-31 00:00:00';
-    DECLARE Loaded           DATETIME DEFAULT CURRENT_DATETIME();
+    DECLARE v_Loaded         DATETIME DEFAULT CURRENT_DATETIME();
 
     DECLARE Component    STRING DEFAULT 'dv.Load_SAT_Label_Allocation_FLE';
     DECLARE Started      DATETIME DEFAULT CURRENT_DATETIME();
@@ -17,6 +17,8 @@ BEGIN
     DECLARE Updated      INT64 DEFAULT 0;
 
     BEGIN
+        CREATE TEMP TABLE existing_keys_dv_SAT_Label_Allocation_FLE AS
+        SELECT DISTINCT LabelNo_HSK AS k FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_Allocation_FLE`;
         -- -----------------------------------------------------------------------
         -- STEP 1: Expire changed current rows (IsCurrent=0, ValidTo=Loaded)
         -- -----------------------------------------------------------------------
@@ -91,7 +93,7 @@ BEGIN
         )
         THEN UPDATE SET
             IsCurrent = 0,
-            ValidTo   = Loaded;
+            ValidTo   = v_Loaded;
 
         SET Updated = @@ROW_COUNT;
 
@@ -137,11 +139,11 @@ BEGIN
             Stg.Height,
             Stg.Colour,
             Stg.ConsignmentItemId,
-            Loaded,
+            v_Loaded,
             ProcessID,
             RecordSource,
             Stg.ConsignmentItemId,
-            Loaded,
+            IF(Stg.LabelNo_HSK_Calculated IN (SELECT k FROM existing_keys_dv_SAT_Label_Allocation_FLE), v_Loaded, DefaultValidFrom),
             DefaultValidTo,
             1
         FROM (
