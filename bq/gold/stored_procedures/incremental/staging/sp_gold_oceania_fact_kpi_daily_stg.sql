@@ -79,8 +79,8 @@ BEGIN
                 MIN(FromRf) as FromRf,
                 MIN(ToRf) as ToRf,
                 -- SLA Logic
-                CAST(COALESCE(MIN(CASE WHEN ServiceType = 'P' THEN kdays + PriorityDays + MaxDaysWithExceptionPriority
-                                    ELSE kdays + EconomyDays + MaxDaysWithExceptionEconomy END), 1) AS INT64) AS SLA,
+                CAST(MIN(CASE WHEN ServiceType = 'P' THEN kdays + PriorityDays + MaxDaysWithExceptionPriority
+                              ELSE kdays + EconomyDays + MaxDaysWithExceptionEconomy END) AS INT64) AS SLA,
                 0 as KPIPickup,
                 MIN(CASE WHEN FromRf = (CASE WHEN ToRf = '' THEN Zone ELSE ToRf END) THEN 0 ELSE kdays END) as KPILEA,
                 MIN(MaxDays + CASE WHEN ServiceType = 'P' THEN PriorityDays ELSE EconomyDays END) as KPIDelivery,
@@ -156,6 +156,22 @@ BEGIN
             WHERE dt.Calendar_Date >= src.RealisedDateAsDateOnly 
               AND dt.week_day_flag = 'Y' 
               AND ex.Comment IS NULL
+        ),
+
+        DepartureDate AS (
+            SELECT
+                src.LabelNo,
+                MIN(dt.Calendar_Date) AS Calendar_Date
+            FROM AggregatedData src
+            CROSS JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_Dim_Time` dt
+            LEFT JOIN `${PROJECT_ID}.${TARGET_DATASET_ID}.dbo_KPIExcludedDates` ex
+                ON dt.Calendar_Date = ex.Date
+                AND ex.CountryCode = src.CountryCode
+                AND ex.Franchise = src.FromRf
+            WHERE dt.Calendar_Date >= src.RealisedDateAsDateOnly
+              AND dt.week_day_flag = 'Y'
+              AND ex.Comment IS NULL
+            GROUP BY src.LabelNo
         )
 
         SELECT 
@@ -181,8 +197,8 @@ BEGIN
             src.MISScanDate, src.MISRF,
             src.CustomerId, src.FromCF, src.ToCf, src.ToPostalCode, src.ToLocality
         FROM AggregatedData src
-        LEFT JOIN DateRanking due ON src.LabelNo = due.LabelNo AND due.WorkingDayIndex = src.SLA
-        LEFT JOIN DateRanking dep ON src.LabelNo = dep.LabelNo AND dep.WorkingDayIndex = 0;
+        LEFT JOIN DateRanking due ON src.LabelNo = due.LabelNo AND due.WorkingDayIndex = COALESCE(src.SLA, 1)
+        LEFT JOIN DepartureDate dep ON src.LabelNo = dep.LabelNo;
 
         SET v_Inserted = @@row_count;
 
