@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 from airflow.models import Variable
+from airflow.models.baseoperator import chain
 from airflow import DAG
 from airflow.operators.python import PythonOperator
 from airflow.providers.google.cloud.operators.bigquery import BigQueryInsertJobOperator
@@ -70,6 +71,8 @@ with DAG(
     tags=["ssis", "skeleton", "loadpickuprequests", "RecordSource_PickupRequests_AU", "RecordSource_PickupRequests_NZ", "RecordSource_PickupRequests_SA", "Incremental"],
 ) as dag:
 
+    country_groups = []
+
     for spec in _COUNTRY_BRANCHES:
         gid = spec["group_id"]
         rs = spec["record_source"]
@@ -79,7 +82,7 @@ with DAG(
         proc_id = spec["process_id"]
         tid_get_last = f"{gid}.get_last_value"
 
-        with TaskGroup(group_id=gid):
+        with TaskGroup(group_id=gid) as country_group:
             op_get_last = PythonOperator(
                 task_id="get_last_value",
                 python_callable=get_last_value,
@@ -175,3 +178,9 @@ with DAG(
             op_staging_load >> op_dv
             op_copy >> op_set_last_value
             op_dv >> op_set_last_value
+
+            country_groups.append(country_group)
+
+    # The AU/NZ/SA dv loads all UPDATE/DELETE dv_SAT_Label_PickupRequest, so run the
+    # country groups one after the other to avoid concurrent mutating DML on that table.
+    chain(*country_groups)
