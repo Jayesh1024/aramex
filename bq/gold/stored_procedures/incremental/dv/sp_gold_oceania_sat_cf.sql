@@ -6,7 +6,7 @@ BEGIN
 
     DECLARE DefaultValidFrom DATETIME DEFAULT DATETIME '1900-01-01 00:00:00';
     DECLARE DefaultValidTo   DATETIME DEFAULT DATETIME '9999-12-31 00:00:00';
-    DECLARE Loaded           DATETIME DEFAULT CURRENT_DATETIME();
+    DECLARE v_Loaded         DATETIME DEFAULT CURRENT_DATETIME();
 
     DECLARE Component    STRING DEFAULT 'dv_Load_SAT_CF';
     DECLARE Started      DATETIME DEFAULT CURRENT_DATETIME();
@@ -16,6 +16,8 @@ BEGIN
 
     BEGIN
 
+        CREATE TEMP TABLE existing_keys_dv_SAT_CF AS
+        SELECT DISTINCT Courier_HSK AS k FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_CF`;
         -- -----------------------------------------------------------------------
         -- STEP 1: Expire changed current rows (IsCurrent=0, ValidTo=Loaded)
         -- -----------------------------------------------------------------------
@@ -96,7 +98,7 @@ BEGIN
         )
         THEN UPDATE SET
             IsCurrent = 0,
-            ValidTo   = Loaded;
+            ValidTo   = v_Loaded;
 
         -- -----------------------------------------------------------------------
         -- STEP 2: Insert new rows for unmatched source records (IsCurrent=1)
@@ -154,7 +156,7 @@ BEGIN
             CURRENT_DATETIME()                          AS Loaded,
             p_ProcessID AS ProcessID,
             p_RecordSource AS RecordSource,
-            DefaultValidFrom                            AS ValidFrom,
+            IF(Stg.Courier_HSK IN (SELECT k FROM existing_keys_dv_SAT_CF), v_Loaded, DefaultValidFrom) AS ValidFrom,
             DefaultValidTo                              AS ValidTo,
             1                                           AS IsCurrent
         FROM (

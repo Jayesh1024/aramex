@@ -214,7 +214,9 @@ BEGIN
     WHERE NOT EXISTS (
       SELECT 1
       FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_Label_PickupRequest` AS Tgt
-      WHERE Tgt.LabelNo = Src.LabelNumber
+      WHERE
+        Tgt.LabelNo = Src.LabelNumber AND
+        Tgt.CountryCode = Src.CountryCode
     );
 
     SET v_Inserted = @@row_count;

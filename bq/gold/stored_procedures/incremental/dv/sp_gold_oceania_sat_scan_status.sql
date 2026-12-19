@@ -7,7 +7,7 @@ BEGIN
 
     DECLARE DefaultValidFrom DATETIME DEFAULT DATETIME '1900-01-01 00:00:00';
     DECLARE DefaultValidTo   DATETIME DEFAULT DATETIME '9999-12-31 00:00:00';
-    DECLARE Loaded           DATETIME DEFAULT CURRENT_DATETIME();
+    DECLARE v_Loaded         DATETIME DEFAULT CURRENT_DATETIME();
 
     DECLARE Component    STRING DEFAULT 'dv.Load_SAT_ScanStatus';
     DECLARE Started      DATETIME DEFAULT CURRENT_DATETIME();
@@ -19,6 +19,8 @@ BEGIN
 
     BEGIN
 
+        CREATE TEMP TABLE existing_keys_dv_SAT_ScanStatus AS
+        SELECT DISTINCT ScanStatus_HSK AS k FROM `${PROJECT_ID}.${TARGET_DATASET_ID}.dv_SAT_ScanStatus`;
         -- -----------------------------------------------------------------------
         -- STEP 1: Expire changed current rows (IsCurrent=0, ValidTo=Loaded)
         -- ALL columns cast to STRING in USING subquery so every IFNULL(...,'')
@@ -99,7 +101,7 @@ BEGIN
         )
         THEN UPDATE SET
             IsCurrent = 0,
-            ValidTo   = Loaded;
+            ValidTo   = v_Loaded;
 
         SET Updated = @@ROW_COUNT;
 
@@ -185,7 +187,7 @@ BEGIN
             CURRENT_DATETIME()              AS Loaded,
             CAST(ProcessID AS INT64)        AS ProcessId,
             CAST(RecordSource AS STRING)    AS RecordSource,
-            DATETIME '1900-01-01 00:00:00'  AS ValidFrom,
+            IF(hsk IN (SELECT k FROM existing_keys_dv_SAT_ScanStatus), v_Loaded, DATETIME '1900-01-01 00:00:00') AS ValidFrom,
             DATETIME '9999-12-31 00:00:00'  AS ValidTo,
             1                               AS IsCurrent
         FROM (
